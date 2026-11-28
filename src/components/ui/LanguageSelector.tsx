@@ -2,16 +2,17 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 
-/* Selector EN / ES del menú «Señal». Links planos a /en y /es (nunca router.replace ni usePathname).
+/* Selector EN / ES del menú «Señal». Links planos (nunca router.replace ni usePathname).
+   path (sitio v2): la pestaña en el otro idioma ('/proyectos' → /en/proyectos y /es/proyectos); sin path, la home.
    Estilos en components/layout/navbar.css (.jnav-lang). */
-export default function LanguageSelector() {
+export default function LanguageSelector({ path = '' }: { path?: string }) {
   const locale = useLocale();
   const t = useTranslations('nav');
 
   return (
     <div className="jnav-lang">
       <a
-        href="/en"
+        href={`/en${path}`}
         hrefLang="en"
         aria-label={t('lang_en_aria')}
         aria-current={locale === 'en' ? 'true' : undefined}
@@ -20,7 +21,7 @@ export default function LanguageSelector() {
       </a>
       <span className="jnav-lang-sep" aria-hidden="true">/</span>
       <a
-        href="/es"
+        href={`/es${path}`}
         hrefLang="es"
         aria-label={t('lang_es_aria')}
         aria-current={locale === 'es' ? 'true' : undefined}

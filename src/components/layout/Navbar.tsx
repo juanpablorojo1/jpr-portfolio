@@ -22,14 +22,13 @@ import './navbar.css';
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* Orden del documento. Las tarjetas del card stack quedan pegadas (sticky) debajo de la siguiente,
-   así que varias pueden cortar la banda a la vez: manda la última en el orden del documento. */
-const BASE_IDS = ['projects', 'videos', 'skills', 'experience', 'contact'] as const;
-type SectionKey = (typeof BASE_IDS)[number] | 'capacitaciones' | 'recursos';
+/* Sitio v2 (2026-11-28): el sitio pasa de una página con secciones a pestañas. Cada ítem es una ruta (/[locale]/…) y el
+   de la página en la que se está lleva aria-current="page". Capacitaciones y Recursos existen sólo en español: desde /en
+   van directo a /es/… (hrefLang="es"; /en/capacitaciones y /en/recursos son 308 a /es). Contacto es el ancla del pie de
+   la home (#contact). Mismo look de siempre (navbar.css). */
+export type NavRoute = 'home' | 'capacitaciones' | 'proyectos' | 'videos' | 'experiencia' | 'recursos';
+type SectionKey = NavRoute | 'contact';
 
-/* Alto del menú en reposo (navbar.css: 80 px; 64 px por debajo de 1024, más el safe area de arriba, que en el navegador
-   del teléfono en vertical es 0). */
-const restBarHeight = () => (window.innerWidth < 1024 ? 64 : 80);
 
 /* Capacitaciones (C1, Juan 2026-11-23: «Va C1»): primer ítem del menú (01), en la barra ancha, el menú de pantalla
    completa y el dock, porque en /es es la primera sección después del About.
@@ -40,8 +39,13 @@ const restBarHeight = () => (window.innerWidth < 1024 ? 64 : 80);
    Con un ítem más, el menú ancho pisaba el pelo de la foto del hero entre 1200 y ~1385 px (QA F-01 del 21/11): el menú
    compacto (hamburguesa) llega hasta 1399 px (navbar.css). */
 const TRAINING_HREF = '/es/capacitaciones';
-/* Recursos (Juan 2026-11-24): las guías del bot de @jrojo.ia. Siempre es una página (solo ES), segundo ítem del menú. */
+/* Recursos (Juan 2026-11-24): las guías del bot de @jrojo.ia. Siempre es una página (solo ES). */
 const RESOURCES_HREF = '/es/recursos';
+/* Slugs: los mismos en los dos idiomas (/en/proyectos…), como /capacitaciones y /recursos (03-tech §25). */
+const ROUTE_PATH: Record<NavRoute, string> = {
+  home: '', capacitaciones: '/capacitaciones', proyectos: '/proyectos', videos: '/videos', experiencia: '/experiencia', recursos: '/recursos',
+};
+const ES_ONLY: ReadonlySet<SectionKey> = new Set<SectionKey>(['capacitaciones', 'recursos']);
 const WIDE_MIN = 1400;
 
 /* La misma traza que el hero (static-trace en Hero.tsx), plana y 2D. */
@@ -58,16 +62,15 @@ function CvLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-export default function Navbar({ page = false }: { page?: boolean | 'recursos' } = {}) {
+/** route: la pestaña actual. `page` queda por compatibilidad con /capacitaciones y /recursos (true = capacitaciones). */
+export default function Navbar({ page = false, route }: { page?: boolean | 'recursos'; route?: NavRoute } = {}) {
   const t = useTranslations('nav');
   const tHero = useTranslations('hero');
   const locale = useLocale();
-  // Capacitaciones es una sección de la home sólo en /es; en /en y en la página propia es un link a la página
-  const capSection = locale === 'es' && !page;
-  const SECTION_IDS: SectionKey[] = capSection ? ['capacitaciones', ...BASE_IDS] : [...BASE_IDS];
+  const current: NavRoute = route ?? (page === 'recursos' ? 'recursos' : page ? 'capacitaciones' : 'home');
   const cvHref = locale === 'es' ? '/CV_Juan_Pablo_Rojo_ES.pdf' : '/CV_Juan_Pablo_Rojo_EN.pdf';
   const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState<SectionKey | null>(null);
+  const active: SectionKey = current;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const dockBtnRef = useRef<HTMLButtonElement>(null);
@@ -84,91 +87,14 @@ export default function Navbar({ page = false }: { page?: boolean | 'recursos' }
   const panelId = useId();
   const closeLabel = t('close_aria');
 
-  /* Estado al scrollear: la raíz del observer es la franja del menú (alto en reposo, arriba de todo).
-     «Pasado el hero» = algo que no es el hero ocupa la franja. En desktop las tarjetas son sticky: el hero
-     queda pegado debajo de About y About sigue en la franja hasta volver arriba. En celular (<900) las tarjetas
-     son relative: el hero sale de la franja. Regla única: About en la franja, o el hero fuera de ella.
-     Sin listener de scroll. */
+  /* Estado al scrollear (sitio v2: ninguna pestaña tiene el hero de antes): sólido apenas se scrollea; en el teléfono,
+     desde ahí manda el dock de abajo. */
   useEffect(() => {
-    // página sin hero (/es/capacitaciones): sólido apenas se scrollea
-    if (page) {
-      const on = () => setScrolled(window.scrollY > 24);
-      on();
-      window.addEventListener('scroll', on, { passive: true });
-      return () => window.removeEventListener('scroll', on);
-    }
-    const hero = document.querySelector('[data-section="hero"]');
-    const about = document.querySelector('[data-section="about"]');
-    if (!hero || !about) return;
-    const inBand = new Map<Element, boolean>([[hero, true], [about, false]]);
-    let io: IntersectionObserver | null = null;
-    const build = () => {
-      io?.disconnect();
-      // Celular (< 1024): la barra de arriba es transparente y no tiene fondo al scrollear (se va). Se va apenas el
-      // nombre del hero llega a su franja (alto de la barra + 40 px), antes de que el texto pase por debajo; desde
-      // ahí manda el dock de abajo.
-      const name = window.innerWidth < 1024 ? document.querySelector('.senal .name') : null;
-      if (name) {
-        const band = restBarHeight() + 40;
-        // La franja se extiende hacia arriba sin tope (margen superior enorme): «el nombre ya pasó» también cuenta como
-        // adentro. Sin eso un salto (link a sección, scroll rápido de más de 104 px por frame) llevaba el nombre de
-        // abajo de la franja a arriba sin cruzarla, el IO no avisaba y la barra no se iba ni aparecía el dock (U2).
-        io = new IntersectionObserver(
-          ([e]) => setScrolled(e.isIntersecting || e.boundingClientRect.top < 0),
-          { root: document, rootMargin: `100000px 0px -${Math.max(0, window.innerHeight - band)}px 0px` },
-        );
-        io.observe(name);
-        return;
-      }
-      const bottom = Math.max(0, window.innerHeight - restBarHeight());
-      // root: document = el viewport de ESTE documento (también dentro de un iframe), para que rootMargin
-      // se mida contra el mismo innerHeight que lo calcula.
-      io = new IntersectionObserver(
-        (entries) => {
-          for (const e of entries) inBand.set(e.target, e.isIntersecting);
-          setScrolled(!!inBand.get(about) || !inBand.get(hero));
-        },
-        { root: document, rootMargin: `0px 0px -${bottom}px 0px` },
-      );
-      io.observe(hero);
-      io.observe(about);
-    };
-    build();
-    let raf = 0;
-    const onResize = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(build); };
-    window.addEventListener('resize', onResize);
-    return () => { io?.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
-  }, [page]);
-
-  /* Sección activa: una banda fina al 45% del alto. De las secciones que la cortan, la última del documento
-     es la que está arriba de la pila. Hero y About no tienen link: sin activa.
-     Contact en escritorio (D-17): su titular llega con la cámara, ≈0,3 viewport antes de que el borde de la
-     sección cruce la banda. ContactStage marca `data-ct-head` en <html> mientras el titular está en pantalla
-     (evento 'ct-head'); con esa marca, CONTACT se activa con el titular. */
-  useEffect(() => {
-    if (page) { setActive(page === 'recursos' ? 'recursos' : 'capacitaciones'); return; }
-    const els = SECTION_IDS.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
-    const inBand = new Set<string>();
-    const html = document.documentElement;
-    let top: SectionKey | null = null;
-    const apply = () => setActive(html.hasAttribute('data-ct-head') ? 'contact' : top);
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) inBand.add(e.target.id);
-          else inBand.delete(e.target.id);
-        }
-        top = [...SECTION_IDS].reverse().find((id) => inBand.has(id)) ?? null;
-        apply();
-      },
-      { root: document, rootMargin: '-45% 0px -54% 0px' },
-    );
-    els.forEach((el) => io.observe(el));
-    window.addEventListener('ct-head', apply);
-    return () => { io.disconnect(); window.removeEventListener('ct-head', apply); };
-    // SECTION_IDS se deriva de page y capSection
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, capSection]);
+    const on = () => setScrolled(window.scrollY > 24);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
 
   /* ---------- menú de celular ---------- */
   const unlockScroll = useCallback(() => {
@@ -225,23 +151,26 @@ export default function Navbar({ page = false }: { page?: boolean | 'recursos' }
   }, [unlockScroll]);
 
   const navLinks: { id: SectionKey; label: string }[] = [
+    { id: 'home', label: t('home') },
     { id: 'capacitaciones', label: t('training') },
-    { id: 'recursos', label: t('resources') },
-    { id: 'projects', label: t('projects') },
+    { id: 'proyectos', label: t('projects') },
     { id: 'videos', label: t('video') },
-    { id: 'skills', label: t('skills') },
-    { id: 'experience', label: t('experience') },
+    { id: 'experiencia', label: t('experience') },
+    { id: 'recursos', label: t('resources') },
     { id: 'contact', label: t('contact') },
   ];
 
-  /* a dónde va cada link: en la home, el ancla; en la página, la home + ancla; Capacitaciones fuera de la home ES, la página */
+  /* a dónde va cada link: una ruta por pestaña; Capacitaciones y Recursos siempre en español; Contacto, el pie de la home
+     (en la home, salta con scroll) */
   const homeHref = `/${locale}`;
-  const isPageLink = (id: SectionKey) => id === 'recursos' || (id === 'capacitaciones' && !capSection);
   const hrefOf = (id: SectionKey) =>
-    id === 'recursos' ? RESOURCES_HREF : isPageLink(id) ? TRAINING_HREF : page ? `/es#${id}` : `#${id}`;
-  const isJump = (id: SectionKey) => !page && !isPageLink(id);
-  const currentOf = (id: SectionKey) => (active !== id ? undefined : page ? ('page' as const) : ('location' as const));
-  const langOf = (id: SectionKey) => (isPageLink(id) && locale !== 'es' ? 'es' : undefined);
+    id === 'contact' ? (current === 'home' ? '#contact' : `${homeHref}#contact`)
+      : id === 'capacitaciones' ? TRAINING_HREF
+        : id === 'recursos' ? RESOURCES_HREF
+          : `${homeHref}${ROUTE_PATH[id]}`;
+  const isJump = (id: SectionKey) => id === 'contact' && current === 'home';
+  const currentOf = (id: SectionKey) => (id === current ? ('page' as const) : undefined);
+  const langOf = (id: SectionKey) => (ES_ONLY.has(id) && locale !== 'es' ? 'es' : undefined);
 
   const scrollToSection = (id: string) => {
     playSound('air-jump');   // un solo aire; la escena calla mientras viaja (lib/sound.ts)
@@ -266,7 +195,7 @@ export default function Navbar({ page = false }: { page?: boolean | 'recursos' }
   };
 
   const handleLogoClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (page) return;   // en la página, el logo vuelve a la home
+    if (current !== 'home') return;   // fuera de la home, el logo vuelve a la home
     e.preventDefault();
     if (sheetRef.current?.open) closeSheet();
     playSound('air-jump');
@@ -274,6 +203,8 @@ export default function Navbar({ page = false }: { page?: boolean | 'recursos' }
   };
 
   const logoLabel = `${tHero('title')} ${tHero('surname')}`;
+  // EN / ES: a la misma pestaña en el otro idioma (las que existen en los dos); Capacitaciones y Recursos, a la home
+  const langPath = ES_ONLY.has(current) ? '' : ROUTE_PATH[current];
 
   const openMenu = (from: 'top' | 'dock') => {
     openerRef.current = from === 'dock' ? dockBtnRef.current : menuBtnRef.current;
@@ -281,13 +212,13 @@ export default function Navbar({ page = false }: { page?: boolean | 'recursos' }
     setOpenedFrom(from);
     setMenuOpen(true);
   };
-  const activeIdx = active ? navLinks.findIndex((l) => l.id === active) : -1;
+  const activeIdx = navLinks.findIndex((l) => l.id === active);
 
   return (
     <header className={`jnav${scrolled ? ' is-scrolled' : ''}`}>
       <div className="jnav-bar">
         <div className="jnav-left">
-          <LogoSlot href={homeHref} label={logoLabel} onClick={handleLogoClick} svg={page ? <LogoMark idSuffix="-pg" /> : <LogoMark animated />} />
+          <LogoSlot href={homeHref} label={logoLabel} onClick={handleLogoClick} svg={<LogoMark idSuffix="-pg" />} />
           <span className="jnav-rule" aria-hidden="true" />
           <nav aria-label={t('menu_aria')}>
             <ul className="jnav-links">
@@ -308,11 +239,11 @@ export default function Navbar({ page = false }: { page?: boolean | 'recursos' }
             </ul>
           </nav>
           <span className="jnav-rule" aria-hidden="true" />
-          <div className="jnav-lang-wide"><LanguageSelector /></div>
+          <div className="jnav-lang-wide"><LanguageSelector path={langPath} /></div>
         </div>
 
         <div className="jnav-right">
-          <div className="jnav-lang-compact"><LanguageSelector /></div>
+          <div className="jnav-lang-compact"><LanguageSelector path={langPath} /></div>
           <CvLink href={cvHref} label={t('downloadCV')} />
           <button
             ref={menuBtnRef}
@@ -360,7 +291,7 @@ export default function Navbar({ page = false }: { page?: boolean | 'recursos' }
         <div className="jnav-bar jnav-sheet-bar">
           <LogoSlot href={homeHref} label={logoLabel} onClick={handleLogoClick} svg={<LogoMark idSuffix="-menu" />} />
           <div className="jnav-right">
-            <LanguageSelector />
+            <LanguageSelector path={langPath} />
             <button ref={closeBtnRef} type="button" className="jnav-menu jnav-close" aria-label={closeLabel} onClick={closeSheet}>
               <i /><i />
             </button>
@@ -378,7 +309,7 @@ export default function Navbar({ page = false }: { page?: boolean | 'recursos' }
             {navLinks.map((link, i) => (
               <li key={link.id} style={{ ['--i' as string]: i }}>
                 <a
-                  className={`jnav-sheet-link${link.id === 'capacitaciones' || link.id === 'recursos' ? ' jnav-sheet-link--page' : ''}`}
+                  className={`jnav-sheet-link${link.id === 'contact' ? '' : ' jnav-sheet-link--page'}`}
                   href={hrefOf(link.id)}
                   hrefLang={langOf(link.id)}
                   aria-current={currentOf(link.id)}

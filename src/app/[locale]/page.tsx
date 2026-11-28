@@ -1,107 +1,65 @@
-'use client';
-
-import dynamic from 'next/dynamic';
-import { useLocale, useTranslations } from 'next-intl';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Navbar from '../../components/layout/Navbar';
-import Hero from '../../components/sections/Hero';
-import TransitionZone from '../../components/motion/TransitionZone';
-// El CSS de las secciones diferidas va estático, en el orden de siempre: queda en las hojas de la página (como antes) y
-// no en una hoja por chunk dinámico (cada una era un pedido más que bloqueaba el primer pintado).
-import '../../components/sections/about-senal.css';
-import '../../components/sections/projects-senal.css';
-import '../../components/ui/project-demo.css';
-import '../../components/sections/videos-senal.css';
-import '../../components/sections/videos-phone.css';
-import '../../components/sections/stack-senal.css';
-import '../../components/sections/stack-phone.css';
-import '../../components/sections/experience-senal.css';
-import '../../components/sections/experience-phone.css';
-import '../../components/sections/contact-senal.css';
-import '../../components/sections/contact-phone.css';
-import SoundToggle from '../../components/ui/SoundToggle';
-import { phoneLoad } from '../../lib/phoneGate';
-// Capacitaciones (C1, Juan 2026-11-23: «Va C1»): HTML y CSS estáticos, como en la maqueta (su recta y su escena
-// sostenida se miden al montar). Solo en /es: las capacitaciones existen solo en español.
-import Capacitaciones from '../../components/sections/Capacitaciones';
+import SiteFoot from '../../components/v2/SiteFoot';
+import { SOCIAL_LINKS } from '../../lib/content';
 
-// Bajo el pliegue: HTML del servidor siempre; el JS de cada sección en su chunk, que en el teléfono se pide recién con la
-// página cargada y de a una (phoneLoad, U6b: el LCP del hero ya no espera la evaluación de todo el sitio). En escritorio, en el acto.
-const About = dynamic(() => phoneLoad(() => import('../../components/sections/About')));
-const Projects = dynamic(() => phoneLoad(() => import('../../components/sections/Projects')));
-const Videos = dynamic(() => phoneLoad(() => import('../../components/sections/Videos')));
-const Skills = dynamic(() => phoneLoad(() => import('../../components/sections/Skills')));
-const Experience = dynamic(() => phoneLoad(() => import('../../components/sections/Experience')));
-const Contact = dynamic(() => phoneLoad(() => import('../../components/sections/Contact')));
+/* Home del sitio v2: ESQUELETO TEMPORAL (U1). La home editorial con GSAP la construye el worktree B (U3); acá sólo un
+   titular provisorio, los accesos a las pestañas y el contacto (#contact, el ancla de «Contacto» del menú).
+   Juan: «En el home vas a poner solamente animaciones GSAP» → la home no monta la escena 3D (ni three ni scene.js).
 
-// Corre mientras se parsea el HTML, antes del primer pintado: en escritorio con la escena posible (≥1024, sin reduced
-// motion ni ?static) las secciones de la galería ya llevan data-gallery, la misma decisión que toma hero-controller al
-// hidratar (syncSeeThrough). Así el primer layout ya es el de la galería y la hidratación no rehace el de toda la página
-// (delivery-auditor D-01). Si después la escena no puede (sin GPU), hero-controller lo saca como siempre.
-// Contact queda afuera: su capa del punto es fixed y se vería sobre el hero hasta que ContactStage la apaga al hidratar.
-const GALLERY_SCRIPT = `(function(){if(!matchMedia('(min-width: 1024px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]static\\b/.test(location.search))return;['#capacitaciones[data-cap-hold]','.transition-zone[data-section="projects"]','.fbf-zone','.stack-zone','.transition-zone[data-section="experience"]'].forEach(function(s){var z=document.querySelector(s);if(z)z.setAttribute('data-gallery','');});})();`;
+   Anclas de la home de una sola página (publicada hasta 2026-11): el hash no llega al servidor, así que este script
+   (corre al parsear, antes de pintar) manda cada sección mudada a su pestaña con location.replace. #about, #hero,
+   #skills y #contact quedan en la home (Stack no tiene pestaña; Contacto es el pie). */
+const HASH_SCRIPT = `(function(){var m={'#projects':'/proyectos','#videos':'/videos','#video':'/videos','#experience':'/experiencia'};var h=location.hash;var l=location.pathname.split('/')[1]==='es'?'es':'en';if(h==='#capacitaciones'){location.replace('/es/capacitaciones');return;}var p=m[h];if(p)location.replace('/'+l+p);})();`;
 
-export default function HomePage() {
-  const t = useTranslations('nav');
-  const locale = useLocale();
+type Props = { params: { locale: string } };
+
+export default async function HomePage({ params: { locale } }: Props) {
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: 'nav' });
+  const th = await getTranslations({ locale, namespace: 'hero' });
+  const tc = await getTranslations({ locale, namespace: 'contact' });
+  const L = `/${locale}`;
+  const links = [
+    { href: '/es/capacitaciones', label: t('training'), lang: locale === 'es' ? undefined : 'es' },
+    { href: `${L}/proyectos`, label: t('projects') },
+    { href: `${L}/videos`, label: t('video') },
+    { href: `${L}/experiencia`, label: t('experience') },
+    { href: '/es/recursos', label: t('resources'), lang: locale === 'es' ? undefined : 'es' },
+  ];
   return (
     <>
-      {/* Saltar al contenido (F-04): primer tabulable, invisible hasta recibir foco (globals.css .skip-link) */}
+      <script dangerouslySetInnerHTML={{ __html: HASH_SCRIPT }} />
       <a href="#content" className="skip-link">{t('skip_to_content')}</a>
-      {/* Sin loading screen: el hero «Señal» es el intro (un latido en la oscuridad) y se ve desde el primer frame. */}
-      <Navbar />
-      <main id="content">
-
-        {/* Card stack with cinematic transitions —
-            each section sticks, gets a watermark anchor word + connecting line,
-            covered by the next as the user scrolls. */}
-        <TransitionZone sectionId="hero" zIndex={10}>
-          <Hero />
-        </TransitionZone>
-
-        {/* About «Señal»: sin decoración del card stack; con la escena viva entra transparente (hero-controller) */}
-        <TransitionZone sectionId="about" zIndex={20} decor={false}>
-          <About />
-        </TransitionZone>
-
-        {/* Capacitaciones C1 «Línea de lectura» (solo /es): entre el About y Projects. En escritorio con la escena viva
-            entra transparente y la escena se sostiene en la pose del About mientras pasa (hero/senal/capShift.ts);
-            en /en no existe y la home queda idéntica a la publicada (31dd823). */}
-        {locale === 'es' && <Capacitaciones pageHref="/es/capacitaciones" />}
-
-        <TransitionZone sectionId="projects" zIndex={30} overflowClip>
-          <Projects />
-        </TransitionZone>
-
-        {/* Frame by Frame — fuera del card stack, en flujo normal sobre Projects. Escritorio con la escena «Señal»:
-            hero-controller le pone data-see-through / data-gallery y es la sala de proyección (VideosStage);
-            la escena se pausa cuando la tapa Stack. Sin escena: el layout de tarjetas. */}
-        <div className="fbf-zone" data-section="videos" suppressHydrationWarning style={{ position: 'relative', zIndex: 40, overflow: 'visible' }}>
-          <Videos />
-        </div>
-
-        {/* Stack — fuera del card stack, en flujo normal. Escritorio con la escena «Señal»: hero-controller le pone
-            data-see-through / data-gallery y es la red por capas (StackStage); la escena se pausa cuando la tapa
-            Experience (zIndex 50). Sin escena: la grilla de grupos. */}
-        <div className="stack-zone" suppressHydrationWarning style={{ position: 'relative', zIndex: 40, overflow: 'visible' }}>
-          <Skills />
-        </div>
-
-        {/* Experience «Señal»: con la escena viva entra transparente (hero-controller) y es el electrocardiograma vertical
-            (ExperienceStage); overflow clip para que su escenario sticky funcione. Sin escena: el layout de columnas. */}
-        <TransitionZone sectionId="experience" zIndex={50} overflowClip>
-          <Experience />
-        </TransitionZone>
-
-        {/* Contact «Señal»: con la escena viva entra transparente (hero-controller) y es la convergencia (ContactStage):
-            todas las líneas llegan al punto que late, que es el CTA. overflow clip para que su escenario sticky funcione.
-            Sin escena: el layout anterior, opaco. */}
-        <TransitionZone sectionId="contact" zIndex={60} overflowClip>
-          <Contact />
-        </TransitionZone>
+      <Navbar route="home" />
+      <main id="content" className="px-[5.5vw] pt-32 pb-24 lg:pt-40">
+        <h1 className="font-display text-white uppercase leading-[.86]" style={{ fontSize: 'clamp(64px, 9vw, 160px)' }}>
+          {th('title')} <span className="text-accent">{th('surname')}</span>
+        </h1>
+        <p className="mt-8 max-w-[34em] font-ui text-off-white text-xl leading-snug">{th('tagline')}</p>
+        <nav aria-label={t('menu_aria')} className="mt-16">
+          <ol className="border-t border-border">
+            {links.map((l, i) => (
+              <li key={l.href} className="border-b border-border">
+                <a href={l.href} hrefLang={l.lang} className="flex items-baseline gap-6 py-5 text-off-white hover:text-white focus-visible:text-white transition-colors">
+                  <span className="font-mono text-xs text-accent tracking-widest">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="font-display uppercase text-4xl">{l.label}</span>
+                  <span aria-hidden="true" className="ml-auto font-mono">→</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <section id="contact" aria-labelledby="home-contact-h" className="mt-24">
+          <h2 id="home-contact-h" className="font-mono text-xs text-muted tracking-widest uppercase">{tc('label')}</h2>
+          <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3 font-mono text-sm">
+            <li><a className="text-off-white underline underline-offset-4 hover:text-accent" href={`mailto:${SOCIAL_LINKS.email}`}>{SOCIAL_LINKS.email}</a></li>
+            <li><a className="text-off-white underline underline-offset-4 hover:text-accent" href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer">{tc('linkedin_label')}</a></li>
+            <li><a className="text-off-white underline underline-offset-4 hover:text-accent" href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer">{tc('instagram_label')}</a></li>
+          </ul>
+        </section>
       </main>
-      <script dangerouslySetInnerHTML={{ __html: GALLERY_SCRIPT }} />
-      {/* Sonido del sitio (apagado por defecto): un solo interruptor para todas las secciones */}
-      <SoundToggle />
+      <SiteFoot />
     </>
   );
 }

@@ -1,0 +1,74 @@
+/* /[locale]/proyectos (sitio v2). La intro de la pestaña y el bloque «Más proyectos». Tokens del sitio (02-brand.md):
+   negro #080808, rojo #E8272A sólo en la señal y los marcadores, hueso #E8E4DE, Bebas para el titular, JetBrains Mono para
+   rótulos. La tipografía de la intro es la del titular del About (about-senal.css), que esta pantalla reemplaza. */
+
+/* sin escena (teléfono, reduced motion, ?static, sin GPU): la intro es sólo el h1 para lectores de pantalla; la sección
+   abre con su propio rótulo e índice, como en la home */
+.pv-intro {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+.pj-more { display: none; }
+
+@media (min-width: 1024px) {
+  /* con la escena: un viewport fijo (sticky, como la tarjeta del About) con el titular apoyado en la recta roja */
+  .pv-intro[data-gallery] {
+    --pad: 5.5vw;
+    --rail: 44vh;
+    position: sticky; top: 0; z-index: 20;
+    width: auto; height: 100vh; margin: 0; overflow: visible; clip-path: none; white-space: normal;
+    background: #080808;
+    color: #e8e4de;
+    opacity: calc(1 - var(--pv-out, 0));
+    visibility: visible;
+  }
+  .pv-intro[data-gallery][data-out] { visibility: hidden; }
+  .pv-intro[data-see-through] { background: transparent; }
+
+  .pv-intro[data-gallery] .pv-kicker {
+    position: absolute; left: var(--pad); bottom: calc(100vh - var(--rail) + clamp(14px, 1.6vw, 26px) + clamp(64px, 7.2vw, 132px) * .86 + clamp(14px, 1.4vw, 22px));
+    display: flex; align-items: center; gap: 10px; margin: 0;
+    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+    font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: rgba(232, 228, 222, .62);
+  }
+  .pv-intro .pv-dot { display: inline-block; width: 6px; height: 6px; background: #e8272a; box-shadow: 0 0 10px #e8272a; }
+  .pv-intro[data-gallery] .pv-title {
+    position: absolute; left: var(--pad); bottom: calc(100vh - var(--rail) + clamp(14px, 1.6vw, 26px));
+    margin: 0; font-size: clamp(64px, 7.2vw, 132px); line-height: .86; letter-spacing: .01em; font-weight: 400;
+    text-transform: uppercase; color: #fff;
+    /* sube con la salida, como el texto del About: el gesto del sitio */
+    transform: translate3d(0, calc(var(--pv-out, 0) * -24px), 0);
+  }
+
+  /* ancla de la recta 3D (scene.js: [data-senal-rail], al 44 % como en el About). Mientras la escena llega (≈ 1 s), una
+     recta HTML en el mismo lugar; con la escena viva se apaga y queda la del 3D */
+  .pv-intro .pv-rail {
+    position: absolute; left: 0; right: 0; top: var(--rail); height: 1px; pointer-events: none;
+    background: #e8272a; box-shadow: 0 0 12px rgba(232, 39, 42, .55);
+    transition: opacity .6s linear;
+  }
+  .pv-intro[data-see-through] .pv-rail { opacity: 0; }
+
+  .pv-intro[data-gallery] .pv-foot {
+    position: absolute; right: var(--pad); bottom: 30px;
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+    font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: rgba(232, 228, 222, .58);
+  }
+  .pv-intro .pv-cue { display: inline-flex; align-items: center; gap: 12px; }
+  .pv-intro .pv-cue i { width: 1px; height: 40px; background: linear-gradient(#e8272a, transparent); transform-origin: top; }
+
+  /* «Más proyectos»: después de la vitrina sube opaco sobre la escena (Hackathon y el bot de LEEX, sin laptop). Entra
+     por un degradé de 40 vh desde transparente, sin costura recta sobre la recta roja que queda sola en el riel. */
+  .transition-zone[data-gallery] .pj-stack.pj-more {
+    display: block; position: relative; z-index: 1;
+    padding-top: 40vh; padding-bottom: 96px;
+    background: linear-gradient(to bottom, rgba(8, 8, 8, 0) 0, #080808 40vh);
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .pv-intro .pv-cue i { animation: pv-cue 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+}
+@keyframes pv-cue { 0% { transform: scaleY(0); } 45% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }

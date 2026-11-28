@@ -18,6 +18,14 @@ const nextConfig = {
       // Recursos: igual, solo ES (2026-11-24)
       { source: '/en/recursos/:path*', destination: '/es/recursos/:path*', permanent: true },
       { source: '/recursos/:path*', destination: '/es/recursos/:path*', permanent: true },
+      // Sitio v2 (2026-11-28): pestañas con el mismo slug en los dos idiomas (/en/proyectos…). Los nombres en inglés que
+      // alguien pueda escribir o enlazar van a su pestaña; las anclas de la home vieja (#projects…) las resuelve la home
+      // en el cliente (el hash no llega al servidor).
+      { source: '/:locale(en|es)/projects', destination: '/:locale/proyectos', permanent: true },
+      { source: '/:locale(en|es)/experience', destination: '/:locale/experiencia', permanent: true },
+      { source: '/:locale(en|es)/video', destination: '/:locale/videos', permanent: true },
+      { source: '/:locale(en|es)/training', destination: '/es/capacitaciones', permanent: true },
+      { source: '/:locale(en|es)/resources', destination: '/es/recursos', permanent: true },
     ]
   },
   async headers() {
