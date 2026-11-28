@@ -29,6 +29,7 @@ import { holdScene, playSound } from '../../lib/sound';
 import { arrowStep } from '../../lib/keys';
 import './videos-senal.css';
 import { capShiftPx } from '../hero/senal/capShift';
+import { flowTop } from '../hero/senal/route-scene';
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const N = VIDEOS.length;
@@ -200,8 +201,14 @@ export default function VideosStage() {
       // (siempre encendidos en ese modo) están abajo en cuadro, donde vive el interruptor global de sonido
       let secTop = 0, secBot = 0;
       const measure = () => {
-        const hz = document.querySelector<HTMLElement>('.transition-zone[data-section="hero"]');
-        land = Math.max(1, (hz?.parentElement?.offsetTop ?? 0) + (hz?.offsetHeight ?? 0)) + capShiftPx();   // Capacitaciones (C1): + su alto (capShift.ts)
+        if (zone.hasAttribute('data-route-zone')) {
+          // sitio v2, pestaña /videos (route-scene.ts): la zona llega arriba en u = u0 + 1 (el mismo land() que la escena);
+          // acá land es el scroll en que u valdría 0
+          land = flowTop(zone) - innerHeight - Number(zone.dataset.routeU0 || 0) * innerHeight;
+        } else {
+          const hz = document.querySelector<HTMLElement>('.transition-zone[data-section="hero"]');
+          land = Math.max(1, (hz?.parentElement?.offsetTop ?? 0) + (hz?.offsetHeight ?? 0)) + capShiftPx();   // Capacitaciones (C1): + su alto (capShift.ts)
+        }
         const r = section.getBoundingClientRect();
         secTop = r.top + scrollY; secBot = r.bottom + scrollY;
       };
@@ -262,7 +269,10 @@ export default function VideosStage() {
         // Juan (2026-10-15, opción a): el título se ve al llegar y se funde recién cuando el 16:9 se abre
         const wo = live && S ? (S.fbf.wide || 0) > 0.3 : null;
         if (wo !== wideOpenRef) { wideOpenRef = wo; setWideOpen(wo); }
-        const u = live && S ? S.state.gal : (scrollY - land) / innerHeight;
+        // sitio v2: en una pestaña el guion tiene tope (S.uMax: /videos se sostiene en la estadía). Pasado el tope, los
+        // controles y el rótulo se guían por el scroll real (sube el colofón) y no por el guion detenido
+        const uRaw = (scrollY - land) / innerHeight;
+        const u = live && S ? (S.uMax != null && uRaw > S.uMax ? uRaw : S.state.gal) : uRaw;
         const wantChrome = fbfChromeWanted(u);
         if (wantChrome !== chromeOn) {
           chromeOn = wantChrome;
@@ -387,13 +397,23 @@ export default function VideosStage() {
               {t('sound')}
             </button>
           </div>
-          {fItem.creditHref && (
-            <p className="fv-credit">
-              {t.rich(`items.${fItem.id}.credit`, {
-                license: (chunks) => <a href={fItem.creditHref} target="_blank" rel="noopener noreferrer license">{chunks}</a>,
-              })}
+          {/* sitio v2 (U4): qué es el video de frente, abajo a la izquierda, fuera de la imagen (nunca texto sobre los videos);
+              el crédito CC BY de la incubadora va debajo mientras está al frente */}
+          <div className="fv-now" key={fItem.id}>
+            <p className="fv-now-k" aria-hidden="true">
+              {t(`items.${fItem.id}.eyebrow`)}
+              <span className="fv-now-d">{fItem.duration}</span>
+              {fItem.audioLang !== 'none' && <span className="fv-now-d">{t(fItem.audioLang === 'es' ? 'audio_es' : 'audio_en')}</span>}
             </p>
-          )}
+            <p className="fv-now-t" aria-hidden="true">{fTitle}</p>
+            {fItem.creditHref && (
+              <p className="fv-credit">
+                {t.rich(`items.${fItem.id}.credit`, {
+                  license: (chunks) => <a href={fItem.creditHref} target="_blank" rel="noopener noreferrer license">{chunks}</a>,
+                })}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </section>

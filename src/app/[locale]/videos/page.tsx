@@ -24,8 +24,6 @@ export default async function VideosPage({ params: { locale } }: Props) {
       <a href="#content" className="skip-link">{t('skip_to_content')}</a>
       <Navbar route="videos" />
       <main id="content">
-        {/* titular de la pestaña (la sección mudada abre con su rótulo); la página final lo diseña */}
-        <h1 className="sr-only">{t('video')}</h1>
         <VideosView />
       </main>
       <SiteFoot />

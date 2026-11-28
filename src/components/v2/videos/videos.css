@@ -1,0 +1,62 @@
+/* /[locale]/videos (sitio v2, U4). La intro de la pestaña y el colofón. Sobre la base de la intro de /proyectos
+   (proyectos.css: .pv-intro, .pv-kicker, .pv-title, .pv-foot); acá sólo lo propio. Tokens de 02-brand: negro #080808,
+   rojo #E8272A sólo en la señal y los marcadores, hueso #E8E4DE, Bebas para el titular, Barlow para la bajada,
+   JetBrains Mono para rótulos. */
+
+.vv-more { display: none; }
+
+@media (min-width: 1024px) {
+  .vv-intro[data-gallery] .vv-lede {
+    position: absolute; left: var(--pad); top: calc(var(--rail) + clamp(18px, 2vw, 30px)); margin: 0;
+    max-width: 34rem; font: 400 clamp(17px, 1.25vw, 21px)/1.5 var(--font-ui), sans-serif; color: rgba(232, 228, 222, .82);
+    text-wrap: pretty; transform: translate3d(0, calc(var(--pv-out, 0) * -24px), 0);
+  }
+  .vv-intro:not([data-gallery]) .vv-lede { margin: 0; }
+
+  /* colofón: sube sobre el tambor detenido en su estadía, por un degradé de 40 vh (sin costura recta) */
+  .fbf-zone[data-gallery] .vv-more {
+    display: block; position: relative; z-index: 2;
+    margin-top: -40vh; padding: 40vh var(--pad, 5.5vw) 120px;
+    background: linear-gradient(to bottom, rgba(8, 8, 8, 0) 0, #080808 40vh);
+  }
+  .vv-more-in {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px 6vw; align-items: start;
+    max-width: 1320px; padding: 0 5.5vw;
+  }
+  .vv-more-k {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 0;
+    font: 10.5px/1 var(--font-jetbrains-mono), ui-monospace, monospace; letter-spacing: .2em; text-transform: uppercase;
+    color: rgba(232, 228, 222, .62);
+  }
+  .vv-more .pv-dot { display: inline-block; width: 6px; height: 6px; background: #e8272a; box-shadow: 0 0 10px #e8272a; }
+  .vv-note { margin: 0; font: 400 clamp(19px, 1.5vw, 24px)/1.45 var(--font-ui), sans-serif; color: #e8e4de; text-wrap: pretty; }
+  .vv-stack-l {
+    margin: 4px 0 14px; font: 10.5px/1 var(--font-jetbrains-mono), ui-monospace, monospace; letter-spacing: .2em;
+    text-transform: uppercase; color: rgba(232, 228, 222, .62);
+  }
+  .vv-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+}
+
+/* teléfono y tablet: la intro de la pestaña visible (h1 de la página), arriba del Tambor CSS; el encabezado propio del
+   tambor (rótulo + titular) se omite para no repetir el titular */
+@media (max-width: 1023px) {
+  .vv-intro {
+    --pad: max(22px, env(safe-area-inset-left), env(safe-area-inset-right));
+    position: relative; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: normal;
+    padding: clamp(96px, 26vw, 136px) var(--pad) 6px; background: #080808; color: #e8e4de;
+  }
+  .vv-kicker {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 16px;
+    font: 10.5px/1 var(--font-jetbrains-mono), ui-monospace, monospace; letter-spacing: .2em; text-transform: uppercase;
+    color: rgba(232, 228, 222, .66);
+  }
+  .vv-intro .pv-dot { display: inline-block; width: 6px; height: 6px; background: #e8272a; box-shadow: 0 0 10px #e8272a; }
+  .vv-title {
+    margin: 0 0 18px; font: 400 clamp(52px, 16.4vw, 104px)/.88 var(--font-bebas-neue), sans-serif; letter-spacing: .005em;
+    text-transform: uppercase; color: #fff; text-wrap: balance;
+  }
+  .vv-lede { margin: 0; max-width: 36rem; font: 400 17px/1.5 var(--font-ui), sans-serif; color: rgba(232, 228, 222, .8); text-wrap: pretty; }
+  .vv-foot { display: none; }
+  .pv-videos .fvm { padding-top: 34px; border-top: 0; }
+  .pv-videos .fvm-head { display: none; }
+}

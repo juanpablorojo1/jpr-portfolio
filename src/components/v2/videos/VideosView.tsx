@@ -1,19 +1,70 @@
 'use client';
 
-/* /[locale]/videos (sitio v2). La sección Video de la home publicada, en su layout sin escena: en escritorio la grilla
-   de tarjetas (.fv-stack) y en el teléfono el Tambor en CSS 3D (VideosPhone). U4 suma el Tambor 3D sobre la escena por
-   ruta: <RouteSceneHost u0={…} uMax={FBF_END} cover=…/> con la zona .fbf-zone marcada data-route-zone (03-tech §25). */
+/* /[locale]/videos (sitio v2, U4 2026-11-28). Juan: «la pestaña de videos también va a ser igual, pero la vas a mejorar».
+   La sección Video de la home publicada (el Tambor 360) mudada a su pestaña, sobre la escena «Señal» montada por ruta:
+   - escritorio ≥ 1024 con la escena: la intro de la pestaña (titular sobre el negro, se despide con el scroll) y el
+     tramo del Tambor del guion: u0 = GAL_END (la línea roja sola al final del riel) → la señal corre por el piso → el
+     anillo y las caras se encienden → estadía frente al tambor. El guion se sostiene en la estadía (uMax = FBF_STAY[1]):
+     en la pestaña no hay Stack detrás, así que el tambor no se apaga; sube el colofón (cómo se hizo + stack) opaco y la
+     escena se pausa cuando lo tapa todo (cover).
+   - teléfono (< 1024): la intro visible y el Tambor en CSS 3D (VideosPhone), con el dedo.
+   - escritorio sin escena (reduced motion, ?static, sin GPU): la intro sólo para lectores de pantalla y las tarjetas. */
+
+import { useTranslations } from 'next-intl';
 import Videos from '../../sections/Videos';
+import RouteSceneHost from '../scene/RouteSceneHost';
 import SoundToggle from '../../ui/SoundToggle';
+import StackBadge from '../../ui/StackBadge';
+import { GAL_END } from '../../hero/senal/gallery';
+import { FBF_STAY } from '../../hero/senal/frames';
+import { ROUTE_GALLERY_SCRIPT } from '../../hero/senal/route-scene';
+import { VIDEOS } from '../../../lib/content';
 import '../../sections/videos-senal.css';
 import '../../sections/videos-phone.css';
+import '../proyectos/proyectos.css';
+import './videos.css';
+
+/** el guion de la pestaña arranca donde la vitrina deja la línea roja sola al final del riel */
+const U0 = GAL_END;
 
 export default function VideosView() {
+  const t = useTranslations('videos');
   return (
     <>
-      <div className="fbf-zone pv-videos" data-section="videos" style={{ position: 'relative', zIndex: 40, overflow: 'visible' }}>
+      <RouteSceneHost u0={U0} uMax={FBF_STAY[1]} cover=".vv-more" />
+      <section className="pv-intro vv-intro" data-route-zone data-route-intro aria-labelledby="vv-h1" suppressHydrationWarning>
+        <p className="pv-kicker vv-kicker"><span className="pv-dot" aria-hidden="true" />{t('page.kicker', { n: String(VIDEOS.length).padStart(2, '0') })}</p>
+        <h1 id="vv-h1" className="pv-title vv-title font-display">{t('page.h1')}</h1>
+        <p className="vv-lede">{t('page.lede')}</p>
+        <div className="pv-foot vv-foot" aria-hidden="true">
+          <span className="pv-cue">{t('page.scroll')}<i /></span>
+        </div>
+      </section>
+      <div
+        className="fbf-zone pv-videos"
+        data-section="videos"
+        data-route-zone
+        data-route-land
+        data-route-u0={U0}
+        suppressHydrationWarning
+        style={{ position: 'relative', zIndex: 40, overflow: 'visible' }}
+      >
         <Videos />
+        {/* colofón: después del Tambor sube opaco (sólo con la escena; sin ella, las tarjetas ya lo llevan) */}
+        <section className="vv-more" aria-label={t('page.more')}>
+          <div className="vv-more-in">
+            <p className="vv-more-k"><span className="pv-dot" aria-hidden="true" />{t('page.more')}</p>
+            <p className="vv-note">{t('note')}</p>
+            <div className="vv-stack">
+              <p className="vv-stack-l">{t('stack_label')}</p>
+              <div className="vv-badges">
+                {(t.raw('stack') as string[]).map((tool) => <StackBadge key={tool} label={tool} />)}
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
+      <script dangerouslySetInnerHTML={{ __html: ROUTE_GALLERY_SCRIPT }} />
       <SoundToggle />
     </>
   );

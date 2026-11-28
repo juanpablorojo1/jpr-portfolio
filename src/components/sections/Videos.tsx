@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import StackBadge from '../ui/StackBadge';
 import { VIDEOS, type VideoItem } from '../../lib/content';
@@ -19,7 +19,7 @@ import DeskOnlyImage from '../ui/DeskOnlyImage';
 //   its posters ask for a 1 px GIF (DeskOnlyImage) so the phone never downloads them.
 // - VideosStage: desktop ≥1024 with the «Señal» scene — the 360 drum, «Tambor 360» (projector.js + videos-senal.css, U3).
 
-function VideoCard({ item }: { item: VideoItem }) {
+function VideoCard({ item, poster }: { item: VideoItem; poster: boolean }) {
   const t = useTranslations('videos');
   const videoRef = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
@@ -83,13 +83,13 @@ function VideoCard({ item }: { item: VideoItem }) {
           className="absolute inset-0 w-full h-full text-left focus:outline-none"
           aria-label={t('play_aria', { title })}
         >
-          <DeskOnlyImage
+          {poster && <DeskOnlyImage
             src={item.poster}
             alt=""
             // Landscape posters carry text to the edge: no hover zoom there (it would crop it)
             className={`object-cover ${landscape ? '' : 'motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-[1.03]'}`}
             sizes={landscape ? '(min-width: 1024px) 70vw, 90vw' : '(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 80vw'}
-          />
+          />}
           <span
             className={`absolute inset-0 ${landscape ? 'bg-bg/45 group-hover:bg-bg/30 transition-colors duration-200' : 'bg-gradient-to-t from-bg/80 via-bg/10 to-transparent'}`}
             aria-hidden="true"
@@ -165,9 +165,24 @@ function VideoCard({ item }: { item: VideoItem }) {
 
 export default function Videos() {
   const t = useTranslations('videos');
+  const rootRef = useRef<HTMLDivElement>(null);
+  // sitio v2 (U4): los pósters de las tarjetas sólo cuando las tarjetas se ven (escritorio sin escena: la zona sin
+  // data-gallery). Con la escena por venir, Chrome igual pedía esos <img> lazy bajo display: none (seis pósters de
+  // next/image además de los del tambor). En el teléfono las tarjetas no existen (VideosPhone).
+  const [cards, setCards] = useState(false);
+  useEffect(() => {
+    const zone = rootRef.current?.closest<HTMLElement>('.fbf-zone') ?? null;
+    const mq = matchMedia('(min-width: 1024px)');
+    const sync = () => setCards(mq.matches && !(zone && zone.hasAttribute('data-gallery')));
+    sync();
+    mq.addEventListener('change', sync);
+    const mo = zone ? new MutationObserver(sync) : null;
+    if (zone && mo) mo.observe(zone, { attributes: true, attributeFilter: ['data-gallery'] });
+    return () => { mq.removeEventListener('change', sync); mo?.disconnect(); };
+  }, []);
 
   return (
-    <div id="videos">
+    <div id="videos" ref={rootRef}>
       <VideosPhone />
       <section className="fv-stack py-16 lg:py-24 bg-bg border-t border-border">
         <div className="max-w-7xl mx-auto px-6 lg:px-12">
@@ -201,7 +216,7 @@ export default function Videos() {
           {/* Mobile: horizontal snap strip (contained overflow). sm+: grid. */}
           <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-6 sm:scroll-px-0 -mx-6 px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 lg:gap-y-12">
             {VIDEOS.map((item) => (
-              <VideoCard key={item.id} item={item} />
+              <VideoCard key={item.id} item={item} poster={cards} />
             ))}
           </div>
         </div>

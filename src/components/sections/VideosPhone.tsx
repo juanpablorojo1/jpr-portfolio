@@ -49,6 +49,14 @@ const BEAT = 'M0 26 H40 L45 23 L50 26 H55 L59 29 L64 4 L69 33 L73 26 H80 L86 21 
 const posterProps = (src: string, w: number, h: number, land: boolean) =>
   getImageProps({ src, alt: '', width: w, height: h, sizes: land ? '86vw' : '(max-width: 767px) 86vw, 420px' }).props;
 
+/** sitio v2 (U4): el fondo de una cara 16:9. La cara es 9:16: el video va en su banda (su propio encuadre) y lo que
+    sobra lleva el mismo póster a 32 px, estirado y apagado (la luz del video, sin un negro muerto). Una imagen de ~1 kB. */
+function Ambient({ src, w, h }: { src: string; w: number; h: number }) {
+  const { props } = getImageProps({ src, alt: '', width: w, height: h, sizes: '24px' });
+  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+  return <img {...props} className="fvm-amb" loading="lazy" decoding="async" draggable={false} />;
+}
+
 /** el póster de la cara: sólo el teléfono lo pide (en >= 1024 la fuente es un GIF de 1 px, como DeskOnlyImage) */
 function Poster({ src, w, h, land }: { src: string; w: number; h: number; land: boolean }) {
   const props = posterProps(src, w, h, land);
@@ -82,6 +90,10 @@ export default function VideosPhone() {
   const [inView, setInView] = useState(false);
   const [pageOn, setPageOn] = useState(true);
   const [phone, setPhone] = useState(false);
+  // sitio v2 (U4): en el escritorio, después de montar, las caras no llevan póster. El <picture> con la fuente en blanco
+  // sirve en el HTML del servidor, pero al cambiar el video de una cara React crea el <img> con su src antes de meterlo
+  // en el <picture>, y Chrome lo pedía igual (doble descarga con el tambor 3D)
+  const [desk, setDesk] = useState(false);
   // por cara: qué video muestra, si su <video> tiene src y si ya está corriendo sobre el póster
   const [faceVid, setFaceVid] = useState<number[]>(() => FACES.map((k) => vidOf(k, 0)));
   const [armed, setArmed] = useState<boolean[]>(() => FACES.map(() => false));
@@ -160,7 +172,7 @@ export default function VideosPhone() {
   useEffect(() => {
     const mq = matchMedia(PHONE_MQ);
     const rm = matchMedia('(prefers-reduced-motion: reduce)');
-    const onMq = () => setPhone(mq.matches);
+    const onMq = () => { setPhone(mq.matches); setDesk(!mq.matches); };
     const onRm = () => { if (rm.matches) setPaused(true); };
     onMq(); onRm();
     mq.addEventListener('change', onMq);
@@ -387,6 +399,26 @@ export default function VideosPhone() {
   const item = VIDEOS[front];
   const title = t(`items.${item.id}.title`);
 
+  /** sitio v2 (U4): el video de frente a pantalla completa, nativa (en iOS, la del reproductor). Con el dedo, la forma
+      de ver grande un 16:9 en un teléfono vertical: se gira el teléfono. Controles nativos mientras dura. */
+  const full = () => {
+    const v = videoRefs.current[ff] as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (!v) return;
+    if (!v.getAttribute('src')) { setArmed((a) => a.map((x, k) => x || k === ff)); }
+    v.controls = true;
+    const off = () => {
+      if (document.fullscreenElement === v) return;
+      v.controls = false;
+      document.removeEventListener('fullscreenchange', off);
+      v.removeEventListener('webkitendfullscreen', off);
+    };
+    document.addEventListener('fullscreenchange', off);
+    v.addEventListener('webkitendfullscreen', off);
+    if (typeof v.requestFullscreen === 'function') v.requestFullscreen().then(() => v.play().catch(() => {})).catch(() => off());
+    else if (v.webkitEnterFullscreen) { v.webkitEnterFullscreen(); v.play().catch(() => {}); }
+    else off();
+  };
+
   return (
     <section ref={secRef} className="fvm" aria-labelledby="fvm-h">
       <header className="fvm-head">
@@ -418,7 +450,8 @@ export default function VideosPhone() {
                   style={{ '--a': `${k * STEP}deg` } as React.CSSProperties}
                   aria-hidden="true"
                 >
-                  <Poster key={v.id} src={v.poster} w={v.width} h={v.height} land={land} />
+                  {!desk && land && <Ambient key={`a-${v.id}`} src={v.poster} w={v.width} h={v.height} />}
+                  {!desk && <Poster key={v.id} src={v.poster} w={v.width} h={v.height} land={land} />}
                   <video
                     ref={(n) => { videoRefs.current[k] = n; }}
                     className="fvm-video"
@@ -465,10 +498,14 @@ export default function VideosPhone() {
         </ol>
         <p className="sr-only" aria-live="polite">{t('slide_aria', { n: front + 1, total: NV, title })}</p>
 
-        <p className="fvm-meta" aria-hidden="true">
-          <span className="fvm-pos"><b>{pad2(front + 1)}</b> / {pad2(NV)}</span>
-          <span className="fvm-name" key={item.id}>{title}</span>
-        </p>
+        {/* sitio v2 (U4): qué es el video de frente en dos renglones: posición, rótulo y duración; el título entero */}
+        <div className="fvm-meta" aria-hidden="true">
+          <p className="fvm-meta-k">
+            <span className="fvm-pos"><b>{pad2(front + 1)}</b> / {pad2(NV)}</span>
+            <span className="fvm-eb" key={`e-${item.id}`}>{t(`items.${item.id}.eyebrow`)} <i>{item.duration}</i></span>
+          </p>
+          <p className="fvm-name" key={item.id}>{title}</p>
+        </div>
 
         <div ref={ctrlRef} className="fvm-ctrl">
           <button type="button" className="fvm-btn" onClick={() => go(-1)} aria-label={t('prev')}>
@@ -478,6 +515,11 @@ export default function VideosPhone() {
             <span aria-hidden="true">→</span>
           </button>
           <span className="fvm-sp" />
+          <button type="button" className="fvm-btn fvm-full" onClick={full} aria-label={t('fullscreen', { title })}>
+            <span aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M1 4.5V1h3.5M8.5 1H12v3.5M12 8.5V12H8.5M4.5 12H1V8.5" /></svg>
+            </span>
+          </button>
           <button
             type="button"
             className="fvm-btn fvm-pause"

@@ -41,8 +41,9 @@ export default function RouteSceneHost({ uMax, u0 = 0, cover, ext = false }: Pro
     const fade = () => {
       raf = 0;
       if (!intro) return;
-      const u = u0 + (scrollY - land) / innerHeight;
-      const k = Math.min(1, Math.max(0, (u - 0.12) / 0.2));
+      // relativo al comienzo del guion de la pestaña (u0): /proyectos arranca en 0, /videos en el final de la vitrina
+      const du = (scrollY - land) / innerHeight;
+      const k = Math.min(1, Math.max(0, (du - 0.12) / 0.2));
       intro.style.setProperty('--pv-out', (k * k * (3 - 2 * k)).toFixed(3));
       intro.toggleAttribute('data-out', k >= 1);
     };

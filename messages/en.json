@@ -279,6 +279,7 @@
     "resume": "Resume the videos",
     "sound": "Video sound",
     "sound_short": "Sound",
+    "fullscreen": "Watch “{title}” full screen",
     "items": {
       "leex_bids_demo": {
         "eyebrow": "LEEX · Product demo",
@@ -355,6 +356,11 @@
       }
     },
     "page": {
+      "kicker": "{n} videos",
+      "h1": "Frame by frame",
+      "lede": "Product reels for LEEX and KIBBO, motion pieces and explainers. Claude Code agents edit, animate and render each piece in Remotion.",
+      "scroll": "Scroll",
+      "more": "How they're made",
       "meta_title": "Videos — Juan Pablo Rojo",
       "meta_description": "Videos and demos of Juan Pablo Rojo's projects."
     }
