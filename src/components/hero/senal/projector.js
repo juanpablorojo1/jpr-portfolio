@@ -129,7 +129,9 @@ export async function buildProjector({
   // 1080p con mipmaps nunca cae en el primer cuadro en que la cara se ve (tirón de u 9,7 / 11)
   const texOf = (j) => (vids[j] && vids[j].ready && vids[j].tex) || posterTex[j];
   const first = [...new Set(Array.from({ length: N }, (_, k) => vidOf(k, r0)))];
-  const firstImgs = await Promise.all(first.map((j) => loadImg(posterOf(j))));
+  // sitio v2: sin Tambor en la pestaña (noDrum), las caras arrancan con un cuadro negro en vez de cinco pósters
+  const blank = () => { const c = document.createElement('canvas'); c.width = c.height = 2; const g = c.getContext('2d'); if (g) { g.fillStyle = '#000'; g.fillRect(0, 0, 2, 2); } return c; };
+  const firstImgs = noDrum() ? first.map(blank) : await Promise.all(first.map((j) => loadImg(posterOf(j))));
   if (!alive()) return null;
   first.forEach((j, i) => { posterTex[j] = sharp(new THREE.Texture(firstImgs[i])); });
   await yieldToMain();
@@ -595,7 +597,7 @@ export async function buildProjector({
       // precalentado (tirones de u 7,6 y 9,7): los videos de la cara de frente y sus vecinas piden src (sólo metadatos y
       // su primer cuadro), de a uno, desde Projects y con el scroll quieto; el primer cuadro se sube en idle, también
       // quieto. Si el usuario no se detiene nunca, desde PRE_U igual (como antes). En el pase al Tambor ya están.
-      if (gw > 0.5 && u > PRE_FROM && (u > PRE_U || quiet())) preheat();
+      if (gw > 0.5 && u > PRE_FROM && (u > PRE_U || quiet()) && !noDrum()) preheat();
       else if (gw < 0.5 || u < PRE_FROM) dropPreheat();          // R-05: fuera de Projects se sueltan
       return null;
     }
