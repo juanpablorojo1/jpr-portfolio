@@ -25,10 +25,13 @@ const loadShots = () => (shotsMod = shotsMod || import('./shots'));
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Arranca la escena. Devuelve { ready, dispose }. `after`: el canvas del intro 2D (el 3D se inserta después). */
-export function bootScene({ S, root, after, assetBase = '/senal/' }) {
+/** Arranca la escena. Devuelve { ready, dispose }. `after`: el canvas del intro 2D (el 3D se inserta después).
+    `route` (sitio v2, una escena por pestaña, route-scene.ts): sin hero. La cámara queda aterrizada (cam = 1, la pose del
+    About: la recta roja) y el guion de la galería corre con u = u0 + (scrollY − land()) / innerHeight, con tope uMax.
+    ext: false no arma Stack / Experience / Contact (la pestaña no los usa). */
+export function bootScene({ S, root, after, assetBase = '/senal/', route = null }) {
   const ctl = { disposed: false, offs: [], renderer: null, pipeline: null, pipelines: [], canvas: null, scene: null, texs: [], nodes: [], info: null };
-  const ready = boot({ S, root, after, assetBase }, ctl).catch((e) => { if (!ctl.disposed) S.goStatic('boot error: ' + (e && e.message)); });
+  const ready = boot({ S, root, after, assetBase, route }, ctl).catch((e) => { if (!ctl.disposed) S.goStatic('boot error: ' + (e && e.message)); });
   function dispose() {
     if (ctl.disposed) return;
     ctl.disposed = true;
@@ -71,7 +74,7 @@ const yieldToMain = () => new Promise((r) => {
   setTimeout(r, 0);
 });
 
-async function boot({ S, root, after, assetBase }, ctl) {
+async function boot({ S, root, after, assetBase, route }, ctl) {
   const params = S.params;
   const on = (target, type, fn, opt) => { target.addEventListener(type, fn, opt); ctl.offs.push(() => target.removeEventListener(type, fn, opt)); };
   const canvas = document.createElement('canvas');
@@ -675,7 +678,7 @@ async function boot({ S, root, after, assetBase }, ctl) {
      la cámara lo alcanza con damp en el loop de render. El scroll es nativo y nadie lo toca. */
   const zone = root.closest('.transition-zone') || root;
   const cam = { p: 0, target: 0 };
-  const trig = ScrollTrigger.create({
+  const trig = route ? { end: 1, progress: 1, kill: () => {} } : ScrollTrigger.create({
     start: 0,
     end: () => Math.max(1, (zone.parentElement ? zone.parentElement.offsetTop : 0) + zone.offsetHeight),
     invalidateOnRefresh: true,
@@ -688,7 +691,10 @@ async function boot({ S, root, after, assetBase }, ctl) {
   // galería (Projects): u = viewports de scroll desde el aterrizaje del About (trig.end); mismo damp que la cámara
   const gal = { p: 0, target: 0 };
   // Capacitaciones (C1): con Capacitaciones entre el About y Projects la escena se sostiene en la pose del About (capShift.ts)
-  const galTarget = () => (wideMQ.matches ? capRemap(Math.max(0, (scrollY - trig.end) / innerHeight)) : 0);
+  const galTarget = route
+    ? () => (wideMQ.matches ? Math.min(route.uMax, Math.max(0, (route.u0 || 0) + (scrollY - route.land()) / innerHeight)) : 0)
+    : () => (wideMQ.matches ? capRemap(Math.max(0, (scrollY - trig.end) / innerHeight)) : 0);
+  const scrollFor = (u) => (route ? route.land() + (u - (route.u0 || 0)) * innerHeight : trig.end + capShiftPx() + u * innerHeight);
   gal.target = gal.p = galTarget();
 
   /* ---------- loop ---------- */
@@ -847,7 +853,7 @@ async function boot({ S, root, after, assetBase }, ctl) {
         ctl.info.neg = c.info;
         ctl.info.t.corridor = Math.round(performance.now() - t0);
         console.info('[senal] corridor ready in', ctl.info.t.corridor, 'ms');
-        startNetwork(c);
+        if (!route || route.ext !== false) startNetwork(c);
         // QA (?qa&u=4.15): salta a esa posición (viewports desde el aterrizaje del About) con la cámara ya asentada,
         // para capturas repetibles; después el loop sigue normal (los textos entran en tiempo real)
         if (qa && params.has('u') && ctl.info.advance) {
@@ -906,9 +912,9 @@ async function boot({ S, root, after, assetBase }, ctl) {
   if (qa) {
     ctl.info.advance = (sec = 2, u) => {
       renderer.setAnimationLoop(null); loopOn = false;
-      if (u != null) window.scrollTo({ top: trig.end + capShiftPx() + u * innerHeight, behavior: 'instant' });
+      if (u != null) window.scrollTo({ top: scrollFor(u), behavior: 'instant' });
       // ScrollTrigger actualiza en rAF (frenado con la pestaña oculta): el objetivo se toma del scroll real
-      cam.target = Math.min(1, Math.max(0, scrollY / trig.end));
+      cam.target = route ? 1 : Math.min(1, Math.max(0, scrollY / trig.end));
       if (wideMQ.matches) gal.target = galTarget();
       const n = Math.max(1, Math.round(sec * 60));
       simDt = 1 / 60;

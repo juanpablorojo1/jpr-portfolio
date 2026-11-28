@@ -1,0 +1,6 @@
+/* Sitio v2: la capa fija de la escena en una pestaña (RouteSceneHost). Detrás de las zonas de la pestaña (z ≥ 20) y del
+   pie; el grano va dentro (z 30 de esta capa), como en la home iba dentro de la tarjeta del hero. Sin escena (< 1024,
+   reduced motion, ?static, sin GPU) no se ve: las secciones quedan en su layout sin escena. */
+.senal.pv-host { position: fixed; inset: 0; z-index: 5; pointer-events: none; background: transparent; }
+.senal.pv-host.is-static { display: none; }
+@media (max-width: 1023px) { .senal.pv-host { display: none; } }

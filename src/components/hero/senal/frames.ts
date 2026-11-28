@@ -13,21 +13,24 @@
    tambor gira sólo si el usuario lo elige (flechas, ← →, arrastre) y da la vuelta completa (05 → 01). Al seguir
    scrolleando, las caras se apagan hacia el anillo, el haz tenue se descompone en puntos y la cámara sube: Stack. */
 
-import { GAL_SECTION_VH } from './gallery';
+import { GAL_SECTION_VH, GAL_END } from './gallery';
+
+/** sitio v2: la vitrina pasó de 4 a 5 laptops; el guion de Video se corre lo mismo que el final de Projects (0 con 4) */
+const SH = GAL_END - 10;
 
 /** u en que la sección de Video entra por abajo (= alto de Projects) */
 export const FBF_V0 = GAL_SECTION_VH;
 /** la señal corre por el piso desde el umbral hasta el zócalo del tambor [sale, llega] */
-export const FBF_RUN: readonly [number, number] = [10.05, 10.95];
+export const FBF_RUN: readonly [number, number] = [10.05 + SH, 10.95 + SH];
 /** el anillo se enciende alrededor del tambor y las caras se encienden desde él [empieza, pleno] */
-export const FBF_BEAM: readonly [number, number] = [10.9, 11.5];
+export const FBF_BEAM: readonly [number, number] = [10.9 + SH, 11.5 + SH];
 /** la cámara viaja detrás de la señal hasta quedar frente al tambor [sale del umbral, llega] */
-export const FBF_INTRO: readonly [number, number] = [10.0, 11.55];
+export const FBF_INTRO: readonly [number, number] = [10.0 + SH, 11.55 + SH];
 /** estadía frente al tambor [llega, se va]: el scroll no gira nada; flechas, teclado y arrastre sí */
-export const FBF_STAY: readonly [number, number] = [11.55, 13.25];
+export const FBF_STAY: readonly [number, number] = [11.55 + SH, 13.25 + SH];
 /** las caras se apagan hacia el anillo y el haz se descompone en puntos */
-export const FBF_OFF = 13.3;
-export const FBF_END = 14.0;
+export const FBF_OFF = 13.3 + SH;
+export const FBF_END = 14.0 + SH;
 /** alto de la sección en viewports: Stack entra por abajo en u = FBF_V0 + FBF_SECTION_VH (FBF_END + 0,05, como antes) */
 export const FBF_SECTION_VH = FBF_END + 0.05 - FBF_V0;
 

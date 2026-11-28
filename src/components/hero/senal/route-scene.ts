@@ -1,0 +1,184 @@
+/* Sitio v2 (2026-11-28): la escena «Señal» montada por pestaña, sin hero.
+   En la home de una sola página el hero (hero-controller.ts) era dueño del reloj de la señal, del IntersectionObserver
+   que pausa la escena y de los atributos data-gallery / data-see-through de las secciones. En una pestaña no hay hero:
+   este controlador hace lo mismo, chico, para las zonas que le pasan (la intro de la pestaña y su sección), y arranca
+   scene.js en modo `route` (la cámara aterrizada en la pose del About, la recta roja; el guion de la galería corre con
+   el scroll desde land()). Sin la escena (< 1024, reduced motion, ?static, sin GPU) las secciones quedan en su layout
+   sin escena, como en la home.
+   Escritorio ≥ 1024 solamente: el teléfono no pide el chunk de three (03-tech §16). */
+import { createSignal, publishSignal, type Senal } from './signal';
+
+export type RouteSceneOpts = {
+  /** secciones que entran transparentes con la escena viva (data-see-through) y toman su layout de galería (data-gallery) */
+  zones: HTMLElement[];
+  /** lo que tapa la escena entera cuando cubre el viewport (pie de la pestaña): la escena se pausa */
+  cover?: HTMLElement | null;
+  /** scroll (px) en que el guion vale u0 */
+  land: () => number;
+  u0?: number;
+  uMax: number;
+  /** false: sin Stack / Experience / Contact */
+  ext?: boolean;
+};
+
+/** ≥ 1024, sin reduced motion ni ?static: la misma decisión que GALLERY_SCRIPT tomaba en la home antes de pintar */
+export const sceneWanted = () =>
+  matchMedia('(min-width: 1024px)').matches
+  && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  && !/[?&]static\b/.test(location.search);
+
+/** script en línea (corre al parsear, antes del primer pintado): las zonas con data-route-zone ya llevan data-gallery */
+export const ROUTE_GALLERY_SCRIPT = `(function(){if(!matchMedia('(min-width: 1024px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]static\\b/.test(location.search))return;document.querySelectorAll('[data-route-zone]').forEach(function(z){z.setAttribute('data-gallery','');});})();`;
+
+/** tope de una zona en el flujo del documento (no el del rect: las zonas son sticky). Suma los hermanos anteriores que
+    ocupan lugar: la capa fija de la escena (RouteSceneHost) y los scripts no cuentan. */
+export function flowTop(zone: HTMLElement): number {
+  let top = zone.parentElement?.offsetTop ?? 0;
+  for (let el = zone.previousElementSibling as HTMLElement | null; el; el = el.previousElementSibling as HTMLElement | null) {
+    const pos = getComputedStyle(el).position;
+    if (pos === 'fixed' || pos === 'absolute') continue;
+    top += el.offsetHeight;
+  }
+  return top;
+}
+
+/** grano de película: el mismo ruido BMP de 128 px que hero-controller (var(--noise) en .grain) */
+function makeNoise(root: HTMLElement) {
+  const N = 128, row = N * 3, off = 54, size = off + row * N;
+  const b = new Uint8Array(size), dv = new DataView(b.buffer);
+  b[0] = 0x42; b[1] = 0x4d; dv.setUint32(2, size, true); dv.setUint32(10, off, true);
+  dv.setUint32(14, 40, true); dv.setInt32(18, N, true); dv.setInt32(22, N, true);
+  dv.setUint16(26, 1, true); dv.setUint16(28, 24, true); dv.setUint32(34, row * N, true);
+  for (let i = off; i < size; i += 3) { const v = Math.round(Math.random() * 255); b[i] = b[i + 1] = b[i + 2] = v; }
+  let bin = '';
+  for (let i = 0; i < size; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000) as unknown as number[]);
+  root.style.setProperty('--noise', `url(data:image/bmp;base64,${btoa(bin)})`);
+}
+
+export function initRouteScene(root: HTMLElement, opts: RouteSceneOpts): () => void {
+  const S: Senal = createSignal(location.search);
+  S.uMax = opts.uMax;
+  (window as unknown as { SENAL: unknown }).SENAL = S;
+  const wide = matchMedia('(min-width: 1024px)');
+  const cleanups: Array<() => void> = [];
+  let disposed = false;
+  let disposeScene: (() => void) | null = null;
+
+  const syncZones = () => {
+    const ok = !disposed && !S.dead && wide.matches && sceneWanted();
+    const on = ok && root.classList.contains('is-live');
+    opts.zones.forEach((z) => { z.toggleAttribute('data-gallery', ok); z.toggleAttribute('data-see-through', on); });
+  };
+
+  S.goStatic = (reason?: string) => {
+    if (disposed) return;
+    if (reason) console.info('[senal] static:', reason);
+    S.dead = true;
+    root.classList.add('is-static');
+    root.classList.remove('is-live', 'is-handed');
+    syncZones();
+    document.documentElement.classList.remove('fv-drum-ui', 'fv-vit', 'fv-hot', 'pj-vit', 'pj-hot');
+  };
+  if (!sceneWanted()) root.classList.add('is-static');
+  publishSignal(S);
+
+  /* ---------- reloj de la señal (lo que hero-controller hacía en su loop): la traza que la escena dibuja ---------- */
+  const st = S.state;
+  let sy = scrollY;
+  st.lastScroll = sy;
+  const onScroll = () => { sy = scrollY; };
+  addEventListener('scroll', onScroll, { passive: true });
+  cleanups.push(() => removeEventListener('scroll', onScroll));
+  let raf = 0, running = false, last = performance.now();
+  const tick = (now: number) => {
+    if (S.dead || disposed) { running = false; return; }
+    const dt = Math.min((now - last) / 1000, 1 / 20); last = now;
+    const t = S.now(); st.t = t;
+    st.vel = S.damp(st.vel, Math.abs(sy - st.lastScroll) / Math.max(dt, 1e-3) / innerHeight, 6, dt); st.lastScroll = sy;
+    S.write(t, st.vel);
+    if (running) raf = requestAnimationFrame(tick);
+  };
+  const start = () => { if (running || disposed || S.dead) return; running = true; sy = scrollY; last = performance.now(); st.lastScroll = sy; raf = requestAnimationFrame(tick); };
+  const stop = () => { running = false; cancelAnimationFrame(raf); };
+  cleanups.push(stop);
+
+  /* ---------- relevo: el canvas 3D se funde (no hay intro 2D que tapar) ---------- */
+  S.onLive = () => {
+    if (S.dead || disposed) return;
+    root.classList.add('is-live', 'is-handed');
+    S.handoff = true;
+    syncZones();
+  };
+
+  /* ---------- pausa: el pie de la pestaña (opaco) cubre el viewport entero ---------- */
+  if (opts.cover && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(([e]) => {
+      const v = !e.isIntersecting;
+      if (v === S.inView) return;
+      S.inView = v;
+      root.classList.toggle('is-offscreen', !v);
+      if (v) start(); else stop();
+      S.onView(v);
+    }, { rootMargin: '10000% 0px -100% 0px', threshold: 0 });
+    io.observe(opts.cover);
+    cleanups.push(() => io.disconnect());
+  }
+
+  /* ---------- arranque de la escena: con la página cargada y el hilo libre (como el hero), sólo ≥ 1024 ---------- */
+  let cancelled = false;
+  let idleId = 0, timer = 0;
+  const boot = () => {
+    if (cancelled || disposeScene || S.dead || !sceneWanted()) return;
+    makeNoise(root);
+    start();
+    syncZones();
+    const run = () => {
+      if (cancelled) return;
+      const after = root.querySelector<HTMLElement>('.senal-intro');
+      import('./scene')
+        .then(({ bootScene }) => {
+          if (cancelled || !after || S.dead) return;
+          const scene = bootScene({ S, root, after, assetBase: '/senal/', route: { land: opts.land, u0: opts.u0 ?? 0, uMax: opts.uMax, ext: opts.ext ?? false } });
+          disposeScene = scene.dispose;
+        })
+        .catch((e: unknown) => { if (!cancelled) S.goStatic('scene import: ' + (e instanceof Error ? e.message : String(e))); });
+    };
+    // idle o el tope de 1 s (Chrome no entrega idle con la pestaña oculta): lo que llegue primero, una sola vez
+    let ran = false;
+    const runOnce = () => {
+      if (ran) return;
+      ran = true;
+      if (idleId) window.cancelIdleCallback?.(idleId);
+      clearTimeout(timer);
+      run();
+    };
+    const schedule = () => {
+      if (typeof window.requestIdleCallback === 'function') idleId = window.requestIdleCallback(runOnce, { timeout: 800 });
+      timer = window.setTimeout(runOnce, 1000);
+    };
+    if (document.readyState === 'complete') schedule(); else addEventListener('load', schedule, { once: true });
+    cleanups.push(() => { removeEventListener('load', schedule); if (idleId) window.cancelIdleCallback?.(idleId); clearTimeout(timer); });
+  };
+  const onWide = () => { syncZones(); if (wide.matches) boot(); };
+  wide.addEventListener('change', onWide);
+  cleanups.push(() => wide.removeEventListener('change', onWide));
+  if (wide.matches) boot();
+  else syncZones();
+
+  return () => {
+    disposed = true;
+    cancelled = true;
+    S.dead = true;
+    S.goStatic = () => {};
+    S.onLive = () => {};
+    S.onView = () => {};
+    cleanups.forEach((f) => f());
+    if (disposeScene) disposeScene();
+    opts.zones.forEach((z) => { z.removeAttribute('data-see-through'); });
+    root.classList.remove('is-live', 'is-handed', 'is-offscreen');
+    const w = window as unknown as { SENAL?: unknown };
+    if (w.SENAL === S) delete w.SENAL;
+    publishSignal(null);
+    document.documentElement.classList.remove('fv-drum-ui', 'fv-vit', 'fv-hot', 'pj-vit', 'pj-hot');
+  };
+}

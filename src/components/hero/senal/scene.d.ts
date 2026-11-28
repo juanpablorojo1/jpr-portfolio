@@ -5,4 +5,6 @@ export function bootScene(opts: {
   root: HTMLElement;
   after: HTMLElement;
   assetBase?: string;
+  /** sitio v2: escena montada por pestaña, sin hero (route-scene.ts) */
+  route?: { land: () => number; u0?: number; uMax: number; ext?: boolean } | null;
 }): { ready: Promise<void>; dispose: () => void };

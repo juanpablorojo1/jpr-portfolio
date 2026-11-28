@@ -58,6 +58,8 @@ export type Senal = {
       items: los rótulos de cada capa (uno por nodo con nombre; la escena les escribe la posición y data-on en el
       mismo frame del render). active: capa en estadía (−1 ninguna; escena). live: la red está armada y se dibuja. */
   stk: { items: HTMLElement[][]; active: number; live: boolean };
+  /** sitio v2 (route-scene.ts): tope del guion de la pestaña (u). undefined en la home de una sola página. */
+  uMax?: number;
   /** Experience «el electrocardiograma vertical»: lo comparten el HTML (ExperienceStage.tsx) y la escena (ecg.js).
       v0: u en que la sección entra por abajo (la mide el HTML; NaN sin sección). counts: roles, educación y
       reconocimientos (messages experience.*). tags: un ancla por latido con rótulo (roles, educación,

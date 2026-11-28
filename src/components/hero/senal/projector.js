@@ -537,8 +537,8 @@ export async function buildProjector({
     const K = [];
     K.push([GAL_END, endP.clone(), endL.clone()]);
     // la cámara sigue a la señal, baja, por encima del riel; el tambor crece adelante
-    K.push([10.5, V(0.55, 0.78, -66.5), V(0.05, 0.3, -82)]);
-    K.push([10.98, V(0.35, 1.05, FZ + 17), V(0, 1.05, FZ - 0.5)]);
+    K.push([10.5 + GAL_END - 10, V(0.55, 0.78, -66.5), V(0.05, 0.3, -82)]);
+    K.push([10.98 + GAL_END - 10, V(0.35, 1.05, FZ + 17), V(0, 1.05, FZ - 0.5)]);
     // frente al tambor: la cara de frente centrada, casi de frente
     K.push([FBF_STAY[0], V(0, FY - 0.1, FZ + d), V(0, FY - 0.15, FZ), true]);
     K.push([FBF_STAY[1], V(0, FY - 0.08, FZ + d - 0.25), V(0, FY - 0.15, FZ)]);
@@ -716,7 +716,8 @@ export async function buildProjector({
 
     // videos: src cuando su cara puede llegar al frente (la de frente y sus dos vecinas); el que se aleja lo suelta;
     // corre el de frente (y el que llega, en un giro)
-    const srcWin = ready && u > GAL_END - 0.4 && u < FBF_END + 0.3;
+    // sitio v2: en una pestaña cuyo guion termina antes del Tambor (/proyectos: S.uMax ≤ GAL_END) no se pide ningún video
+    const srcWin = ready && !(S.uMax != null && S.uMax <= GAL_END) && u > GAL_END - 0.4 && u < FBF_END + 0.3;
     vids.forEach((r, j) => {
       if (!r) return;
       const f = faces.find((x) => x.j === j);
