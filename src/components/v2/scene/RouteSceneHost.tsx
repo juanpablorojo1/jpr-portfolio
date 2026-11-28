@@ -18,11 +18,13 @@ type Props = {
   cover?: string;
   /** Stack / Experience / Contact (no en /proyectos) */
   ext?: boolean;
+  /** rootMargin del observador de cover (route-scene.ts) */
+  coverMargin?: string;
   /** despedida de la intro [empieza, termina], en viewports de scroll desde el comienzo del guion (u0) */
   introOut?: readonly [number, number];
 };
 
-export default function RouteSceneHost({ uMax, u0 = 0, cover, ext = false, introOut = [0.12, 0.32] }: Props) {
+export default function RouteSceneHost({ uMax, u0 = 0, cover, coverMargin, ext = false, introOut = [0.12, 0.32] }: Props) {
   const [outA, outB] = introOut;
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -57,6 +59,7 @@ export default function RouteSceneHost({ uMax, u0 = 0, cover, ext = false, intro
     const stop = initRouteScene(root, {
       zones,
       cover: cover ? document.querySelector<HTMLElement>(cover) : null,
+      coverMargin,
       land: () => land,
       u0,
       uMax,
@@ -69,7 +72,7 @@ export default function RouteSceneHost({ uMax, u0 = 0, cover, ext = false, intro
       removeEventListener('scroll', onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [uMax, u0, cover, ext, outA, outB]);
+  }, [uMax, u0, cover, coverMargin, ext, outA, outB]);
 
   // ROUTE_GALLERY_SCRIPT (route-scene.ts) va en la página DESPUÉS de las zonas: corre al parsear, antes del primer pintado
   return (

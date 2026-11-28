@@ -722,10 +722,12 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
      (heroDpr) y sólo se precalienta al salir si se llegó a dibujar al DPR alto. Con el precalentado, la entrada sumaba
      un cuadro de ~44 ms. */
   const vid = { hi: false };
+  const vidFrom = route && (route.u0 || 0) >= FBF_V0 - 0.5 ? Math.min(FBF_V0, route.u0) : FBF_V0;
   let heroDpr = renderer.getPixelRatio();       // DPR con que el post del hero armó sus render targets
   const dprNow = () => (vid.hi ? Math.max(Math.min(devicePixelRatio, 2), dprFor(Qs.level)) : dprFor(Qs.level));
   function videoDpr() {
-    const want = !!corr && G.w > 0.5 && gal.p >= FBF_V0 && gal.p <= FBF_END;
+    // sitio v2: en la pestaña /videos (el guion arranca en el final de la vitrina) toda la pestaña es la sección de Video
+    const want = !!corr && G.w > 0.5 && gal.p >= vidFrom && gal.p <= FBF_END;
     if (want === vid.hi || (performance.now() - lastScrollT <= 600 && !(vid.hi && G.w < 0.5))) return;
     vid.hi = want;
     const d = dprNow();

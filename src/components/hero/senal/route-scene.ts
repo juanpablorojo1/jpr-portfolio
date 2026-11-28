@@ -13,6 +13,9 @@ export type RouteSceneOpts = {
   zones: HTMLElement[];
   /** lo que tapa la escena entera cuando cubre el viewport (pie de la pestaña): la escena se pausa */
   cover?: HTMLElement | null;
+  /** rootMargin del observador de cover: por defecto, pausa cuando su borde superior pasa el del viewport. /videos pausa
+      antes (el colofón tapa la cara de frente y la página no da para más scroll) */
+  coverMargin?: string;
   /** scroll (px) en que el guion vale u0 */
   land: () => number;
   u0?: number;
@@ -119,7 +122,7 @@ export function initRouteScene(root: HTMLElement, opts: RouteSceneOpts): () => v
       root.classList.toggle('is-offscreen', !v);
       if (v) start(); else stop();
       S.onView(v);
-    }, { rootMargin: '10000% 0px -100% 0px', threshold: 0 });
+    }, { rootMargin: opts.coverMargin ?? '10000% 0px -100% 0px', threshold: 0 });
     io.observe(opts.cover);
     cleanups.push(() => io.disconnect());
   }

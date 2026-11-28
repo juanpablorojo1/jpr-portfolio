@@ -18,7 +18,7 @@
   /* colofón: sube sobre el tambor detenido en su estadía, por un degradé de 40 vh (sin costura recta) */
   .fbf-zone[data-gallery] .vv-more {
     display: block; position: relative; z-index: 2;
-    margin-top: -40vh; padding: 40vh 0 120px;
+    margin-top: -40vh; padding: 40vh 0 max(120px, 26vh);
     background: linear-gradient(to bottom, rgba(8, 8, 8, 0) 0, #080808 40vh);
   }
   .vv-more-in {
