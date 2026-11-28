@@ -1,18 +1,19 @@
 {
   "nav": {
     "projects": "Projects",
-    "video": "Video",
+    "video": "Videos",
     "skills": "Stack",
     "experience": "Experience",
     "contact": "Contact",
-    "training": "Training (ES)",
-    "resources": "Resources (ES)",
+    "training": "Training",
+    "resources": "Resources",
     "downloadCV": "Download CV",
     "menu_aria": "Menu",
     "close_aria": "Close menu",
     "lang_en_aria": "EN — Switch to English",
     "lang_es_aria": "ES — Switch to Spanish",
-    "skip_to_content": "Skip to content"
+    "skip_to_content": "Skip to content",
+    "home": "Home"
   },
   "hero": {
     "title": "JUAN PABLO",
@@ -150,7 +151,7 @@
     "kibbo": {
       "led_line": "Bilingual website and SEO/GEO for a hospital-equipment maintenance platform",
       "eyebrow": "Case Study · B2B SaaS · Built via Eleven · 2026",
-      "title": "KIBBO",
+      "title": "KIBBO website",
       "parts": [
         "Product walkthrough on real screens: inventory, preventive maintenance, work orders and fleet dashboard",
         "Separate mobile design with a record-style layout",
@@ -158,9 +159,7 @@
         "Resource guides: CMMS explainer, tender checklist and country records (ES)"
       ],
       "stats": [
-        { "value": "ES · EN", "label": "Live on kibbo.io" },
-        { "value": "11", "label": "Pages in English" },
-        { "value": "23", "label": "URLs in the sitemap" }
+        { "value": "ES · EN", "label": "Live on kibbo.io" }
       ],
       "seo_label": "SEO / GEO",
       "cta": "View site →",
@@ -208,6 +207,53 @@
         { "label": "Board", "caption": "The board: due soon, unassigned, in progress, detected." },
         { "label": "Sources", "caption": "Source health: 'nothing there' is not 'couldn't see'." }
       ]
+    },
+    "leex_web": {
+      "eyebrow": "Case Study · Website · LEEX · 2026",
+      "title": "LEEX website",
+      "led_line": "Medical equipment website with a per-device catalog and inquiries routed to WhatsApp",
+      "parts": [
+        "Replacement of the WordPress site; the existing store stays on the same domain, served through a proxy",
+        "Catalog by clinical area, product family and device; each device page is built from a data script",
+        "Single inquiry form in a floating window, routed to WhatsApp, where the LEEX bot replies",
+        "SEO migration: 301 redirects, 410 removals, sitemap and JSON-LD structured data"
+      ],
+      "stats": [
+        { "value": "Live", "label": "leexmedical.com, since November 2026" },
+        { "value": "278 · 124", "label": "URLs from the old site: 301-redirected · retired with 410" },
+        { "value": "34 · 45", "label": "Product families and devices with SEO/GEO content" }
+      ],
+      "cta": "View site →",
+      "shots": [
+        { "label": "Home", "caption": "leexmedical.com home page." }
+      ]
+    },
+    "leex_bot": {
+      "eyebrow": "Case Study · AI agent · LEEX · 2026",
+      "title": "LEEX inquiry bot",
+      "led_line": "AI agent that handles customer inquiries on WhatsApp and the leexmedical.com inquiry form",
+      "parts": [
+        "Channels: WhatsApp via MessageBird and the leexmedical.com inquiry form",
+        "Gives no prices or technical or clinical data: routes to Sales or After-sales; a checker reviews sensitive topics",
+        "Only sends brochures loaded in its own base, and steps out of the chat when a LEEX team member replies",
+        "Mobile panel: chats, lead record, replies to correct, cost per reply and off switch"
+      ],
+      "stats": [
+        { "value": "Live", "label": "Since November 2026, on Vercel" },
+        { "value": "WhatsApp", "label": "Plus the leexmedical.com inquiry form" },
+        { "value": "Sales · After-sales", "label": "Routing by inquiry reason" }
+      ],
+      "cta": "Try it on leexmedical.com →"
+    },
+    "index_label": "Project index",
+    "page": {
+      "kicker": "Projects",
+      "h1": "Projects",
+      "count": "{n} projects",
+      "scroll": "Scroll",
+      "more": "More projects",
+      "meta_title": "Projects — Juan Pablo Rojo",
+      "meta_description": "TraumaVision, LEEX's tender system and website, the KIBBO website, Eleven, the hackathon and the LEEX inquiry bot: what each one is, its stack and its results."
     }
   },
   "videos": {
@@ -307,6 +353,10 @@
         "caption": "The same prompt sent to three AI models: a WebGPU soft-body simulation of a gummy citrus slice that can be stretched and twisted. Side-by-side screen recordings show each result with the working time and tokens each model reported. 104,531 impressions on LinkedIn.",
         "made_with": "Made with: WebGPU builds from three AI models · OBS · Remotion · Claude Code"
       }
+    },
+    "page": {
+      "meta_title": "Videos — Juan Pablo Rojo",
+      "meta_description": "Videos and demos of Juan Pablo Rojo's projects."
     }
   },
   "skills": {
@@ -388,7 +438,22 @@
     },
     "cluster_bio": {
       "title": "Biomedical",
-      "items": ["CDSS / SaMD", "JCI Standards", "ANMAT · ISO 13485 · IEC 62304", "Corrective & Preventive Maintenance", "Adult ICU · CCU · OR", "Pediatric ICU · NICU", "Endoscopy · Wards · Outpatient", "Defibrillators · Multiparameter Monitors", "Infusion Pumps · IABP", "Incubators · Radiant Warmers", "Electrical Safety · Fluke", "Neovero CMMS · Inventory", "Biomedical Instrumentation", "Healthcare Regulations"]
+      "items": [
+        "CDSS / SaMD",
+        "JCI Standards",
+        "ANMAT · ISO 13485 · IEC 62304",
+        "Corrective & Preventive Maintenance",
+        "Adult ICU · CCU · OR",
+        "Pediatric ICU · NICU",
+        "Endoscopy · Wards · Outpatient",
+        "Defibrillators · Multiparameter Monitors",
+        "Infusion Pumps · IABP",
+        "Incubators · Radiant Warmers",
+        "Electrical Safety · Fluke",
+        "Neovero CMMS · Inventory",
+        "Biomedical Instrumentation",
+        "Healthcare Regulations"
+      ]
     },
     "network_aria": "Stack network in four layers: biomedical engineering, AI, web, and content creation and automation."
   },
@@ -396,85 +461,29 @@
     "label": "Experience",
     "work_label": "Work",
     "items": [
-      {
-        "year": "Aug 2026–present",
-        "company": "LEEX",
-        "role": "Automation Specialist",
-        "description": "Automate tender workflows and sales documents (product sheets, brochures) with AI. Build Claude Cowork projects, AI agents for sales and product, product databases with embeddings and equipment databases for use with generative AI. Build SEO/GEO websites and lead-generation agents, and optimize Google Ads and Meta campaigns."
-      },
-      {
-        "year": "Aug 2026–present",
-        "company": "KIBBO",
-        "role": "AI Engineer",
-        "description": "Built kibbo.io in Spanish and English for SEO and GEO (AI search). Produce AI-assisted content and run lead-generation AI agents."
-      },
-      {
-        "year": "2026–present",
-        "company": "Eleven Estudio Digital",
-        "role": "Founder",
-        "description": "Founded and run a web and AI agency for SMBs. Built its agent pipeline on the Claude API, covering discovery, strategy, brand, development and QA."
-      },
-      {
-        "year": "Mar–Jul 2024",
-        "company": "Sanatorio Allende S.A.",
-        "role": "Biomedical Engineering Intern",
-        "description": "Corrective and preventive maintenance of medical equipment in adult and pediatric ICU, OR and wards, under Joint Commission International (JCI) standards. Equipment: defibrillators (Philips/Feas), multiparameter monitors, infusion pumps (Braun), surgical tables (Steris), incubators (Medix/Atom), Datascope IABP, endoscopes, fetal monitors, ECG/SpO2/capnography. Calibrations with Fluke. Inventory traceability in Neovero CMMS."
-      },
-      {
-        "year": "Jul–Dec 2023",
-        "company": "UNC · Faculty of Exact, Physical and Natural Sciences",
-        "role": "Teaching Assistant, Human Physiology",
-        "description": "Prepared and taught support classes in Human Physiology for engineering students, and led a study group of more than 15 students."
-      },
-      {
-        "year": "2023/24 · 2024/25",
-        "company": "Big Bear Mountain Resort",
-        "role": "Rentals Technician",
-        "description": "Equipment rentals, routine technical maintenance and customer service at Big Bear Lake, California, in an English-only workplace."
-      }
+      { "year": "Aug 2026–present", "company": "LEEX", "role": "Automation Specialist", "description": "Automate tender workflows and sales documents (product sheets, brochures) with AI. Build Claude Cowork projects, AI agents for sales and product, product databases with embeddings and equipment databases for use with generative AI. Build SEO/GEO websites and lead-generation agents, and optimize Google Ads and Meta campaigns." },
+      { "year": "Aug 2026–present", "company": "KIBBO", "role": "AI Engineer", "description": "Built kibbo.io in Spanish and English for SEO and GEO (AI search). Produce AI-assisted content and run lead-generation AI agents." },
+      { "year": "2026–present", "company": "Eleven Estudio Digital", "role": "Founder", "description": "Founded and run a web and AI agency for SMBs. Built its agent pipeline on the Claude API, covering discovery, strategy, brand, development and QA." },
+      { "year": "Mar–Jul 2024", "company": "Sanatorio Allende S.A.", "role": "Biomedical Engineering Intern", "description": "Corrective and preventive maintenance of medical equipment in adult and pediatric ICU, OR and wards, under Joint Commission International (JCI) standards. Equipment: defibrillators (Philips/Feas), multiparameter monitors, infusion pumps (Braun), surgical tables (Steris), incubators (Medix/Atom), Datascope IABP, endoscopes, fetal monitors, ECG/SpO2/capnography. Calibrations with Fluke. Inventory traceability in Neovero CMMS." },
+      { "year": "Jul–Dec 2023", "company": "UNC · Faculty of Exact, Physical and Natural Sciences", "role": "Teaching Assistant, Human Physiology", "description": "Prepared and taught support classes in Human Physiology for engineering students, and led a study group of more than 15 students." },
+      { "year": "2023/24 · 2024/25", "company": "Big Bear Mountain Resort", "role": "Rentals Technician", "description": "Equipment rentals, routine technical maintenance and customer service at Big Bear Lake, California, in an English-only workplace." }
     ],
     "education_label": "Education",
     "education": [
-      {
-        "year": "2020–2026",
-        "institution": "Universidad Nacional de Córdoba",
-        "degree": "Biomedical Engineering",
-        "detail": "Thesis submitted, defense pending · GPA 7.45/10 · No failed courses"
-      },
-      {
-        "year": "2026",
-        "institution": "Anthropic Claude Academy",
-        "degree": "11 certifications",
-        "detail": "Claude API · Claude Code · MCP · AI Fluency · Human-agent teams"
-      },
-      {
-        "year": "2023",
-        "institution": "Coursera / University of Michigan",
-        "degree": "Applied Data Science with Python Specialization",
-        "detail": ""
-      }
+      { "year": "2020–2026", "institution": "Universidad Nacional de Córdoba", "degree": "Biomedical Engineering", "detail": "Thesis submitted, defense pending · GPA 7.45/10 · No failed courses" },
+      { "year": "2026", "institution": "Anthropic Claude Academy", "degree": "11 certifications", "detail": "Claude API · Claude Code · MCP · AI Fluency · Human-agent teams" },
+      { "year": "2023", "institution": "Coursera / University of Michigan", "degree": "Applied Data Science with Python Specialization", "detail": "" }
     ],
     "recognition_label": "Recognition",
     "recognition": [
-      {
-        "year": "2026",
-        "institution": "AI Founders Lab",
-        "degree": "Finalist · TraumaVision AI",
-        "detail": "Organized by Endeavor and Amazon Web Services (AWS)"
-      },
-      {
-        "year": "2026",
-        "institution": "Emprende U 2026",
-        "degree": "Semifinalist · TraumaVision AI",
-        "detail": "National student entrepreneurship competition"
-      },
-      {
-        "year": "2025",
-        "institution": "Rocking the Industry (RTS Group)",
-        "degree": "1st place · Team Algarroba LID",
-        "detail": "Industrial hackathon · 150 multidisciplinary teams"
-      }
-    ]
+      { "year": "2026", "institution": "AI Founders Lab", "degree": "Finalist · TraumaVision AI", "detail": "Organized by Endeavor and Amazon Web Services (AWS)" },
+      { "year": "2026", "institution": "Emprende U 2026", "degree": "Semifinalist · TraumaVision AI", "detail": "National student entrepreneurship competition" },
+      { "year": "2025", "institution": "Rocking the Industry (RTS Group)", "degree": "1st place · Team Algarroba LID", "detail": "Industrial hackathon · 150 multidisciplinary teams" }
+    ],
+    "page": {
+      "meta_title": "Experience — Juan Pablo Rojo",
+      "meta_description": "Juan Pablo Rojo's experience, education and recognitions."
+    }
   },
   "contact": {
     "label": "Contact",

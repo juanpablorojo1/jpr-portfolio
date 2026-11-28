@@ -20,13 +20,14 @@ import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { onSignal, type Senal } from '../hero/senal/signal';
 import { GAL_DWELLS, GAL_SECTION_VH, GAL_PROJECTS, GAL_TAG_Y, tagWanted } from '../hero/senal/gallery';
-import { TRAUMAVISION_STACK, ELEVEN_STACK, KIBBO_STACK, LEEX_STACK, TRAUMAVISION_METRICS } from '../../lib/content';
+import { TRAUMAVISION_STACK, ELEVEN_STACK, KIBBO_STACK, LEEX_STACK, LEEX_WEB_STACK, TRAUMAVISION_METRICS } from '../../lib/content';
 import { hasLongStat, type CaseStudyData } from './CaseStudy';
 import ProjectDemo from '../ui/ProjectDemo';
 import { idleTask, lazySet, setBatch } from '../../lib/idle';
 import { playSound } from '../../lib/sound';
 import './projects-senal.css';
 import { capShiftPx, capCleared } from '../hero/senal/capShift';
+import { flowTop } from '../hero/senal/route-scene';
 
 gsap.registerPlugin(SplitText);
 
@@ -40,6 +41,9 @@ type Props = {
   openEleven: (i: number) => void;
   openKibbo: (i: number) => void;
   openLeex: (i: number) => void;
+  /** sitio v2: Sitio web LEEX (laptop 03) */
+  leexWeb: CaseStudyData;
+  openLeexWeb: (i: number) => void;
 };
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -53,7 +57,7 @@ type Item = {
   stats: Stat[]; fig: Fig; body: ReactNode; demo?: CaseStudyData['demo'];
 };
 
-export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, kibboShotCount, openTraumavision, openEleven, openKibbo, openLeex }: Props) {
+export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, leexWeb, kibboShotCount, openTraumavision, openEleven, openKibbo, openLeex, openLeexWeb }: Props) {
   const t = useTranslations('projects');
   const locale = useLocale();
   const ref = useRef<HTMLElement>(null);
@@ -94,6 +98,12 @@ export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, kib
       // L: el aterrizaje del About (su borde superior en el del viewport); el mismo que usa la cámara (trig.end)
       let land = 1;
       const measure = () => {
+        // sitio v2, pestaña /proyectos (route-scene.ts): sin About. La zona llega arriba en u = 1, así que L = su tope − 1 vh;
+        // el mismo land() que usa la escena (data-route-zone)
+        if (zone.hasAttribute('data-route-zone')) {
+          land = flowTop(zone) - innerHeight;
+          return;
+        }
         // Capacitaciones (C1): con Capacitaciones entre el About y Projects, el About es el anterior a esa sección y L suma su alto
         const prev = zone.previousElementSibling as HTMLElement | null;
         const about = (prev?.id === 'capacitaciones' ? prev.previousElementSibling : prev) as HTMLElement | null;
@@ -368,13 +378,29 @@ export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, kib
     { value: t('eleven.stat_approach'), label: t('eleven.stat_approach_label') },
   ];
 
-  // mismo orden que GAL_PROJECTS (gallery.ts): TraumaVision, KIBBO, Eleven, LEEX
+  // mismo orden que GAL_PROJECTS (gallery.ts): TraumaVision, Licitaciones LEEX, Sitio web LEEX, Sitio web KIBBO, Eleven
   const items: Item[] = [
     {
       title: traumavision.title, eyebrow: t('traumavision.label'), caseEyebrow: traumavision.eyebrow, sub: traumavision.line,
       line: traumavision.line, stats: traumavision.stats, demo: traumavision.demo,
       fig: { num: num(recall.value, recall.decimals), unit: recall.suffix, label: t('traumavision.metric_recall'), note: t('traumavision.metrics_note') },
       body: caseBody(traumavision, TRAUMAVISION_STACK, screens(traumavision.shots.length, openTraumavision)),
+    },
+    {
+      title: leex.title, eyebrow: leex.eyebrow, sub: leex.line, line: leex.line, badge: leex.badge, soon: true, stats: leex.stats, demo: leex.demo,
+      // los logros de LEEX no son cifras (Juan, 2026-10-14): la vitrina lleva su propio dato (alcance nacional)
+      fig: { num: t('leex.fig_value'), label: t('leex.fig_label'), note: t('leex.fig_note') },
+      body: caseBody(leex, LEEX_STACK, screens(leex.shots.length, openLeex), leex.shotsNote),
+    },
+    {
+      title: leexWeb.title, eyebrow: leexWeb.eyebrow, sub: leexWeb.line, line: leexWeb.line, stats: leexWeb.stats,
+      fig: { num: leexWeb.stats[0].value, label: leexWeb.stats[0].label },
+      body: caseBody(leexWeb, LEEX_WEB_STACK, (
+        <>
+          {screens(leexWeb.shots.length, openLeexWeb)}
+          {leexWeb.cta && <a className="pj-btn pj-cta" href={leexWeb.cta.href} target="_blank" rel="noopener noreferrer">{leexWeb.cta.label}</a>}
+        </>
+      )),
     },
     {
       title: kibbo.title, eyebrow: kibbo.eyebrow, sub: kibbo.line, line: kibbo.line, stats: kibbo.stats, demo: kibbo.demo,
@@ -395,12 +421,6 @@ export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, kib
           {eleven.cta && <a className="pj-btn pj-cta" href={eleven.cta.href} target="_blank" rel="noopener noreferrer">{eleven.cta.label}</a>}
         </>
       ), undefined, true),
-    },
-    {
-      title: leex.title, eyebrow: leex.eyebrow, sub: leex.line, line: leex.line, badge: leex.badge, soon: true, stats: leex.stats, demo: leex.demo,
-      // los logros de LEEX no son cifras (Juan, 2026-10-14): la vitrina lleva su propio dato (alcance nacional)
-      fig: { num: t('leex.fig_value'), label: t('leex.fig_label'), note: t('leex.fig_note') },
-      body: caseBody(leex, LEEX_STACK, screens(leex.shots.length, openLeex), leex.shotsNote),
     },
   ];
 

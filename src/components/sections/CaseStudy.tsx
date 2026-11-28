@@ -248,10 +248,12 @@ export function useNear(ref: React.RefObject<HTMLElement>) {
 // ── Mobile / tablet: stacked block ─────────────────────────────────────────
 // >= 1024 this is the desktop layout without the 3D scene (reduced motion, ?static, no GPU): it must not change.
 // The phone design rides on the pjm-* hooks (projects-senal.css) and on data-pm (phoneMotion, < 1024 only).
-export function CaseStudyMobile({ data, onOpen, isLast }: { data: CaseStudyData; onOpen: (index: number) => void; isLast?: boolean }) {
+export function CaseStudyMobile({ data, onOpen, isLast, idPrefix = 'pj-' }: { data: CaseStudyData; onOpen: (index: number) => void; isLast?: boolean; idPrefix?: string }) {
   const t = useTranslations('projects.case');
+  // sitio v2: una ficha sin capturas ni video (el bot de LEEX) es sólo texto: sin la franja de medios
+  const hasMedia = data.shots.length > 0 || !!data.demo;
   return (
-    <div id={`pj-${data.number}`} className={`pjm-case border-t border-border pt-8 ${isLast ? '' : 'mb-20'}`}>
+    <div id={`${idPrefix}${data.number}`} className={`pjm-case border-t border-border pt-8 ${isLast ? '' : 'mb-20'}`}>
       {/* phone: the signal cut that opens each project (red line + head), in step with the header reveal */}
       <span className="pjm-cut" aria-hidden="true"><b /><i /></span>
       <div className="pjm-head" data-pm="cut">
@@ -270,9 +272,9 @@ export function CaseStudyMobile({ data, onOpen, isLast }: { data: CaseStudyData;
         <p className="pjm-sub font-ui text-off-white text-lg leading-snug mb-6">{data.line}</p>
       </div>
 
-      <PhoneMedia data={data} onOpen={onOpen} />
+      {hasMedia && <PhoneMedia data={data} onOpen={onOpen} />}
 
-      <div className="pjm-desk mb-10">
+      {hasMedia && <div className="pjm-desk mb-10">
         {data.demo && (
           <div className="max-w-4xl lg:max-w-3xl mb-4">
             <ProjectDemo demo={data.demo.src} title={data.title} alt={data.demo.alt} />
@@ -282,7 +284,7 @@ export function CaseStudyMobile({ data, onOpen, isLast }: { data: CaseStudyData;
         {data.shotsNote && (
           <p className="font-mono text-[10px] text-muted uppercase tracking-widest mt-3">* {data.shotsNote}</p>
         )}
-      </div>
+      </div>}
 
       {/* Ficha: 01 Componentes · 02 Stack (de a dos columnas desde 768) → 03 Logros + nota */}
       <div className="pjm-story md:grid md:grid-cols-2 md:gap-10">

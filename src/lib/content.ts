@@ -59,9 +59,26 @@ export const ELEVEN_SCREENSHOTS = [
 
 export const KIBBO_URL = 'https://kibbo.io/en';
 
+// Sitio web KIBBO (2026-11-28, contenido/2026-11-23-proyectos-nuevos.md; shadcn/ui, Three.js y Remotion verificados en
+// sites/kibbo-io/package.json)
 export const KIBBO_STACK = [
-  'Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS v4', 'GSAP',
+  'Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS v4', 'shadcn/ui', 'GSAP', 'Three.js', 'Remotion',
   'JSON-LD', 'GA4', 'AWS Amplify', 'Claude Code',
+] as const;
+
+/* Sitio web LEEX y Bot de consultas LEEX (sitio v2, 2026-11-28): contenido/2026-11-23-proyectos-nuevos.md. El bot sin
+   Instagram ni HubSpot (dev-lead 2026-11-28: canal «WhatsApp y la consulta de leexmedical.com», sin HubSpot). */
+export const LEEX_WEB_URL = 'https://leexmedical.com';
+export const LEEX_WEB_STACK = [
+  'Next.js 16', 'React', 'TypeScript', 'SSG', 'GSAP 3.15 (ScrollTrigger, SplitText, Flip)', 'Lenis', 'Three.js',
+  'WebGL (Paper Shaders)', 'JSON-LD', 'AWS Amplify', 'CloudFront',
+] as const;
+export const LEEX_WEB_SCREENSHOTS = ['/projects/leex/leex-web-home.webp'] as const;
+export const LEEX_BOT_STACK = [
+  'TypeScript', 'Claude API (Haiku 5.5)', 'Prompt caching', 'Salida estructurada', 'MessageBird (WhatsApp)', 'Vercel', 'Evals',
+] as const;
+export const LEEX_BOT_STACK_EN = [
+  'TypeScript', 'Claude API (Haiku 5.5)', 'Prompt caching', 'Structured output', 'MessageBird (WhatsApp)', 'Vercel', 'Evals',
 ] as const;
 
 // 01-06: Track C (2880 px reducidos a 1920×960; 03 y 04 en su versión difuminada: QR, serie y tenant).
