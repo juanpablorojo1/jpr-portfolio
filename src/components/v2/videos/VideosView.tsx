@@ -26,7 +26,7 @@ import './videos.css';
 
 /** el guion de la pestaña arranca donde la vitrina deja la línea roja sola al final del riel */
 const U0 = GAL_END;
-const INTRO_OUT = [0.3, 0.72] as const;
+const INTRO_OUT = [0.18, 0.5] as const;
 
 export default function VideosView() {
   const t = useTranslations('videos');

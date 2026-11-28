@@ -74,6 +74,8 @@ export async function buildProjector({
   headPos, headI, scrPos, scrI, endP, endL, railHeadZ, focusU, rangeU,
 }) {
   const alive = () => !ctl.disposed && !S.dead;
+  /** sitio v2: la pestaña nunca llega a la estadía frente al Tambor (/proyectos): ni pósters ni videos */
+  const noDrum = () => S.uMax != null && S.uMax < FBF_STAY[0];
   const RM = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hall = new THREE.Group();
   hall.name = 'fbf-hall';                            // network.js oculta sus grupos hijos cuando arranca Stack
@@ -420,7 +422,7 @@ export async function buildProjector({
   }
   /** póster del video entrante: se pide antes de que su cara llegue a los 180° (en segundo plano, una vez) */
   function loadPoster(j) {
-    if (posterTex[j] || posterReq[j]) return;
+    if (posterTex[j] || posterReq[j] || noDrum()) return;
     posterReq[j] = loadImg(posterOf(j)).then((img) => {
       if (!alive()) return;
       posterTex[j] = sharp(new THREE.Texture(img));
@@ -716,8 +718,9 @@ export async function buildProjector({
 
     // videos: src cuando su cara puede llegar al frente (la de frente y sus dos vecinas); el que se aleja lo suelta;
     // corre el de frente (y el que llega, en un giro)
-    // sitio v2: en una pestaña cuyo guion termina antes del Tambor (/proyectos: S.uMax ≤ GAL_END) no se pide ningún video
-    const srcWin = ready && !(S.uMax != null && S.uMax <= GAL_END) && u > GAL_END - 0.4 && u < FBF_END + 0.3;
+    // sitio v2: en una pestaña cuyo guion no llega a la estadía frente al Tambor no se pide ningún video (/proyectos
+    // termina en GAL_SECTION_VH = GAL_END + 0,3: con el tope en GAL_END pedía tres videos al final de la vitrina)
+    const srcWin = ready && !noDrum() && u > GAL_END - 0.4 && u < FBF_END + 0.3;
     vids.forEach((r, j) => {
       if (!r) return;
       const f = faces.find((x) => x.j === j);

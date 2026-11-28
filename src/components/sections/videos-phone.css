@@ -76,7 +76,7 @@
   }
   .fvm-amb {
     position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; pointer-events: none;
-    filter: blur(16px) saturate(1.25); opacity: .3;
+    filter: blur(16px) saturate(1.25); opacity: .22;
     /* la luz abraza la banda y se apaga hacia los bordes de la cara */
     -webkit-mask-image: linear-gradient(to bottom, transparent 18%, #000 40%, #000 60%, transparent 82%);
     mask-image: linear-gradient(to bottom, transparent 18%, #000 40%, #000 60%, transparent 82%);
