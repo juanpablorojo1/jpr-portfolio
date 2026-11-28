@@ -18,9 +18,12 @@ type Props = {
   cover?: string;
   /** Stack / Experience / Contact (no en /proyectos) */
   ext?: boolean;
+  /** despedida de la intro [empieza, termina], en viewports de scroll desde el comienzo del guion (u0) */
+  introOut?: readonly [number, number];
 };
 
-export default function RouteSceneHost({ uMax, u0 = 0, cover, ext = false }: Props) {
+export default function RouteSceneHost({ uMax, u0 = 0, cover, ext = false, introOut = [0.12, 0.32] }: Props) {
+  const [outA, outB] = introOut;
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = ref.current;
@@ -43,7 +46,7 @@ export default function RouteSceneHost({ uMax, u0 = 0, cover, ext = false }: Pro
       if (!intro) return;
       // relativo al comienzo del guion de la pestaña (u0): /proyectos arranca en 0, /videos en el final de la vitrina
       const du = (scrollY - land) / innerHeight;
-      const k = Math.min(1, Math.max(0, (du - 0.12) / 0.2));
+      const k = Math.min(1, Math.max(0, (du - outA) / (outB - outA)));
       intro.style.setProperty('--pv-out', (k * k * (3 - 2 * k)).toFixed(3));
       intro.toggleAttribute('data-out', k >= 1);
     };
@@ -66,7 +69,7 @@ export default function RouteSceneHost({ uMax, u0 = 0, cover, ext = false }: Pro
       removeEventListener('scroll', onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [uMax, u0, cover, ext]);
+  }, [uMax, u0, cover, ext, outA, outB]);
 
   // ROUTE_GALLERY_SCRIPT (route-scene.ts) va en la página DESPUÉS de las zonas: corre al parsear, antes del primer pintado
   return (

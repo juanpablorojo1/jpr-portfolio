@@ -121,7 +121,7 @@
   }
   .fvm-meta-k { display: flex; align-items: baseline; gap: 14px; margin: 0 0 6px; white-space: nowrap; overflow: hidden; }
   .fvm-eb { min-width: 0; overflow: hidden; text-overflow: ellipsis; animation: fvm-in .55s var(--ease-out); }
-  .fvm-eb i { font-style: normal; margin-left: .6em; color: rgba(232, 228, 222, .5); }
+  .fvm-eb i { font-style: normal; margin-left: .6em; color: rgba(232, 228, 222, .6); }
   .fvm-pos { flex: none; }
   .fvm-pos b { font-weight: 400; color: var(--off); }
   .fvm-pos b::before {

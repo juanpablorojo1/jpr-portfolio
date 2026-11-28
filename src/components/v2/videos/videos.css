@@ -12,11 +12,13 @@
     text-wrap: pretty; transform: translate3d(0, calc(var(--pv-out, 0) * -24px), 0);
   }
   .vv-intro:not([data-gallery]) .vv-lede { margin: 0; }
+  /* «Bajá» a la izquierda: abajo a la derecha vive el interruptor de sonido del sitio */
+  .vv-intro[data-gallery] .vv-foot { left: var(--pad); right: auto; }
 
   /* colofón: sube sobre el tambor detenido en su estadía, por un degradé de 40 vh (sin costura recta) */
   .fbf-zone[data-gallery] .vv-more {
     display: block; position: relative; z-index: 2;
-    margin-top: -40vh; padding: 40vh var(--pad, 5.5vw) 120px;
+    margin-top: -40vh; padding: 40vh 0 120px;
     background: linear-gradient(to bottom, rgba(8, 8, 8, 0) 0, #080808 40vh);
   }
   .vv-more-in {

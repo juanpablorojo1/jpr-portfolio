@@ -26,16 +26,18 @@ import './videos.css';
 
 /** el guion de la pestaña arranca donde la vitrina deja la línea roja sola al final del riel */
 const U0 = GAL_END;
+const INTRO_OUT = [0.3, 0.72] as const;
 
 export default function VideosView() {
   const t = useTranslations('videos');
   return (
     <>
-      <RouteSceneHost u0={U0} uMax={FBF_STAY[1]} cover=".vv-more" />
+      {/* la intro se queda mientras la señal corre por el vacío hacia el tambor y se va antes de que se encienda */}
+      <RouteSceneHost u0={U0} uMax={FBF_STAY[1]} cover=".vv-more" introOut={INTRO_OUT} />
       <section className="pv-intro vv-intro" data-route-zone data-route-intro aria-labelledby="vv-h1" suppressHydrationWarning>
         <p className="pv-kicker vv-kicker"><span className="pv-dot" aria-hidden="true" />{t('page.kicker', { n: String(VIDEOS.length).padStart(2, '0') })}</p>
         <h1 id="vv-h1" className="pv-title vv-title font-display">{t('page.h1')}</h1>
-        <p className="vv-lede">{t('page.lede')}</p>
+        <p className="vv-lede">{t('page.lede').replace('Claude Code', 'Claude Code')}</p>
         <div className="pv-foot vv-foot" aria-hidden="true">
           <span className="pv-cue">{t('page.scroll')}<i /></span>
         </div>
