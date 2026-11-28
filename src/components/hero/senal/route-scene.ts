@@ -30,8 +30,10 @@ export const sceneWanted = () =>
   && !matchMedia('(prefers-reduced-motion: reduce)').matches
   && !/[?&]static\b/.test(location.search);
 
-/** script en línea (corre al parsear, antes del primer pintado): las zonas con data-route-zone ya llevan data-gallery */
-export const ROUTE_GALLERY_SCRIPT = `(function(){if(!matchMedia('(min-width: 1024px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]static\\b/.test(location.search))return;document.querySelectorAll('[data-route-zone]').forEach(function(z){z.setAttribute('data-gallery','');});})();`;
+/** script en línea (corre al parsear, antes del primer pintado): las zonas con data-route-zone ya llevan data-gallery.
+    La regex de ?static va sin barras invertidas: la de antes llegaba al HTML como barra + retroceso (carácter 8) y con
+    ?static las zonas quedaban en el layout de galería sin escena (U4, medido en el build) */
+export const ROUTE_GALLERY_SCRIPT = `(function(){if(!matchMedia('(min-width: 1024px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]static([=&#]|$)/.test(location.search))return;document.querySelectorAll('[data-route-zone]').forEach(function(z){z.setAttribute('data-gallery','');});})();`;
 
 /** tope de una zona en el flujo del documento (no el del rect: las zonas son sticky). Suma los hermanos anteriores que
     ocupan lugar: la capa fija de la escena (RouteSceneHost) y los scripts no cuentan. */
@@ -82,7 +84,8 @@ export function initRouteScene(root: HTMLElement, opts: RouteSceneOpts): () => v
     syncZones();
     document.documentElement.classList.remove('fv-drum-ui', 'fv-vit', 'fv-hot', 'pj-vit', 'pj-hot');
   };
-  if (!sceneWanted()) root.classList.add('is-static');
+  // sin escena (?static, reduced motion): las zonas vuelven a su layout sin escena aunque el script en línea las marque
+  if (!sceneWanted()) { root.classList.add('is-static'); syncZones(); }
   publishSignal(S);
 
   /* ---------- reloj de la señal (lo que hero-controller hacía en su loop): la traza que la escena dibuja ---------- */
