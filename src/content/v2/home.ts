@@ -45,7 +45,8 @@ const LOGOS = {
   kibbo: { src: '/logos/clientes/kibbo.svg', width: 2848, height: 844, k: 0.98 },
   fruitlosophy: { src: '/logos/clientes/fruitlosophy-logo-blanco.png', width: 1200, height: 180, k: 0.74 },
   rufus: { src: '/logos/clientes/rufus.svg', width: 119, height: 22, k: 0.68 },
-  icaro: { src: '/logos/clientes/icaro-unc.webp', width: 1002, height: 96, k: 0.6 },
+  // D-09: en la celda angosta de la home, sólo ICARO (recorte de icaro-unc.webp con Pillow); UNC y FCEFyN siguen en /capacitaciones
+  icaro: { src: '/logos/clientes/icaro.webp', width: 316, height: 79, k: 0.82 },
 } as const;
 
 const es: HomeCopy = {
