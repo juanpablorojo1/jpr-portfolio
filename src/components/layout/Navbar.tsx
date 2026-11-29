@@ -58,7 +58,8 @@ function CvLink({ href, label }: { href: string; label: string }) {
 }
 
 /** route: la pestaña actual. `page` queda por compatibilidad con /capacitaciones y /recursos (true = capacitaciones). */
-export default function Navbar({ page = false, route }: { page?: boolean | 'recursos'; route?: NavRoute } = {}) {
+/** selfPath (F-02): la ruta de esta página sin el idioma, para el «ES» de las páginas sólo en español (/recursos/founder) */
+export default function Navbar({ page = false, route, selfPath }: { page?: boolean | 'recursos'; route?: NavRoute; selfPath?: string } = {}) {
   const t = useTranslations('nav');
   const tHero = useTranslations('hero');
   const locale = useLocale();
@@ -199,6 +200,8 @@ export default function Navbar({ page = false, route }: { page?: boolean | 'recu
   const logoLabel = `${tHero('title')} ${tHero('surname')}`;
   // EN / ES: a la misma pestaña en el otro idioma (las que existen en los dos); Recursos, a la home
   const langPath = ES_ONLY.has(current) ? '' : ROUTE_PATH[current];
+  // F-02: en una página sólo en español, «ES» se queda en la página (antes llevaba a la home); «EN» sigue yendo a /en
+  const esPath = ES_ONLY.has(current) ? (selfPath ?? ROUTE_PATH[current]) : undefined;
 
   const openMenu = (from: 'top' | 'dock') => {
     openerRef.current = from === 'dock' ? dockBtnRef.current : menuBtnRef.current;
@@ -233,11 +236,11 @@ export default function Navbar({ page = false, route }: { page?: boolean | 'recu
             </ul>
           </nav>
           <span className="jnav-rule" aria-hidden="true" />
-          <div className="jnav-lang-wide"><LanguageSelector path={langPath} /></div>
+          <div className="jnav-lang-wide"><LanguageSelector path={langPath} esPath={esPath} /></div>
         </div>
 
         <div className="jnav-right">
-          <div className="jnav-lang-compact"><LanguageSelector path={langPath} /></div>
+          <div className="jnav-lang-compact"><LanguageSelector path={langPath} esPath={esPath} /></div>
           <CvLink href={cvHref} label={t('downloadCV')} />
           <button
             ref={menuBtnRef}
@@ -285,7 +288,7 @@ export default function Navbar({ page = false, route }: { page?: boolean | 'recu
         <div className="jnav-bar jnav-sheet-bar">
           <LogoSlot href={homeHref} label={logoLabel} onClick={handleLogoClick} svg={<LogoMark idSuffix="-menu" />} />
           <div className="jnav-right">
-            <LanguageSelector path={langPath} />
+            <LanguageSelector path={langPath} esPath={esPath} />
             <button ref={closeBtnRef} type="button" className="jnav-menu jnav-close" aria-label={closeLabel} onClick={closeSheet}>
               <i /><i />
             </button>

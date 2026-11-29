@@ -87,7 +87,7 @@ export default function RecursoPage({ params: { locale, slug } }: Params) {
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(data) }} />
       ))}
       <a href="#content" className="skip-link">Saltar al contenido</a>
-      <Navbar page="recursos" />
+      <Navbar page="recursos" selfPath={`/recursos/${slug}`} />
       <main id="content" className="cap cap-page">
         <header className="cap-open rec-open">
           <nav aria-label="Ruta" className="cap-crumb">
