@@ -43,12 +43,26 @@
   margin: 0; font-size: clamp(20px, 1.75vw, 26px); line-height: 1.32; color: var(--off); max-width: 30em;
 }
 
-/* la recta roja: de borde a borde, como la de la escena en las pestañas */
+/* la recta roja: de borde a borde, como la de la escena en las pestañas. .hm-line la lleva junto con la chispa que
+   la traza (HomeMotion); la chispa es un tramo claro con la punta blanca a la derecha, apagado sin JS. */
+.hm-line { display: block; position: relative; margin-inline: calc(var(--pad) * -1); }
 .hm-rail {
-  display: block; height: 2px; margin-inline: calc(var(--pad) * -1);
+  display: block; height: 2px;
   background: var(--red); box-shadow: 0 0 14px rgba(232, 39, 42, .45);
   transform-origin: left center;
 }
+.hm-spark {
+  position: absolute; left: 0; top: -1px; width: clamp(90px, 13vw, 240px); height: 4px;
+  background: linear-gradient(90deg, rgba(255, 82, 84, 0), rgba(255, 92, 94, .85) 72%, #fff 97%, rgba(255, 255, 255, 0));
+  filter: drop-shadow(0 0 5px rgba(232, 39, 42, .9));
+  opacity: 0; pointer-events: none; will-change: transform, opacity;
+}
+/* la recta del hero nace sin trazar solo si va a haber motion (JS y sin reduced motion), hasta que GSAP la toma
+   (data-sig-on). El seguro la deja entera a los 3,5 s si el JS no llegó a correr. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .hm-rail[data-sig-intro]:not([data-sig-on]) { transform: scaleX(0); animation: hm-sig-safe .01s 3.5s forwards; }
+}
+@keyframes hm-sig-safe { to { transform: none; } }
 
 /* CTA: un solo bloque rojo en la página (mismo texto y destino en el hero y en el contacto) */
 .hm-cta {
@@ -124,7 +138,10 @@
 }
 /* en el teléfono, balance angostaba la cita a media columna y dejaba palabras sueltas al final del renglón */
 @media (min-width: 768px) { .hm-quote { text-wrap: balance; } }
-.hm-quote::before { content: ''; position: absolute; left: 0; top: 0; width: 56px; height: 2px; background: var(--red); }
+.hm-quote::before {
+  content: ''; position: absolute; left: 0; top: 0; width: 56px; height: 2px; background: var(--red);
+  transform: scaleX(var(--q, 1)); transform-origin: left center;
+}
 
 @media (min-width: 768px) and (max-width: 1023px) {
   .hm-story-body { grid-template-columns: 36% 1fr; column-gap: 40px; align-items: start; }
@@ -207,7 +224,7 @@
 .hm-tab::after {
   /* la recta roja aparece bajo la fila activa */
   content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--red);
-  transform: scaleX(0); transform-origin: left center; transition: transform .45s cubic-bezier(.2, .8, .2, 1);
+  transform: scaleX(0); transform-origin: right center; transition: transform .45s cubic-bezier(.2, .8, .2, 1);
 }
 .hm-tab-n { grid-column: 1; font-family: var(--font-jetbrains-mono), ui-monospace, monospace; font-size: 11px; letter-spacing: .12em; color: rgba(232, 228, 222, .55); }
 .hm-tab-label {
@@ -217,7 +234,8 @@
 .hm-tab-text { grid-column: 2; font-size: 16px; line-height: 1.4; color: var(--dim); max-width: 32em; }
 .hm-tab .hm-arrow { grid-column: 3; grid-row: 1; width: 26px; height: 14px; color: var(--off); transition: transform .3s cubic-bezier(.2, .8, .2, 1), color .2s ease; }
 .hm-tab:hover .hm-tab-label, .hm-tab:focus-visible .hm-tab-label { color: #fff; }
-.hm-tab:hover::after, .hm-tab:focus-visible::after { transform: scaleX(1); }
+/* la señal pasa: entra por la izquierda al apuntar y sale por la derecha al soltar (el origen cambia de lado) */
+.hm-tab:hover::after, .hm-tab:focus-visible::after { transform: scaleX(1); transform-origin: left center; }
 .hm-tab:hover .hm-arrow, .hm-tab:focus-visible .hm-arrow { transform: translateX(6px); color: var(--red); }
 .hm-tab:active .hm-tab-label { color: var(--red); }
 .hm-tab:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -258,7 +276,7 @@
   .hm-links { grid-column: 9 / span 4; }
 }
 
-/* sin animaciones propias: la home sólo va a llevar GSAP (U6m). Con reduced motion, ni las transiciones de hover. */
+/* el motion de la home es GSAP (HomeMotion); acá solo las transiciones de hover. Con reduced motion, ni esas. */
 @media (prefers-reduced-motion: reduce) {
   .hm-cta, .hm-cta .hm-arrow, .hm-tab::after, .hm-tab .hm-arrow, .hm-links a, .hm-cl-link .hm-out { transition: none; }
 }

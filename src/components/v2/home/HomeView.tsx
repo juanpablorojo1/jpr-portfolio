@@ -1,7 +1,7 @@
 /* Home editorial del sitio v2 (U3, 2026-11-28). Server Component: todo el texto sale en el HTML del servidor (GEO) y
    la página no carga three, la escena ni canvas (Juan: «En el home vas a poner solamente animaciones GSAP»).
-   Estática a propósito: el motion GSAP lo suma motion-designer (U6m) sobre los ganchos data-home-* sin tocar el
-   layout. Cada gancho marca una pieza que se puede animar sola:
+   El motion GSAP (U6m) vive en ./HomeMotion (cliente, no renderiza nada) sobre los ganchos data-home-*; el texto no
+   se anima. Cada gancho marca una pieza que se puede animar sola:
      data-home="hero|story|work|clients|tabs|contact"  la sección (trigger)
      data-home-rail                                      la recta roja (escalar en x desde la izquierda)
      data-home-reveal                                    bloques de texto que pueden entrar al scrollear
@@ -10,6 +10,7 @@
 
 import type { HomeCopy } from '../../../content/v2/home';
 import { SOCIAL_LINKS } from '../../../lib/content';
+import HomeMotion from './HomeMotion';
 import './home.css';
 
 export type TabLink = { href: string; label: string; hrefLang?: string };
@@ -55,7 +56,12 @@ export default function HomeView({ c, locale, tabLinks }: Props) {
           <p className="hm-kicker" data-home-reveal><span className="hm-dot" aria-hidden="true" />{c.hero.eyebrow}</p>
           <h1 id="hm-h1" className="hm-h1">{c.hero.h1}</h1>
         </div>
-        <span className="hm-rail" data-home-rail aria-hidden="true" />
+        {/* la recta y la chispa que la traza (HomeMotion); data-sig-intro: oculta por CSS solo si hay JS, sin
+            reduced motion y hasta que GSAP la toma (con un seguro a los 3,5 s) */}
+        <span className="hm-line" aria-hidden="true">
+          <span className="hm-rail" data-home-rail data-sig-intro />
+          <span className="hm-spark" data-sig-spark />
+        </span>
         <div className="hm-hero-below">
           <div className="hm-hero-lead" data-home-reveal>
             <p className="hm-lede">{c.hero.lede}</p>
@@ -175,7 +181,10 @@ export default function HomeView({ c, locale, tabLinks }: Props) {
           <p className="hm-label">{c.contact.label}</p>
           <h2 id="hm-contact-h" className="hm-h2 hm-contact-h" data-home-reveal>{c.contact.h2}</h2>
         </div>
-        <span className="hm-rail" data-home-rail aria-hidden="true" />
+        <span className="hm-line" aria-hidden="true">
+          <span className="hm-rail" data-home-rail />
+          <span className="hm-spark" data-sig-spark />
+        </span>
         <div className="hm-contact-below">
           <div className="hm-contact-lead" data-home-reveal>
             <p className="hm-lede">{c.contact.text}</p>
@@ -193,6 +202,7 @@ export default function HomeView({ c, locale, tabLinks }: Props) {
           </ul>
         </div>
       </section>
+      <HomeMotion />
     </>
   );
 }
