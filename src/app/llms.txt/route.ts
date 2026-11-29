@@ -1,8 +1,8 @@
-import { PERSON } from '../../lib/person';
+import { PERSON, personDescription } from '../../lib/person';
 import { SOCIAL_LINKS } from '../../lib/content';
-import { urlFor } from '../../lib/routes';
+import { SITE_ROUTES, urlFor } from '../../lib/routes';
 import { SITE_URL } from '../../lib/site';
-import { CAPACITACIONES } from '../../content/capacitaciones';
+import { CAP_V2 } from '../../content/v2/capacitaciones';
 import { RECURSOS, RECURSOS_PAGE, RECURSOS_PATH } from '../../content/recursos';
 import { getRecurso } from '../../lib/recursos';
 
@@ -10,13 +10,41 @@ import { getRecurso } from '../../lib/recursos';
    desde lib/person.ts y lib/routes.ts. El middleware no lo toca (su matcher excluye las rutas con punto). */
 export const dynamic = 'force-static';
 
-// Capacitaciones (/es/capacitaciones, solo ES): la línea textual del copy real (content/capacitaciones.ts, `llms`).
-// El caso TraumaVision AI se suma a «Páginas principales» cuando exista su página (lib/routes.ts): sin links a 404.
+/* «Páginas principales» sale de SITE_ROUTES (lib/routes.ts), la misma lista del sitemap y los hreflang (geo M4): si se
+   suma una ruta sin su línea acá, el build falla. Texto (sitio v2, 2026-11-28): Capacitaciones, la descripción del
+   Service (capacitaciones.md §8); el resto, la meta de cada ruta (pestanas-y-meta.md §3) en tercera persona, sin
+   agregar hechos. Las guías de Recursos van en su propia sección. */
+type PageLine = { name: string; text: string };
+/** `en`: línea propia para la versión en inglés; sin ella, la línea ES suma «English: <url>». */
+const PAGE_LINES: Record<string, PageLine & { en?: PageLine }> = {
+  '': { name: 'Inicio', text: 'quién es Juan Pablo Rojo, qué hace hoy, empresas que confían en él y contacto.' },
+  '/capacitaciones': {
+    name: 'Capacitaciones', text: CAP_V2.es.serviceDescription,
+    en: { name: 'Training (English)', text: CAP_V2.en.serviceDescription },
+  },
+  '/proyectos': { name: 'Proyectos', text: 'TraumaVision AI, el Sistema de Licitaciones LEEX, los sitios leexmedical.com y kibbo.io, el bot de consultas de LEEX y Eleven: qué hizo y con qué.' },
+  '/videos': { name: 'Videos', text: 'reels de producto para LEEX y KIBBO, piezas de motion y explicativos. Agentes de Claude Code editan, animan y renderizan cada pieza en Remotion.' },
+  '/experiencia': { name: 'Experiencia', text: 'qué hizo en LEEX, KIBBO, Eleven, Sanatorio Allende y la UNC, donde estudió Ingeniería Biomédica. Finalista de AI Founders Lab, semifinalista de Emprende U.' },
+  [RECURSOS_PATH]: { name: 'Recursos', text: RECURSOS_PAGE.llms },
+};
+
+function pageLines() {
+  return SITE_ROUTES.filter((r) => !r.path.startsWith(`${RECURSOS_PATH}/`)).flatMap((r) => {
+    const line = PAGE_LINES[r.path];
+    if (!line) throw new Error(`llms.txt: falta la línea de «${r.path}» en PAGE_LINES`);
+    const main = `- [${line.name}](${urlFor(r.locales.includes('es') ? 'es' : r.locales[0], r.path)}): ${line.text}`;
+    if (!(r.locales.includes('en') && r.locales.includes('es'))) return [main];
+    return line.en
+      ? [main, `- [${line.en.name}](${urlFor('en', r.path)}): ${line.en.text}`]
+      : [`${main} English: ${urlFor('en', r.path)}`];
+  }).join('\n');
+}
+
 export function GET() {
   const recursos = RECURSOS.map((r) => `- [${getRecurso(r.slug)!.title}](${urlFor('es', `${RECURSOS_PATH}/${r.slug}`)}): ${r.resumen}`).join('\n');
   const body = `# Juan Pablo Rojo
 
-> ${PERSON.description.es}
+> ${personDescription('es')}
 
 ${PERSON.tagline.es}. Sitio en español e inglés.
 
@@ -27,10 +55,7 @@ ${PERSON.tagline.es}. Sitio en español e inglés.
 
 ## Páginas principales
 
-- [Inicio (español)](${urlFor('es', '')}): quién es, capacitaciones, proyectos, videos, stack, experiencia y contacto.
-- [Home (English)](${urlFor('en', '')}): the same site in English.
-- [Capacitaciones](${urlFor('es', CAPACITACIONES.path)}): ${CAPACITACIONES.llms}
-- [Recursos](${urlFor('es', RECURSOS_PATH)}): ${RECURSOS_PAGE.llms}
+${pageLines()}
 
 ## Recursos
 
