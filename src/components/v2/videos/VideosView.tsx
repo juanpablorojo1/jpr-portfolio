@@ -27,14 +27,16 @@ import './videos.css';
 /** el guion de la pestaña arranca donde la vitrina deja la línea roja sola al final del riel */
 const U0 = GAL_END;
 const INTRO_OUT = [0.18, 0.5] as const;
+/** R-02: la escena se apaga con el scroll mientras el colofón sube del 70 % al 40 % del alto; ahí se pausa (cover) */
+const FADE_OUT = [0.7, 0.4] as const;
 
 export default function VideosView() {
   const t = useTranslations('videos');
   return (
     <>
       {/* la intro se queda mientras la señal corre por el vacío hacia el tambor y se va antes de que se encienda */}
-      {/* pausa (escena y videos) cuando el bloque opaco del colofón pasa la mitad del cuadro: tapa la cara de frente */}
-      <RouteSceneHost u0={U0} uMax={FBF_STAY[1]} cover=".vv-more-in" coverMargin="10000% 0px -50% 0px" fadeOnCover introOut={INTRO_OUT} />
+      {/* pausa (escena y videos) cuando el bloque opaco del colofón pasa el 40 % del cuadro, con la escena ya apagada */}
+      <RouteSceneHost u0={U0} uMax={FBF_STAY[1]} cover=".vv-more-in" coverMargin="10000% 0px -60% 0px" fadeOut={FADE_OUT} introOut={INTRO_OUT} />
       <section className="pv-intro vv-intro" data-route-zone data-route-intro aria-labelledby="vv-h1" suppressHydrationWarning>
         <p className="pv-kicker vv-kicker"><span className="pv-dot" aria-hidden="true" />{t('page.kicker', { n: String(VIDEOS.length).padStart(2, '0') })}</p>
         <h1 id="vv-h1" className="pv-title vv-title font-display">{t('page.h1')}</h1>

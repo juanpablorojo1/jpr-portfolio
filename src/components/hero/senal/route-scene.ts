@@ -20,6 +20,8 @@ export type RouteSceneOpts = {
   land: () => number;
   u0?: number;
   uMax: number;
+  /** R-01: guion en función del scroll (viewports desde u0); por defecto, la identidad */
+  warp?: (du: number) => number;
   /** false: sin Stack / Experience / Contact */
   ext?: boolean;
 };
@@ -144,7 +146,7 @@ export function initRouteScene(root: HTMLElement, opts: RouteSceneOpts): () => v
       import('./scene')
         .then(({ bootScene }) => {
           if (cancelled || !after || S.dead) return;
-          const scene = bootScene({ S, root, after, assetBase: '/senal/', route: { land: opts.land, u0: opts.u0 ?? 0, uMax: opts.uMax, ext: opts.ext ?? false } });
+          const scene = bootScene({ S, root, after, assetBase: '/senal/', route: { land: opts.land, u0: opts.u0 ?? 0, uMax: opts.uMax, ext: opts.ext ?? false, warp: opts.warp } });
           disposeScene = scene.dispose;
         })
         .catch((e: unknown) => { if (!cancelled) S.goStatic('scene import: ' + (e instanceof Error ? e.message : String(e))); });

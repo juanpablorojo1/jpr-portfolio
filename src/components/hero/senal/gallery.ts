@@ -36,7 +36,16 @@ export const GAL_SECTION_VH = GAL_END + 0.3; // alto de la sección en viewports
     en la línea roja, la señal cruza hasta el centro del cuadro y ahí se detiene el guion (GAL_TAB_END); «Más proyectos»
     entra por abajo desde GAL_TAB_VH, así la cabeza de la señal queda justo sobre el borde de su degradé (40 vh). */
 export const GAL_TAB_END = 11.9;
-export const GAL_TAB_VH = 11.5;
+/** R-01: entre que la línea de Eleven sale por abajo del cuadro (u ≈ 11,42) y la cabeza vuelve a entrar (≈ 11,62) el
+    cuadro queda negro (~150 px de scroll a 1440×860). En la pestaña ese tramo se recorre casi 5 veces más rápido: 0,04 vh
+    de scroll cubren 0,19 de guion (11,43 → 11,62), sin saltos (continuo, monótono; la cámara además lo suaviza con su
+    damp) y sin tocar la vitrina. Después, guion = scroll + GAL_TAB_GAP. */
+const WARP_A = 11.43, WARP_W = 0.04;
+export const GAL_TAB_GAP = 0.15;
+export const galTabWarp = (s: number) =>
+  s <= WARP_A ? s : s >= WARP_A + WARP_W ? s + GAL_TAB_GAP : WARP_A + (s - WARP_A) * (WARP_W + GAL_TAB_GAP) / WARP_W;
+/** «Más proyectos» entra por abajo GAL_TAB_GAP antes, para que la cabeza siga quedando sobre el borde de su degradé */
+export const GAL_TAB_VH = 11.5 - GAL_TAB_GAP;
 
 /** entrada: la recta se recoge hasta el pie de la notebook; el cenital se enciende de golpe (VIT_OPEN[0]); la tapa se
     abre; la pantalla se enciende. Todo termina antes de que entre el texto (GAL_DWELLS[0][0] − 0,16 = 1,19): así la

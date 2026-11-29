@@ -18,16 +18,20 @@ type Props = {
   cover?: string;
   /** Stack / Experience / Contact (no en /proyectos) */
   ext?: boolean;
-  /** al pausarse por cover, la capa de la escena se funde a negro (no queda un cuadro congelado a medio tapar) */
-  fadeOnCover?: boolean;
+  /** R-02: la capa de la escena se apaga con el scroll mientras sube cover: opacidad 1 con su borde superior en
+      fadeOut[0] del alto del viewport y 0 en fadeOut[1] (sin tiempo ni inercia: va con el dedo) */
+  fadeOut?: readonly [number, number];
+  /** R-01: guion en función del scroll (viewports desde u0, antes del tope); por defecto, la identidad */
+  warp?: (du: number) => number;
   /** rootMargin del observador de cover (route-scene.ts) */
   coverMargin?: string;
   /** despedida de la intro [empieza, termina], en viewports de scroll desde el comienzo del guion (u0) */
   introOut?: readonly [number, number];
 };
 
-export default function RouteSceneHost({ uMax, u0 = 0, cover, coverMargin, fadeOnCover = false, ext = false, introOut = [0.12, 0.32] }: Props) {
+export default function RouteSceneHost({ uMax, u0 = 0, cover, coverMargin, fadeOut, warp, ext = false, introOut = [0.12, 0.32] }: Props) {
   const [outA, outB] = introOut;
+  const [fadeA, fadeB] = fadeOut ?? [0, 0];
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = ref.current;
@@ -44,9 +48,15 @@ export default function RouteSceneHost({ uMax, u0 = 0, cover, coverMargin, fadeO
     // la intro de la pestaña (titular sobre la recta) se despide como el About: por scroll real, antes de que la recta
     // se recoja hacia la primera laptop (GAL_ABOUT_OUT 0,35)
     const intro = document.querySelector<HTMLElement>('[data-route-intro]');
+    const coverEl = cover ? document.querySelector<HTMLElement>(cover) : null;
     let raf = 0;
     const fade = () => {
       raf = 0;
+      if (coverEl && fadeA > fadeB) {
+        const top = coverEl.getBoundingClientRect().top / innerHeight;
+        const k = Math.min(1, Math.max(0, (top - fadeB) / (fadeA - fadeB)));
+        root.style.opacity = k >= 1 ? '' : (k * k * (3 - 2 * k)).toFixed(3);
+      }
       if (!intro) return;
       // relativo al comienzo del guion de la pestaña (u0): /proyectos arranca en 0, /videos en el final de la vitrina
       const du = (scrollY - land) / innerHeight;
@@ -60,8 +70,9 @@ export default function RouteSceneHost({ uMax, u0 = 0, cover, coverMargin, fadeO
 
     const stop = initRouteScene(root, {
       zones,
-      cover: cover ? document.querySelector<HTMLElement>(cover) : null,
+      cover: coverEl,
       coverMargin,
+      warp,
       land: () => land,
       u0,
       uMax,
@@ -73,12 +84,13 @@ export default function RouteSceneHost({ uMax, u0 = 0, cover, coverMargin, fadeO
       removeEventListener('resize', measure);
       removeEventListener('scroll', onScroll);
       cancelAnimationFrame(raf);
+      root.style.opacity = '';
     };
-  }, [uMax, u0, cover, coverMargin, ext, outA, outB]);
+  }, [uMax, u0, cover, coverMargin, ext, outA, outB, fadeA, fadeB, warp]);
 
   // ROUTE_GALLERY_SCRIPT (route-scene.ts) va en la página DESPUÉS de las zonas: corre al parsear, antes del primer pintado
   return (
-    <div id="senal" ref={ref} className={fadeOnCover ? 'senal pv-host pv-host--fade' : 'senal pv-host'} aria-hidden="true" suppressHydrationWarning>
+    <div id="senal" ref={ref} className="senal pv-host" aria-hidden="true" suppressHydrationWarning>
       <canvas className="senal-intro" />
       <div className="grain" />
       <div className="senal-hud" hidden />

@@ -13,7 +13,7 @@ import Projects from '../../sections/Projects';
 import TransitionZone from '../../motion/TransitionZone';
 import RouteSceneHost from '../scene/RouteSceneHost';
 import SoundToggle from '../../ui/SoundToggle';
-import { GAL_TAB_END } from '../../hero/senal/gallery';
+import { GAL_TAB_END, galTabWarp } from '../../hero/senal/gallery';
 import { ROUTE_GALLERY_SCRIPT } from '../../hero/senal/route-scene';
 import '../../sections/projects-senal.css';
 import '../../ui/project-demo.css';
@@ -26,7 +26,7 @@ export default function ProyectosView() {
   const t = useTranslations('projects.page');
   return (
     <>
-      <RouteSceneHost uMax={GAL_TAB_END} cover=".pj-more" />
+      <RouteSceneHost uMax={GAL_TAB_END} cover=".pj-more" warp={galTabWarp} />
       <section className="pv-intro" data-route-zone data-route-intro aria-labelledby="pv-h1" suppressHydrationWarning>
         <p className="pv-kicker"><span className="pv-dot" aria-hidden="true" />{t('count', { n: String(COUNT).padStart(2, '0') })}</p>
         <h1 id="pv-h1" className="pv-title font-display">{t('h1')}</h1>

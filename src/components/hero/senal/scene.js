@@ -692,7 +692,12 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
   const gal = { p: 0, target: 0 };
   // Capacitaciones (C1): con Capacitaciones entre el About y Projects la escena se sostiene en la pose del About (capShift.ts)
   const galTarget = route
-    ? () => (wideMQ.matches ? Math.min(route.uMax, Math.max(0, (route.u0 || 0) + (scrollY - route.land()) / innerHeight)) : 0)
+    ? () => {
+      if (!wideMQ.matches) return 0;
+      // R-01: la pestaña puede acelerar un tramo del guion con el scroll (route.warp, continuo y monótono)
+      const du = (scrollY - route.land()) / innerHeight;
+      return Math.min(route.uMax, Math.max(0, (route.u0 || 0) + (route.warp ? route.warp(du) : du)));
+    }
     : () => (wideMQ.matches ? capRemap(Math.max(0, (scrollY - trig.end) / innerHeight)) : 0);
   const scrollFor = (u) => (route ? route.land() + (u - (route.u0 || 0)) * innerHeight : trig.end + capShiftPx() + u * innerHeight);
   gal.target = gal.p = galTarget();
