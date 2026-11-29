@@ -142,6 +142,9 @@
     grid-template-columns: minmax(0, 1fr) var(--beat-w) minmax(0, 1fr); column-gap: 0;
     padding-bottom: clamp(56px, 6vw, 112px);
   }
+  /* cada latido sube sobre el final del anterior (del otro lado): las fichas se intercalan en vez de dejar una diagonal
+     vacía. Seguro mientras cada fila mida más que el alza + el alto del latido (96 px); la más corta mide ≈ 340 px. */
+  .x2-role + .x2-role { margin-top: calc(-1 * clamp(80px, 10vw, 180px)); }
   .x2-beat { grid-column: 2; }
   .x2-role[data-side='r'] .x2-card { grid-column: 3; padding-left: 18px; justify-self: start; }
   .x2-role[data-side='l'] .x2-card { grid-column: 1; padding-right: 18px; justify-self: end; text-align: right; }
@@ -162,7 +165,7 @@
 .x2-entry { padding: 6px 0 6px 22px; border-left: 2px solid #2a2a2a; }
 .x2-entry-name { margin-top: 6px; font-size: 22px; font-weight: 700; line-height: 1.15; color: var(--white); }
 .x2-entry-title { margin-top: 4px; font-size: 17px; line-height: 1.35; color: var(--off); }
-.x2-entry-detail { margin-top: 8px; font: 400 12px/1.6 var(--mono); letter-spacing: 0.02em; color: var(--dim); max-width: 60ch; }
+.x2-entry-detail { margin-top: 8px; font-size: 16px; line-height: 1.45; color: var(--dim); max-width: 60ch; }
 /* reconocimientos: el resultado, con la voz de los titulares (ex-group[data-kind='rec']) */
 .x2-entries[data-kind='rec'] .x2-entry-title {
   margin-top: 8px; font: 400 clamp(30px, 8.4vw, 38px)/0.95 var(--display); text-transform: uppercase; color: var(--white);
@@ -192,7 +195,7 @@
 .x2-tool-row dt { font: 400 11px/1 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--red); }
 .x2-tool-row ul { display: flex; flex-wrap: wrap; gap: 6px 0; }
 .x2-tool-row li { font-size: 19px; line-height: 1.3; color: var(--off); }
-.x2-tool-row li + li::before { content: '/'; margin: 0 0.5em; color: rgba(232, 228, 222, 0.28); }
+.x2-tool-row li:not(:last-child)::after { content: '/'; margin: 0 0.5em; color: rgba(232, 228, 222, 0.28); }
 
 .x2-btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px; margin-top: 40px;

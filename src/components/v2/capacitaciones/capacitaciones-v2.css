@@ -168,7 +168,6 @@
   .c2-format-list::before { left: calc(-1 * var(--pad)); right: calc(-1 * var(--pad)); top: 0; bottom: auto; width: auto; height: 1px; }
   .c2-tick { left: 0; top: -47px; width: 7px; height: 7px; }
   .c2-format-list p { font-size: clamp(19px, 1.5vw, 24px); line-height: 1.32; }
-  .c2-format-list b { display: block; margin-bottom: 4px; }
 }
 
 /* ---------- quiénes ya confiaron ---------- */
@@ -240,7 +239,7 @@
 }
 
 /* ---------- cierre ---------- */
-.c2-close { padding: 0 var(--pad) 0; }
+.c2-close { padding: 0 var(--pad) 28px; }
 .c2-close-h {
   max-width: 13em; font: 400 clamp(48px, 13.4vw, 76px)/0.9 var(--display); letter-spacing: 0.005em; text-transform: uppercase;
   color: var(--white); text-wrap: balance;
