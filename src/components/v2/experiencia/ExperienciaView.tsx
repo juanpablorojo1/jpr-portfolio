@@ -5,11 +5,13 @@
    Escritorio: la traza baja por el centro y las fichas alternan de lado. Teléfono: la traza va por el canal izquierdo
    (el diseño de teléfono en vivo, experience-phone.css) y las fichas a la derecha.
    Después: formación y reconocimientos (las dos columnas de la sección en vivo), herramientas y el CV.
-   Motion (motion-designer): data-x2 en cada bloque y .x2-beat en cada latido, para dibujar la traza con el scroll. */
+   Motion (./ExperienciaMotion, D-03): la apertura se traza al cargar y la traza de Trabajo baja con el scroll; cada
+   latido (.x2-beat) y la marca de su fecha laten cuando la punta los cruza. El texto no se anima. */
 
 import type { CSSProperties } from 'react';
 import { EXP_V2, type ExpEntry } from '../../../content/v2/experiencia';
 import type { Locale } from '../../../lib/person';
+import ExperienciaMotion from './ExperienciaMotion';
 import './experiencia-v2.css';
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -54,7 +56,10 @@ export default function ExperienciaView({ locale }: { locale: Locale }) {
         <p className="x2-lede">{X.lede}</p>
         {/* D-04: la recta de borde a borde de las aperturas (2 px, como la home). Gancho para motion-designer:
             data-x2-rail (escalar en x desde la izquierda; puede ser el origen de la traza vertical de Trabajo) */}
-        <span className="x2-line" aria-hidden="true"><span className="x2-rail" data-x2-rail /></span>
+        <span className="x2-line" aria-hidden="true">
+          <span className="x2-rail" data-x2-rail data-sig-intro />
+          <span className="x2-spark" data-sig-spark />
+        </span>
         <ul className="x2-index" aria-label={X.label}>
           <li><a href="#trabajo"><b>{pad2(X.work.length)}</b>{X.workLabel}</a></li>
           <li><a href="#formacion"><b>{pad2(X.education.length)}</b>{X.educationLabel}</a></li>
@@ -116,6 +121,7 @@ export default function ExperienciaView({ locale }: { locale: Locale }) {
         </dl>
         <a className="x2-btn" href={X.cv.href} download><span>{X.cv.label}</span><span className="x2-btn-arr" aria-hidden="true">↓</span></a>
       </section>
+      <ExperienciaMotion />
     </div>
   );
 }
