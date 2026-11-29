@@ -1,5 +1,7 @@
 import { SITE_URL } from './site';
 import { SOCIAL_LINKS } from './content';
+// home.ts importa de acá solo un `type`: no hay ciclo en ejecución.
+import { HOME } from '../content/v2/home';
 
 /* Persona: los datos de Juan en una sola fuente (fase C del reposicionamiento, 2026-11-20).
    Alimenta el JSON-LD Person del layout ([locale]/layout.tsx), el provider de los Service/Course de las rutas nuevas,
@@ -10,7 +12,9 @@ import { SOCIAL_LINKS } from './content';
      (UNC)», tesis entregada y defensa pendiente. Nunca jobTitle «ingeniero», «engineer», «AI engineer» ni «founder».
      Por eso el Person NO lleva jobTitle: la formación va en disambiguatingDescription + alumniOf.
    - TraumaVision siempre como «TraumaVision AI» (06-panel-geo A5: hay un homónimo de Swemac).
-   Fuente de la descripción: 05-copy.md §1, respuesta directa «¿Quién es Juan Pablo Rojo?». */
+   Fuente de la descripción (sitio v2, U7 geo M5): la respuesta visible «¿Quién es Juan Pablo Rojo?» de la home
+   (HOME[locale].answer.text, textual de contenido/2026-11-28-v2/home.md §2). Una sola definición para el Person,
+   llms.txt y lo que se lee en la página. */
 
 export type Locale = 'es' | 'en';
 
@@ -43,11 +47,6 @@ export const PERSON = {
     es: 'Córdoba, Argentina',
     en: 'Córdoba, Argentina',
   },
-  /** 05-copy.md §1 (55 palabras). Tercera persona a propósito: es la frase que cita un buscador o una IA. */
-  description: {
-    es: 'Juan Pablo Rojo construye sistemas de IA aplicada y capacita a equipos de empresas para usar la IA en su trabajo. Estudió Ingeniería Biomédica en la UNC (tesis entregada, defensa pendiente), donde desarrolló TraumaVision AI, un detector de fracturas en radiografías pediátricas. Vive en Córdoba, Argentina, hace sitios y agentes de IA para pymes con su estudio Eleven y es docente en ICARO (UNC).',
-    en: 'Juan Pablo Rojo builds applied AI systems and trains company teams to use AI in their work. He studied Biomedical Engineering at UNC, Argentina (thesis submitted, defense pending), where he built TraumaVision AI, a fracture detector for pediatric X-rays. He is based in Córdoba, Argentina, builds websites and AI agents for small businesses with his studio Eleven and teaches at ICARO (UNC).',
-  },
   /** Línea corta de entidad (la misma idea que la bio pedida a ICARO en 06-panel-geo A1). */
   tagline: {
     es: 'Ingeniería Biomédica (UNC) · IA aplicada y capacitación para equipos de empresas',
@@ -75,6 +74,11 @@ export const PERSON = {
   },
 } as const;
 
+/** La respuesta directa visible de la home (.hm-answer-a): la misma frase en el JSON-LD y en llms.txt. */
+export const personDescription = (locale: Locale) => HOME[locale].answer.text;
+
+const WORKS_FOR = ['leex', 'kibbo'] as const;
+
 /** JSON-LD Person completo (va una vez por página, en el layout de [locale]). */
 export function personJsonLd(locale: Locale) {
   return {
@@ -86,7 +90,7 @@ export function personJsonLd(locale: Locale) {
     familyName: PERSON.familyName,
     url: PERSON_URL,
     image: `${SITE_URL}/og/og-image.png`,
-    description: PERSON.description[locale],
+    description: personDescription(locale),
     disambiguatingDescription: PERSON.tagline[locale],
     alumniOf: {
       '@type': 'CollegeOrUniversity',
@@ -97,6 +101,12 @@ export function personJsonLd(locale: Locale) {
       '@type': 'EducationalOrganization',
       name: PERSON.affiliation.name,
     },
+    // Dónde trabaja hoy, sin cargo (regla de Juan: sin jobTitle). Fuente: home.md §2 «Trabaja en LEEX … y KIBBO»;
+    // URLs, las de la sección de clientes de la home (geo m2).
+    worksFor: WORKS_FOR.map((slug) => {
+      const c = HOME[locale].clients.items.find((i) => i.slug === slug)!;
+      return { '@type': 'Organization', name: c.name, url: c.url };
+    }),
     homeLocation: { '@type': 'Place', name: PERSON.homeLocation[locale] },
     knowsAbout: [...PERSON.knowsAbout[locale]],
     knowsLanguage: ['es', 'en'],
