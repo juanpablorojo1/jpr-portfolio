@@ -4,7 +4,8 @@ import { RECURSOS, RECURSOS_PATH } from '../content/recursos';
 
 /* Mapa de rutas públicas (fase C, 2026-11-20): una sola lista para sitemap.xml, llms.txt y los hreflang.
    `locales` dice en qué idiomas EXISTE la página: el hreflang se emite solo si hay par (03-mapa-de-paginas §Idioma).
-   Capacitaciones es solo ES: /en/capacitaciones* redirige a /es (next.config.mjs).
+   Sitio v2 (2026-11-28, U7): home, capacitaciones, proyectos, videos y experiencia en ES y EN con el mismo slug;
+   recursos, solo ES. routeMeta.ts toma el hreflang de acá, así <head>, sitemap y llms.txt dicen lo mismo.
    Al sumar una ruta nueva, agregala acá con la fecha en que cambió su contenido. */
 
 export type SiteRoute = {
@@ -18,19 +19,23 @@ export type SiteRoute = {
 };
 
 export const SITE_ROUTES: readonly SiteRoute[] = [
-  { path: '', locales: ['en', 'es'], updated: '2026-11-23', priority: 1, changeFrequency: 'monthly' },
-  // Capacitaciones C1 (2026-11-23): solo ES (sin hreflang; /en/capacitaciones redirige con 308).
-  { path: '/capacitaciones', locales: ['es'], updated: '2026-11-23', priority: 0.9, changeFrequency: 'monthly' },
+  { path: '', locales: ['en', 'es'], updated: '2026-11-28', priority: 1, changeFrequency: 'monthly' },
+  // Pestañas del sitio v2 (2026-11-28): ES + EN con el mismo slug (Capacitaciones EN publicada en U7, geo M1-A).
+  { path: '/capacitaciones', locales: ['es', 'en'], updated: '2026-11-28', priority: 0.9, changeFrequency: 'monthly' },
+  { path: '/proyectos', locales: ['en', 'es'], updated: '2026-11-28', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/videos', locales: ['en', 'es'], updated: '2026-11-28', priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/experiencia', locales: ['en', 'es'], updated: '2026-11-28', priority: 0.8, changeFrequency: 'monthly' },
   // Recursos (2026-11-24): índice + una página por guía del bot de @jrojo.ia, solo ES.
   { path: RECURSOS_PATH, locales: ['es'], updated: '2026-11-24', priority: 0.8, changeFrequency: 'weekly' },
   ...RECURSOS.map((r) => ({
     path: `${RECURSOS_PATH}/${r.slug}`, locales: ['es'] as const, updated: r.fecha, priority: 0.7, changeFrequency: 'monthly' as const,
   })),
-  // Solo las rutas que EXISTEN. Se suman cuando se construya cada página (p. ej. '/proyectos/traumavision', es + en,
-  // 0.8). Ninguna URL a 404 en el sitemap ni en llms.txt.
+  // Solo las rutas que EXISTEN. Ninguna URL a 404 en el sitemap ni en llms.txt.
 ];
 
 export const urlFor = (locale: Locale, path: string) => `${SITE_URL}/${locale}${path}`;
+
+export const routeOf = (path: string) => SITE_ROUTES.find((r) => r.path === path);
 
 /** hreflang de una ruta: solo con par; x-default a EN (la raíz / redirige a /en). Sin par: undefined. */
 export function languagesFor(route: SiteRoute): Record<string, string> | undefined {

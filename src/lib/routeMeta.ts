@@ -1,19 +1,25 @@
 import type { Metadata } from 'next';
-import { urlFor } from './routes';
+import { languagesFor, routeOf, urlFor } from './routes';
 import type { Locale } from './person';
 
-/* Sitio v2: metadatos mínimos de cada pestaña (título, descripción, canonical propio y hreflang ES/EN con el mismo slug).
-   Sin esto heredaban el canonical de la home (layout.tsx). El resto de GEO (sitemap, llms.txt, JSON-LD por ruta) es U7. */
+/* Sitio v2: metadatos de cada pestaña (título, descripción, canonical propio, hreflang, Open Graph y Twitter).
+   - hreflang: sale de SITE_ROUTES (routes.ts), la misma lista del sitemap y llms.txt; sin par de idioma, sin `languages`
+     (geo m6: antes armaba siempre en/es/x-default y contradijo al sitemap en /es/capacitaciones).
+   - openGraph/twitter del hijo reemplazan enteros a los del layout: acá van completos, con la tarjeta OG (geo M6). */
+export const OG_IMAGE = { url: '/og/og-image.png', width: 1200, height: 630 } as const;
+
 export function routeMetadata(locale: Locale, path: string, title: string, description: string): Metadata {
   const url = urlFor(locale, path);
+  const route = routeOf(path);
+  const languages = route ? languagesFor(route) : undefined;
   return {
     title,
     description,
-    alternates: {
-      canonical: url,
-      languages: { en: urlFor('en', path), es: urlFor('es', path), 'x-default': urlFor('en', path) },
+    alternates: { canonical: url, ...(languages ? { languages } : {}) },
+    openGraph: {
+      title, description, url, siteName: 'Juan Pablo Rojo', type: 'website', locale: locale === 'en' ? 'en_US' : 'es_AR',
+      images: [{ ...OG_IMAGE, alt: title }],
     },
-    openGraph: { title, description, url },
-    twitter: { title, description },
+    twitter: { card: 'summary_large_image', title, description, images: [OG_IMAGE.url] },
   };
 }
