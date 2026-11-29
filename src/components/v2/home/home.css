@@ -84,6 +84,8 @@
   display: flex; flex-direction: column; justify-content: flex-end; gap: clamp(18px, 2vw, 28px);
   min-height: 54svh; padding-top: 112px; padding-bottom: clamp(14px, 1.6vw, 26px);
 }
+/* D-10: en teléfono y tablet el rótulo no abre con ~200 px de negro bajo la barra; la respuesta entra antes */
+@media (max-width: 1023px) { .hm-hero-top { min-height: 44svh; } }
 .hm-hero-below {
   display: grid; gap: 48px;
   padding-top: clamp(28px, 3vw, 44px); padding-bottom: clamp(88px, 10vw, 152px);
