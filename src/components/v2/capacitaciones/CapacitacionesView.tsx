@@ -1,5 +1,5 @@
 /* /[locale]/capacitaciones (sitio v2, 2026-11-28), hecha desde cero. Server component: todo el texto sale en el HTML del
-   servidor, sin escena ni Three.js (el motion GSAP lo suma motion-designer sobre los data-c2 de cada bloque).
+   servidor, sin escena ni Three.js. El motion GSAP (U6m) vive en ./CapMotion sobre los data-c2; el texto no se anima.
    Lenguaje del sitio (02-brand.md): negro #080808, rojo #E8272A solo en la señal, los marcadores y el segundo tramo del
    titular, hueso #E8E4DE; Bebas para titulares, Barlow Condensed para texto, JetBrains Mono para rótulos; radio 0.
    El recorrido es el de la señal del sitio: abre con la recta roja quieta bajo el titular y cierra con la misma recta
@@ -9,6 +9,7 @@ import type { CSSProperties } from 'react';
 import { CAP_SUBJECT, CAP_V2 } from '../../../content/v2/capacitaciones';
 import { SOCIAL_LINKS } from '../../../lib/content';
 import type { Locale } from '../../../lib/person';
+import CapMotion from './CapMotion';
 import './capacitaciones-v2.css';
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -28,7 +29,11 @@ export default function CapacitacionesView({ locale, photoAlt }: { locale: Local
           <span>{C.h1[0]}</span>{' '}
           <span className="c2-red">{C.h1[1]}</span>
         </h1>
-        <span className="c2-rail" aria-hidden="true" />
+        {/* la recta y la chispa que la traza al cargar (CapMotion); oculta por CSS solo si va a haber motion */}
+        <span className="c2-line" aria-hidden="true">
+          <span className="c2-rail" data-sig-intro />
+          <span className="c2-spark" data-sig-spark />
+        </span>
         <div className="c2-open-foot">
           <p className="c2-lede">{C.lede}</p>
           <a className="c2-btn" href={mailto}><span>{C.cta}</span></a>
@@ -118,9 +123,12 @@ export default function CapacitacionesView({ locale, photoAlt }: { locale: Local
             <path className="c2-trace-glow" d={TRACE_D} />
             <path d={TRACE_D} />
           </svg>
-          <span className="c2-trace-dot" />
+          {/* el tapón negro y la pluma: CapMotion dibuja la traza con el punto en la punta; sin JS no hacen nada */}
+          <span className="c2-trace-cover" />
+          <span className="c2-trace-pen"><span className="c2-trace-dot" /></span>
         </div>
       </section>
+      <CapMotion />
     </div>
   );
 }

@@ -74,10 +74,23 @@
 .c2-h1 > span { display: block; }
 .c2-red { color: var(--red); }
 /* la recta roja del sitio, de borde a borde */
+.c2-line { display: block; position: relative; margin: clamp(28px, 7vw, 40px) calc(-1 * var(--pad)) clamp(26px, 6vw, 36px); }
 .c2-rail {
-  display: block; height: 1px; margin: clamp(28px, 7vw, 40px) calc(-1 * var(--pad)) clamp(26px, 6vw, 36px);
+  display: block; height: 1px; transform-origin: left center;
   background: var(--red); box-shadow: 0 0 12px rgba(232, 39, 42, 0.55);
 }
+/* la chispa que traza la recta (CapMotion): tramo claro con la punta blanca a la derecha, apagada sin JS */
+.c2-spark {
+  position: absolute; left: 0; top: -1px; width: clamp(90px, 13vw, 240px); height: 3px;
+  background: linear-gradient(90deg, rgba(255, 82, 84, 0), rgba(255, 92, 94, 0.85) 72%, #fff 97%, rgba(255, 255, 255, 0));
+  filter: drop-shadow(0 0 5px rgba(232, 39, 42, 0.9));
+  opacity: 0; pointer-events: none; will-change: transform, opacity;
+}
+/* sin trazar solo si va a haber motion, hasta que GSAP la toma; el seguro la deja entera a los 3,5 s */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .c2-rail[data-sig-intro]:not([data-sig-on]) { transform: scaleX(0); animation: c2-sig-safe 0.01s 3.5s forwards; }
+}
+@keyframes c2-sig-safe { to { transform: none; } }
 .c2-open-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
 .c2-lede { max-width: 56ch; font-size: 19px; line-height: 1.4; color: var(--off); }
 
@@ -85,7 +98,7 @@
   .c2-open { padding: clamp(150px, 19vh, 200px) var(--pad) clamp(110px, 12vw, 180px); }
   .c2-open .c2-label { margin-bottom: 30px; }
   .c2-h1 { font-size: clamp(64px, 6.4vw, 124px); line-height: 0.88; max-width: 15.5em; }
-  .c2-rail { margin: clamp(40px, 4vw, 64px) calc(-1 * var(--pad)) clamp(32px, 3vw, 48px); }
+  .c2-line { margin: clamp(40px, 4vw, 64px) calc(-1 * var(--pad)) clamp(32px, 3vw, 48px); }
   .c2-open-foot {
     display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 0 4vw;
   }
@@ -152,9 +165,18 @@
 .c2-format-list::before {
   content: ''; position: absolute; left: 3px; top: 6px; bottom: 6px; width: 1px; background: var(--red);
   box-shadow: 0 0 10px rgba(232, 39, 42, 0.45);
+  /* CapMotion la traza con el scroll (--p de 0 a 1); sin JS, entera */
+  transform: scaleY(var(--p, 1)); transform-origin: 50% 0;
+}
+/* la punta de la señal (CapMotion: --h en px desde el arranque de la recta, --ho su opacidad) */
+.c2-format-list::after {
+  content: ''; position: absolute; left: 2px; top: 6px; width: 3px; height: clamp(70px, 18vw, 110px);
+  background: linear-gradient(180deg, rgba(255, 82, 84, 0), rgba(255, 92, 94, 0.85) 72%, #fff 97%, rgba(255, 255, 255, 0));
+  filter: drop-shadow(0 0 5px rgba(232, 39, 42, 0.9));
+  transform: translate3d(0, calc(var(--h, 0) * 1px - 100%), 0); opacity: var(--ho, 0); pointer-events: none;
 }
 .c2-format-list li { position: relative; }
-.c2-tick { position: absolute; left: -28px; top: 7px; width: 7px; height: 7px; background: var(--red); }
+.c2-tick { position: absolute; left: -28px; top: 7px; width: 7px; height: 7px; background: var(--red); will-change: transform; }
 .c2-format-list p { max-width: 40ch; font-size: 19px; line-height: 1.4; color: var(--dim); }
 .c2-format-list b { font-weight: 700; color: var(--white); }
 
@@ -165,7 +187,15 @@
   .c2-format-list {
     grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 3vw; padding: 44px 0 0;
   }
-  .c2-format-list::before { left: calc(-1 * var(--pad)); right: calc(-1 * var(--pad)); top: 0; bottom: auto; width: auto; height: 1px; }
+  .c2-format-list::before {
+    left: calc(-1 * var(--pad)); right: calc(-1 * var(--pad)); top: 0; bottom: auto; width: auto; height: 1px;
+    transform: scaleX(var(--p, 1)); transform-origin: 0 50%;
+  }
+  .c2-format-list::after {
+    left: calc(-1 * var(--pad)); top: -1px; width: clamp(90px, 13vw, 240px); height: 3px;
+    background: linear-gradient(90deg, rgba(255, 82, 84, 0), rgba(255, 92, 94, 0.85) 72%, #fff 97%, rgba(255, 255, 255, 0));
+    transform: translate3d(calc(var(--h, 0) * 1px - 100%), 0, 0);
+  }
   .c2-tick { left: 0; top: -47px; width: 7px; height: 7px; }
   .c2-format-list p { font-size: clamp(19px, 1.5vw, 24px); line-height: 1.32; }
 }
@@ -180,9 +210,10 @@
 /* el filete rojo que barre bajo la fila cuando se apunta su link */
 .c2-client::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--red);
-  transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.5s var(--ease-out);
+  transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.5s var(--ease-out);
 }
-.c2-client:focus-within::after { transform: scaleX(1); }
+/* la señal pasa: entra por la izquierda y, al soltar, sale por la derecha */
+.c2-client:focus-within::after { transform: scaleX(1); transform-origin: 0 50%; }
 /* el logo oficial, monocromo claro, a la altura de unas mayúsculas */
 .c2-client-mark { display: flex; align-items: center; height: 40px; font-size: 44px; }
 .c2-client-mark img {
@@ -198,7 +229,7 @@
 .c2-arr { display: inline-block; color: var(--red); transition: transform 0.3s var(--ease-out); }
 .c2-client-link:active .c2-arr { transform: translate(2px, -2px); }
 @media (hover: hover) and (pointer: fine) {
-  .c2-client:has(.c2-client-link:hover)::after { transform: scaleX(1); }
+  .c2-client:has(.c2-client-link:hover)::after { transform: scaleX(1); transform-origin: 0 50%; }
   .c2-client-link:hover { color: var(--white); }
   .c2-client-link:hover .c2-arr { transform: translate(2px, -2px); }
 }
@@ -250,9 +281,16 @@
 .c2-trace svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .c2-trace path { fill: none; stroke: var(--red); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .c2-trace .c2-trace-glow { stroke-width: 6; opacity: 0.18; filter: blur(3px); }
+/* la pluma lleva el punto: en reposo (sin JS) queda al final de la traza; CapMotion la mueve por la traza con
+   transform y el tapón negro (mismo fondo) se corre detrás de ella, así la línea aparece donde pasó el punto */
+.c2-trace-pen { position: absolute; left: calc(100% - var(--pad) - 4px); top: calc(75% - 4px); width: 8px; height: 8px; }
 .c2-trace-dot {
-  position: absolute; right: calc(var(--pad) - 4px); top: calc(75% - 4px); width: 8px; height: 8px; border-radius: 50%;
+  display: block; width: 8px; height: 8px; border-radius: 50%;
   background: #ff5254; box-shadow: 0 0 12px var(--red), 0 0 28px rgba(232, 39, 42, 0.6);
+}
+.c2-trace-cover {
+  position: absolute; left: 0; top: -24px; bottom: -24px; width: 100%; background: var(--bg);
+  opacity: 0; pointer-events: none;
 }
 
 @media (min-width: 1024px) {
@@ -264,6 +302,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .c2-trace-dot { animation: c2-beat 1.6s 0.35s infinite; }
+  /* mientras la pluma dibuja, el punto no late (empieza a latir cuando llega) */
+  .c2-trace[data-drawing] .c2-trace-dot { animation: none; }
 }
 @keyframes c2-beat {
   0%, 100% { transform: scale(1); opacity: 1; }
