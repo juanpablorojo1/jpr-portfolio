@@ -18,13 +18,15 @@ type Props = {
   cover?: string;
   /** Stack / Experience / Contact (no en /proyectos) */
   ext?: boolean;
+  /** al pausarse por cover, la capa de la escena se funde a negro (no queda un cuadro congelado a medio tapar) */
+  fadeOnCover?: boolean;
   /** rootMargin del observador de cover (route-scene.ts) */
   coverMargin?: string;
   /** despedida de la intro [empieza, termina], en viewports de scroll desde el comienzo del guion (u0) */
   introOut?: readonly [number, number];
 };
 
-export default function RouteSceneHost({ uMax, u0 = 0, cover, coverMargin, ext = false, introOut = [0.12, 0.32] }: Props) {
+export default function RouteSceneHost({ uMax, u0 = 0, cover, coverMargin, fadeOnCover = false, ext = false, introOut = [0.12, 0.32] }: Props) {
   const [outA, outB] = introOut;
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -76,7 +78,7 @@ export default function RouteSceneHost({ uMax, u0 = 0, cover, coverMargin, ext =
 
   // ROUTE_GALLERY_SCRIPT (route-scene.ts) va en la página DESPUÉS de las zonas: corre al parsear, antes del primer pintado
   return (
-    <div id="senal" ref={ref} className="senal pv-host" aria-hidden="true" suppressHydrationWarning>
+    <div id="senal" ref={ref} className={fadeOnCover ? 'senal pv-host pv-host--fade' : 'senal pv-host'} aria-hidden="true" suppressHydrationWarning>
       <canvas className="senal-intro" />
       <div className="grain" />
       <div className="senal-hud" hidden />

@@ -41,7 +41,7 @@ const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-r
 const LAST_OUT = GAL_DWELLS[GAL_DWELLS.length - 1][1];
 const fvVitWanted = (u: number) => u > LAST_OUT + 0.45 && u < FBF_OFF + 0.45;
 
-export default function VideosStage() {
+export default function VideosStage({ inTab = false }: { inTab?: boolean }) {
   const t = useTranslations('videos');
   const ref = useRef<HTMLElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -339,7 +339,9 @@ export default function VideosStage() {
       <div className="fv-stage">
         {/* el 16:9 abierto ocupa el margen izquierdo: el título se aparta (videos-senal.css). Con la escena viva, sólo
             mientras está abierto (al llegar con un horizontal de frente el título se ve); sin escena, con el horizontal */}
-        <p className="fv-label" aria-hidden="true" data-land={(wideOpen ?? fItem.width > fItem.height) ? '' : undefined}><span className="fv-dot" />{t('label')}</p>
+        {/* D-01 (sitio v2): en la pestaña el rótulo es el mismo titular de la intro, en chico y en una línea: el título
+            «aterriza» en el tambor en vez de cambiar de nombre */}
+        <p className={inTab ? 'fv-label fv-label--tab' : 'fv-label'} aria-hidden="true" data-land={(wideOpen ?? fItem.width > fItem.height) ? '' : undefined}><span className="fv-dot" />{inTab ? t('page.h1') : t('label')}</p>
         <h2 id="fv-h" className="sr-only">{t('headline')}</h2>
 
         <div

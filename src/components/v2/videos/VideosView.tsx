@@ -34,7 +34,7 @@ export default function VideosView() {
     <>
       {/* la intro se queda mientras la señal corre por el vacío hacia el tambor y se va antes de que se encienda */}
       {/* pausa (escena y videos) cuando el bloque opaco del colofón pasa la mitad del cuadro: tapa la cara de frente */}
-      <RouteSceneHost u0={U0} uMax={FBF_STAY[1]} cover=".vv-more-in" coverMargin="10000% 0px -50% 0px" introOut={INTRO_OUT} />
+      <RouteSceneHost u0={U0} uMax={FBF_STAY[1]} cover=".vv-more-in" coverMargin="10000% 0px -50% 0px" fadeOnCover introOut={INTRO_OUT} />
       <section className="pv-intro vv-intro" data-route-zone data-route-intro aria-labelledby="vv-h1" suppressHydrationWarning>
         <p className="pv-kicker vv-kicker"><span className="pv-dot" aria-hidden="true" />{t('page.kicker', { n: String(VIDEOS.length).padStart(2, '0') })}</p>
         <h1 id="vv-h1" className="pv-title vv-title font-display">{t('page.h1')}</h1>
@@ -52,7 +52,7 @@ export default function VideosView() {
         suppressHydrationWarning
         style={{ position: 'relative', zIndex: 40, overflow: 'visible' }}
       >
-        <Videos />
+        <Videos inTab />
         {/* colofón: después del Tambor sube opaco (sólo con la escena; sin ella, las tarjetas ya lo llevan) */}
         <section className="vv-more" aria-label={t('page.more')}>
           <div className="vv-more-in">

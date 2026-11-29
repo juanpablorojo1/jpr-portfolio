@@ -3,4 +3,8 @@
    reduced motion, ?static, sin GPU) no se ve: las secciones quedan en su layout sin escena. */
 .senal.pv-host { position: fixed; inset: 0; z-index: 5; pointer-events: none; background: transparent; }
 .senal.pv-host.is-static { display: none; }
+/* D-08: con fadeOnCover, la escena pausada por el colofón se funde a negro en lugar de quedar congelada y cortada */
+.senal.pv-host--fade { transition: opacity .6s cubic-bezier(0.16, 1, 0.3, 1); }
+.senal.pv-host--fade.is-offscreen { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .senal.pv-host--fade { transition: none; } }
 @media (max-width: 1023px) { .senal.pv-host { display: none; } }

@@ -163,7 +163,8 @@ function VideoCard({ item, poster }: { item: VideoItem; poster: boolean }) {
   );
 }
 
-export default function Videos() {
+/** inTab (sitio v2, /videos): el rótulo del tambor repite el titular de la pestaña en chico (D-01: un solo título) */
+export default function Videos({ inTab = false }: { inTab?: boolean }) {
   const t = useTranslations('videos');
   const rootRef = useRef<HTMLDivElement>(null);
   // sitio v2 (U4): los pósters de las tarjetas sólo cuando las tarjetas se ven (escritorio sin escena: la zona sin
@@ -221,7 +222,7 @@ export default function Videos() {
           </div>
         </div>
       </section>
-      <VideosStage />
+      <VideosStage inTab={inTab} />
     </div>
   );
 }
