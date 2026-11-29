@@ -41,11 +41,11 @@ export type HomeCopy = {
    kibbo-wordmark-blanco.svg (oficiales, blancos, caja ajustada); Fruitlosophy, Rufus e ICARO, los de /capacitaciones.
    k iguala el peso óptico entre marcas (medido a ojo en 1440 y 390, U3). */
 const LOGOS = {
-  leex: { src: '/logos/clientes/leex.svg', width: 2302, height: 859, k: 1.18 },
+  leex: { src: '/logos/clientes/leex.svg', width: 2302, height: 859, k: 1.05 },
   kibbo: { src: '/logos/clientes/kibbo.svg', width: 2848, height: 844, k: 0.98 },
   fruitlosophy: { src: '/logos/clientes/fruitlosophy-logo-blanco.png', width: 1200, height: 180, k: 0.74 },
-  rufus: { src: '/logos/clientes/rufus.svg', width: 119, height: 22, k: 0.66 },
-  icaro: { src: '/logos/clientes/icaro-unc.webp', width: 1002, height: 96, k: 0.5 },
+  rufus: { src: '/logos/clientes/rufus.svg', width: 119, height: 22, k: 0.68 },
+  icaro: { src: '/logos/clientes/icaro-unc.webp', width: 1002, height: 96, k: 0.6 },
 } as const;
 
 const es: HomeCopy = {
