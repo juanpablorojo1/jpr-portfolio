@@ -1,4 +1,4 @@
-/* Copy de la home del sitio v2 (U3, 2026-11-28), ES y EN, textual de
+/* Copy de la home del sitio v2 (U3, 2026-11-28), ES y EN, textual (sólo «96,7 %» lleva espacio duro, para que el % no quede solo en un renglón) de
    clients/jpr-portfolio/contenido/2026-11-28-v2/home.md (commit 1e1b44a4, con las correcciones de copywriting-critic)
    y la meta de `/` de pestanas-y-meta.md §3. Cada hecho tiene su fila en fuentes.md: no se agregan hechos acá.
    Los rótulos de los accesos a las pestañas salen del menú (messages/*.json, nav.*), no de este archivo. */
@@ -89,7 +89,7 @@ const es: HomeCopy = {
       {
         tag: 'La tesis',
         text:
-          'Mi tesis es TraumaVision AI, un detector de fracturas en radiografías de muñeca pediátrica. Entrené y evalué el detector con más de 20.000 radiografías y desarrollé la API y la aplicación web, donde el médico revisa cada zona marcada y descarga un informe PDF. En el test interno, de 3.038 imágenes, dio una sensibilidad de 96,7 % y un AUC-ROC de 0,987. Es un prototipo académico: tesis entregada, defensa pendiente, sin registro ante la ANMAT. Con TraumaVision AI quedé semifinalista en Emprende U 2026 y finalista en AI Founders Lab, organizado por Endeavor y Amazon Web Services.',
+          'Mi tesis es TraumaVision AI, un detector de fracturas en radiografías de muñeca pediátrica. Entrené y evalué el detector con más de 20.000 radiografías y desarrollé la API y la aplicación web, donde el médico revisa cada zona marcada y descarga un informe PDF. En el test interno, de 3.038 imágenes, dio una sensibilidad de 96,7 % y un AUC-ROC de 0,987. Es un prototipo académico: tesis entregada, defensa pendiente, sin registro ante la ANMAT. Con TraumaVision AI quedé semifinalista en Emprende U 2026 y finalista en AI Founders Lab, organizado por Endeavor y Amazon Web Services.',
       },
       {
         tag: 'Hoy',
