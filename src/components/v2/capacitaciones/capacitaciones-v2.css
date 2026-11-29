@@ -301,7 +301,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .c2-trace-dot { animation: c2-beat 1.6s 0.35s infinite; }
+  /* 3 latidos (4,8 s de movimiento) y queda quieto en reposo: WCAG 2.2.2, nada se mueve más de 5 s sin poder pararlo */
+  .c2-trace-dot { animation: c2-beat 1.6s 0.35s 3; }
   /* mientras la pluma dibuja, el punto no late (empieza a latir cuando llega) */
   .c2-trace[data-drawing] .c2-trace-dot { animation: none; }
 }
