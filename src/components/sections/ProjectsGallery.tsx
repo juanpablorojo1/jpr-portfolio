@@ -19,7 +19,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { onSignal, type Senal } from '../hero/senal/signal';
-import { GAL_DWELLS, GAL_SECTION_VH, GAL_PROJECTS, GAL_TAG_Y, tagWanted } from '../hero/senal/gallery';
+import { GAL_DWELLS, GAL_TAB_VH, GAL_PROJECTS, GAL_TAG_Y, tagWanted } from '../hero/senal/gallery';
 import { TRAUMAVISION_STACK, ELEVEN_STACK, KIBBO_STACK, LEEX_STACK, LEEX_WEB_STACK, TRAUMAVISION_METRICS } from '../../lib/content';
 import { hasLongStat, type CaseStudyData } from './CaseStudy';
 import ProjectDemo from '../ui/ProjectDemo';
@@ -231,7 +231,9 @@ export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, lee
         if (!zone.hasAttribute('data-gallery')) return;
         const raw = (scrollY - land) / innerHeight;
         const live = !!(zone.hasAttribute('data-see-through') && S && !S.dead && S.neg.live);
-        const u = live && S ? S.state.gal : raw;            // con escena: el texto llega con la cámara
+        // con escena: el texto llega con la cámara. Sitio v2 (D-05): pasado el tope del guion de la pestaña (S.uMax), manda el
+        // scroll real (el menú vuelve a sólido sobre «Más proyectos»)
+        const u = live && S ? (S.uMax != null && raw > S.uMax ? raw : S.state.gal) : raw;
         stage.classList.toggle('is-anchored', live);
         // la vitrina tiene su propio negro, grano y viñeta en la escena: el grano DOM del hero (fijo, z 30) y la barra
         // sólida del nav lo levantaban a #080808 plano (design-critic D-06)
@@ -425,7 +427,7 @@ export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, lee
   ];
 
   return (
-    <section ref={ref} className="pj-gal" aria-label={t('label')} style={{ height: `${GAL_SECTION_VH * 100}vh` }}>
+    <section ref={ref} className="pj-gal" aria-label={t('label')} style={{ height: `${GAL_TAB_VH * 100}vh` }}>
       <div className="pj-stage">
         <p className="pj-label"><span className="pj-dot" aria-hidden="true" />{t('label')}</p>
         <p className="pj-count" aria-hidden="true"><b>01</b> / {total}</p>

@@ -588,7 +588,8 @@ export async function buildProjector({
   /** Estado para u. Escribe uniforms (señal, anillo, caras, haz) y devuelve el foco, o null antes de la sección. */
   function update(u, t, dt, gw, P, L, inView) {
     st.t = t;
-    const on = u > LAST_OUT + 0.1;
+    // D-05: en una pestaña sin Tambor (/proyectos) la sala nunca se dibuja (ni la silueta gris del tambor a lo lejos)
+    const on = u > LAST_OUT + 0.1 && !noDrum();
     hall.visible = on;
     const ready = on && gw > 0.5;
     lookW.value = on ? gw * (1 - smooth(FBF_OFF + 0.1, FBF_END, u)) : 0;

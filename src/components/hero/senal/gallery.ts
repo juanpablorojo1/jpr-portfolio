@@ -32,6 +32,11 @@ export const GAL_DWELLS: ReadonlyArray<readonly [number, number]> = [
 export const GAL_TAG_Y = { top: 96, foot: 88 } as const;
 export const GAL_END = 12.2;                // la línea roja llega al final del riel: el cabezal solo
 export const GAL_SECTION_VH = GAL_END + 0.3; // alto de la sección en viewports (Video entra por abajo en u = GAL_END + 0,3)
+/** sitio v2, pestaña /proyectos (D-05): sin Video detrás, la salida no viaja hasta el umbral. La última laptop se cierra
+    en la línea roja, la señal cruza hasta el centro del cuadro y ahí se detiene el guion (GAL_TAB_END); «Más proyectos»
+    entra por abajo desde GAL_TAB_VH, así la cabeza de la señal queda justo sobre el borde de su degradé (40 vh). */
+export const GAL_TAB_END = 11.9;
+export const GAL_TAB_VH = 11.5;
 
 /** entrada: la recta se recoge hasta el pie de la notebook; el cenital se enciende de golpe (VIT_OPEN[0]); la tapa se
     abre; la pantalla se enciende. Todo termina antes de que entre el texto (GAL_DWELLS[0][0] − 0,16 = 1,19): así la
