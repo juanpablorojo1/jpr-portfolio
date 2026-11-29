@@ -64,20 +64,8 @@
 }
 @keyframes hm-sig-safe { to { transform: none; } }
 
-/* CTA: un solo bloque rojo en la página (mismo texto y destino en el hero y en el contacto) */
-.hm-cta {
-  display: inline-flex; align-items: center; gap: 14px; margin-top: 32px;
-  padding: 15px 22px 14px;
-  background: var(--red); color: #fff;
-  font-family: var(--font-barlow-condensed), sans-serif; font-weight: 700; font-size: 19px; line-height: 1;
-  letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
-  transition: background-color .2s ease, color .2s ease, transform .12s ease;
-}
-.hm-cta .hm-arrow { width: 20px; height: 12px; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
-.hm-cta:hover { background: #fff; color: #080808; }
-.hm-cta:hover .hm-arrow, .hm-cta:focus-visible .hm-arrow { transform: translateX(4px); }
-.hm-cta:active { transform: translateY(1px); }
-.hm-cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* CTA: un solo bloque rojo en la página (mismo texto y destino en el hero y en el contacto). D-04: el estilo vive en
+   ../ui/signal-cta.css (SignalCta), compartido con /capacitaciones */
 
 /* ── 1. hero ─────────────────────────────────────────────────────────────────────────────── */
 .hm-hero-top {

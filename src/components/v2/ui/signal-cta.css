@@ -1,0 +1,15 @@
+/* Sitio v2 (D-04): el CTA único (SignalCta). Antes vivía en home.css; /capacitaciones usaba otro botón (.c2-btn). */
+.hm-cta {
+  display: inline-flex; align-items: center; gap: 14px; margin-top: 32px;
+  padding: 15px 22px 14px;
+  background: #e8272a; color: #fff;
+  font-family: var(--font-barlow-condensed), sans-serif; font-weight: 700; font-size: 19px; line-height: 1;
+  letter-spacing: .1em; text-transform: uppercase; text-decoration: none; white-space: nowrap;
+  transition: background-color .2s ease, color .2s ease, transform .12s ease;
+}
+.hm-cta .hm-arrow { width: 20px; height: 12px; flex: none; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.hm-cta:hover { background: #fff; color: #080808; }
+.hm-cta:hover .hm-arrow, .hm-cta:focus-visible .hm-arrow { transform: translateX(4px); }
+.hm-cta:active { transform: translateY(1px); }
+.hm-cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .hm-cta, .hm-cta .hm-arrow { transition: none; } }

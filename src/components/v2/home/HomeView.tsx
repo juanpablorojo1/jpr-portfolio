@@ -11,6 +11,7 @@
 import type { HomeCopy } from '../../../content/v2/home';
 import { SOCIAL_LINKS } from '../../../lib/content';
 import HomeMotion from './HomeMotion';
+import SignalCta from '../ui/SignalCta';
 import './home.css';
 
 export type TabLink = { href: string; label: string; hrefLang?: string };
@@ -65,10 +66,7 @@ export default function HomeView({ c, locale, tabLinks }: Props) {
         <div className="hm-hero-below">
           <div className="hm-hero-lead" data-home-reveal>
             <p className="hm-lede">{c.hero.lede}</p>
-            <a className="hm-cta" href={mailto(c.hero.ctaSubject)}>
-              <span>{c.hero.cta}</span>
-              <Arrow />
-            </a>
+            <SignalCta href={mailto(c.hero.ctaSubject)}><span>{c.hero.cta}</span></SignalCta>
           </div>
           <section className="hm-answer" aria-labelledby="hm-answer-h" data-home-reveal>
             <h2 id="hm-answer-h" className="hm-answer-q">{c.answer.label}</h2>
@@ -189,10 +187,7 @@ export default function HomeView({ c, locale, tabLinks }: Props) {
         <div className="hm-contact-below">
           <div className="hm-contact-lead" data-home-reveal>
             <p className="hm-lede">{c.contact.text}</p>
-            <a className="hm-cta" href={mailto(c.hero.ctaSubject)}>
-              <span>{c.contact.cta}</span>
-              <Arrow />
-            </a>
+            <SignalCta href={mailto(c.hero.ctaSubject)}><span>{c.contact.cta}</span></SignalCta>
           </div>
           <ul className="hm-links" data-home-reveal>
             <li><a href={`mailto:${SOCIAL_LINKS.email}`}><span>Email</span><span className="hm-links-v">{SOCIAL_LINKS.email}</span></a></li>
