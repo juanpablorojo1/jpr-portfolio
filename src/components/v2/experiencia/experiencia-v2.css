@@ -93,6 +93,17 @@
   }
   .x2-index a { padding: 16px 0; font-size: 10.5px; display: flex; align-items: baseline; gap: 12px; }
   .x2-index b { margin: 0; font-size: 22px; }
+  .x2-line { grid-column: 1 / -1; margin: clamp(40px, 4vw, 64px) calc(-1 * var(--pad)) 0; }
+}
+
+/* D-04: la recta de las aperturas, de borde a borde, 2 px y el mismo brillo que la home (.hm-rail) */
+.x2-line { display: block; }
+/* la recta reemplaza al filete gris de arriba del índice (no dos líneas seguidas) */
+.x2-line + .x2-index { border-top: 0; margin-top: 8px; }
+@media (max-width: 1023px) { .x2-line { margin: 32px calc(-1 * var(--pad)) 0; } }
+.x2-rail {
+  display: block; height: 2px; transform-origin: left center;
+  background: var(--red); box-shadow: 0 0 14px rgba(232, 39, 42, 0.45);
 }
 
 /* ---------- trabajo: la traza y un latido por lugar ---------- */

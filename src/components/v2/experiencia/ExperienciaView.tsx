@@ -52,6 +52,9 @@ export default function ExperienciaView({ locale }: { locale: Locale }) {
         <p className="x2-label"><span className="x2-sq" aria-hidden="true" />{X.label}</p>
         <h1 className="x2-h1">{X.h1}</h1>
         <p className="x2-lede">{X.lede}</p>
+        {/* D-04: la recta de borde a borde de las aperturas (2 px, como la home). Gancho para motion-designer:
+            data-x2-rail (escalar en x desde la izquierda; puede ser el origen de la traza vertical de Trabajo) */}
+        <span className="x2-line" aria-hidden="true"><span className="x2-rail" data-x2-rail /></span>
         <ul className="x2-index" aria-label={X.label}>
           <li><a href="#trabajo"><b>{pad2(X.work.length)}</b>{X.workLabel}</a></li>
           <li><a href="#formacion"><b>{pad2(X.education.length)}</b>{X.educationLabel}</a></li>
