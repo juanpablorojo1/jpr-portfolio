@@ -15,7 +15,10 @@ export default function SoundToggle() {
   const t = useTranslations('sound');
   const [on, setOn] = useState(false);
   const [shown, setShown] = useState(false);
-  const [ducked, setDucked] = useState(false);
+  const [drumUi, setDrumUi] = useState(false);
+  // D-06 (sitio v2): con el pie de la pestaña a la vista se retira igual que con el Tambor (tapaba el ©)
+  const [footIn, setFootIn] = useState(false);
+  const ducked = drumUi || footIn;
   const ref = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -32,11 +35,17 @@ export default function SoundToggle() {
     } else setShown(true);
     // D-02: el Tambor avisa con html.fv-drum-ui mientras sus controles están en cuadro
     const html = document.documentElement;
-    const syncDuck = () => setDucked(html.classList.contains('fv-drum-ui'));
+    const syncDuck = () => setDrumUi(html.classList.contains('fv-drum-ui'));
     syncDuck();
     const mo = new MutationObserver(syncDuck);
     mo.observe(html, { attributes: true, attributeFilter: ['class'] });
-    return () => { off(); io?.disconnect(); mo.disconnect(); };
+    const foot = document.querySelector('[data-site-foot]');
+    let fio: IntersectionObserver | null = null;
+    if (foot && 'IntersectionObserver' in window) {
+      fio = new IntersectionObserver(([e]) => setFootIn(e.isIntersecting), { threshold: 0 });
+      fio.observe(foot);
+    }
+    return () => { off(); io?.disconnect(); mo.disconnect(); fio?.disconnect(); };
   }, []);
 
   // escondido: fuera del orden de tabulación (si tenía el foco, lo suelta); retirado por el Tambor, además inert
@@ -54,6 +63,7 @@ export default function SoundToggle() {
       type="button"
       className="snd-toggle"
       data-shown={shown ? '' : undefined}
+      data-foot={footIn ? '' : undefined}
       aria-pressed={on}
       aria-label={t('aria')}
       tabIndex={hidden ? -1 : 0}

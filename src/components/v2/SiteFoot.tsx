@@ -9,7 +9,7 @@ export default function SiteFoot() {
   const t = useTranslations('contact');
   const locale = useLocale();
   return (
-    <footer className="relative z-[40] bg-bg">
+    <footer className="relative z-[40] bg-bg" data-site-foot>
       <div className="mx-[5.5vw] pb-24 lg:pb-12 border-t border-border pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <a href={`/${locale}`} aria-label={t('logo_alt')} className="inline-flex h-7 text-white opacity-60 hover:opacity-100 focus-visible:opacity-100 transition-opacity [&>svg]:h-full [&>svg]:w-auto">
           <LogoMark idSuffix="-site-foot" />
