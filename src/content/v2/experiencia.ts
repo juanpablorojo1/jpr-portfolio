@@ -5,7 +5,9 @@
 
 import type { Locale } from '../../lib/person';
 
-export type ExpWork = { year: string; place: string; role: string; description: string };
+/** place: el lugar tal cual el copy. La ficha lo parte en el primer « · » (organización en Bebas, el resto debajo);
+ *  whole: el lugar entero es la organización (Fruitlosophy · Rufus). */
+export type ExpWork = { year: string; place: string; whole?: true; role: string; description: string };
 export type ExpEntry = { name: string; year: string; title: string; detail?: string };
 export type ExpTools = { group: string; items: string[] };
 
@@ -61,7 +63,7 @@ const ES: ExpCopy = {
     },
     {
       year: '2026–presente',
-      place: 'Fruitlosophy · Rufus',
+      place: 'Fruitlosophy · Rufus', whole: true,
       role: 'Capacitaciones en Claude para equipos de empresas',
       description:
         'Capacité al equipo de Fruitlosophy en Claude Code para automatizar planillas, PDFs, facturas, remitos y stock, y a personas de ventas y producto, finanzas y RR. HH. de Rufus, cada una con sus propias tareas. Clases en vivo, una por semana, con una entrega entre clases.',
@@ -157,7 +159,7 @@ const EN: ExpCopy = {
     },
     {
       year: '2026–present',
-      place: 'Fruitlosophy · Rufus',
+      place: 'Fruitlosophy · Rufus', whole: true,
       role: 'Claude training for company teams',
       description:
         'I trained the Fruitlosophy team on Claude Code to automate spreadsheets, PDFs, invoices, delivery notes and stock, and people from sales and product, finance and HR at Rufus, each on their own tasks. Live classes, once a week, with an assignment between classes.',
