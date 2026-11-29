@@ -164,7 +164,8 @@ export default function HomeView({ c, locale, tabLinks }: Props) {
             return (
               <li key={tab.key} data-home-reveal>
                 <a className="hm-tab" href={l.href} hrefLang={l.hrefLang}>
-                  <span className="hm-tab-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  {/* D-07: el número del menú y del dock (01 es Inicio): Capacitaciones 02 … Recursos 06 */}
+                  <span className="hm-tab-n" aria-hidden="true">{String(i + 2).padStart(2, '0')}</span>
                   <span className="hm-tab-label">{l.label}</span>
                   <span className="hm-tab-text">{tab.text}</span>
                   <Arrow />
