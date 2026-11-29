@@ -10,8 +10,8 @@ import { jsonLdString, personRef, type Locale } from '../../../lib/person';
 import { urlFor } from '../../../lib/routes';
 
 /* /[locale]/capacitaciones (sitio v2, 2026-11-28). Juan: «Y después la pestaña de capacitaciones también la vas a hacer
-   desde cero.» ES y EN con el mismo slug (copy EN de contenido/2026-11-28-v2/capacitaciones.md).
-   OJO (U7): mientras next.config.mjs tenga el 308 /en/capacitaciones → /es, la versión EN se genera pero no se sirve. */
+   desde cero.» ES y EN con el mismo slug (copy EN de contenido/2026-11-28-v2/capacitaciones.md). Desde U7 (geo M1-A)
+   /en/capacitaciones se sirve: next.config.mjs ya no la redirige a /es. */
 
 type Props = { params: { locale: string } };
 const PATH = '/capacitaciones';

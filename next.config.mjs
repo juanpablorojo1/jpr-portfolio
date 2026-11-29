@@ -9,11 +9,10 @@ const nextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
   },
-  // Capacitaciones existe solo en español (03-mapa-de-paginas §Idioma): /en/capacitaciones* y /capacitaciones* (sin
-  // prefijo) van a /es, nunca a un 404. Corre antes del middleware de next-intl.
+  // Capacitaciones existe en ES y EN desde el sitio v2 (U7, geo M1-A): /en/capacitaciones es su propia página. Sin
+  // prefijo (/capacitaciones*) sigue yendo a /es, igual que en vivo, nunca a un 404. Corre antes del middleware de next-intl.
   async redirects() {
     return [
-      { source: '/en/capacitaciones/:path*', destination: '/es/capacitaciones/:path*', permanent: true },
       { source: '/capacitaciones/:path*', destination: '/es/capacitaciones/:path*', permanent: true },
       // Recursos: igual, solo ES (2026-11-24)
       { source: '/en/recursos/:path*', destination: '/es/recursos/:path*', permanent: true },
@@ -24,7 +23,7 @@ const nextConfig = {
       { source: '/:locale(en|es)/projects', destination: '/:locale/proyectos', permanent: true },
       { source: '/:locale(en|es)/experience', destination: '/:locale/experiencia', permanent: true },
       { source: '/:locale(en|es)/video', destination: '/:locale/videos', permanent: true },
-      { source: '/:locale(en|es)/training', destination: '/es/capacitaciones', permanent: true },
+      { source: '/:locale(en|es)/training', destination: '/:locale/capacitaciones', permanent: true },
       { source: '/:locale(en|es)/resources', destination: '/es/recursos', permanent: true },
     ]
   },

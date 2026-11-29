@@ -13,20 +13,16 @@ import type { Locale } from '../../lib/person';
 
    Anclas de la home de una sola página (publicada hasta 2026-11): el hash no llega al servidor, así que este script
    (corre al parsear, antes de pintar) manda cada sección mudada a su pestaña con location.replace. #about, #hero,
-   #skills y #contact quedan en la home (trayectoria, hero, qué hago y contacto). */
-const HASH_SCRIPT = `(function(){var m={'#projects':'/proyectos','#videos':'/videos','#video':'/videos','#experience':'/experiencia'};var h=location.hash;var l=location.pathname.split('/')[1]==='es'?'es':'en';if(h==='#capacitaciones'){location.replace('/es/capacitaciones');return;}var p=m[h];if(p)location.replace('/'+l+p);})();`;
+   #skills y #contact quedan en la home (trayectoria, hero, qué hago y contacto). Las fichas #pj-01…05 de la home vieja
+   van a su ficha en /proyectos, con la numeración nueva (geo m4: 01 TraumaVision, 02 Eleven→05, 03 Rocking→06,
+   04 KIBBO→04, 05 Licitaciones→02). */
+const HASH_SCRIPT = `(function(){var m={'#projects':'/proyectos','#videos':'/videos','#video':'/videos','#experience':'/experiencia','#capacitaciones':'/capacitaciones','#pj-01':'/proyectos#pj-01','#pj-02':'/proyectos#pj-05','#pj-03':'/proyectos#pj-06','#pj-04':'/proyectos#pj-04','#pj-05':'/proyectos#pj-02'};var h=location.hash;var l=location.pathname.split('/')[1]==='es'?'es':'en';var p=m[h];if(p)location.replace('/'+l+p);})();`;
 
 type Props = { params: { locale: string } };
 
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
   const c = HOME[locale as Locale] ?? HOME.en;
-  const meta = routeMetadata(locale as Locale, '', c.meta.title, c.meta.description);
-  // routeMetadata reemplaza openGraph/twitter enteros: se repone la imagen OG del layout
-  return {
-    ...meta,
-    openGraph: { ...meta.openGraph, siteName: 'Juan Pablo Rojo', type: 'website', locale: locale === 'en' ? 'en_US' : 'es_AR', images: [{ url: '/og/og-image.png', width: 1200, height: 630, alt: c.meta.title }] },
-    twitter: { ...meta.twitter, card: 'summary_large_image', images: ['/og/og-image.png'] },
-  };
+  return routeMetadata(locale as Locale, '', c.meta.title, c.meta.description);
 }
 
 export default async function HomePage({ params: { locale } }: Props) {
@@ -36,7 +32,7 @@ export default async function HomePage({ params: { locale } }: Props) {
   const L = `/${locale}`;
   const esOnly = locale === 'es' ? undefined : 'es';
   const tabLinks: Record<'training' | 'projects' | 'video' | 'experience' | 'resources', TabLink> = {
-    training: { href: '/es/capacitaciones', label: t('training'), hrefLang: esOnly },
+    training: { href: `${L}/capacitaciones`, label: t('training') },
     projects: { href: `${L}/proyectos`, label: t('projects') },
     video: { href: `${L}/videos`, label: t('video') },
     experience: { href: `${L}/experiencia`, label: t('experience') },

@@ -23,29 +23,24 @@ const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Sitio v2 (2026-11-28): el sitio pasa de una página con secciones a pestañas. Cada ítem es una ruta (/[locale]/…) y el
-   de la página en la que se está lleva aria-current="page". Capacitaciones y Recursos existen sólo en español: desde /en
-   van directo a /es/… (hrefLang="es"; /en/capacitaciones y /en/recursos son 308 a /es). Contacto es el ancla del pie de
-   la home (#contact). Mismo look de siempre (navbar.css). */
+   de la página en la que se está lleva aria-current="page". Recursos existe sólo en español: desde /en va directo a
+   /es/recursos (hrefLang="es"; /en/recursos es 308 a /es). Capacitaciones existe en los dos idiomas desde U7 (geo M1-A):
+   /en/capacitaciones es su propia página. Contacto es el ancla del pie de la home (#contact). Mismo look de siempre. */
 export type NavRoute = 'home' | 'capacitaciones' | 'proyectos' | 'videos' | 'experiencia' | 'recursos';
 type SectionKey = NavRoute | 'contact';
 
 
 /* Capacitaciones (C1, Juan 2026-11-23: «Va C1»): primer ítem del menú (01), en la barra ancha, el menú de pantalla
-   completa y el dock, porque en /es es la primera sección después del About.
-   - /es (home): es una sección más (#capacitaciones): salta con scroll como las demás y se marca activa en la banda.
-   - /es/capacitaciones (page): el ítem es la página misma (aria-current="page"); los demás van a la home con #ancla.
-   - /en: la sección no existe (las capacitaciones son solo en español): el ítem lleva a la página en español, directo
-     a /es/capacitaciones (no a /en/capacitaciones, que es un 308), con hrefLang="es" y el rótulo «Training (ES)».
+   completa y el dock. En v2 es una pestaña más, con el mismo slug en los dos idiomas (/es|en/capacitaciones).
    Con un ítem más, el menú ancho pisaba el pelo de la foto del hero entre 1200 y ~1385 px (QA F-01 del 21/11): el menú
    compacto (hamburguesa) llega hasta 1399 px (navbar.css). */
-const TRAINING_HREF = '/es/capacitaciones';
 /* Recursos (Juan 2026-11-24): las guías del bot de @jrojo.ia. Siempre es una página (solo ES). */
 const RESOURCES_HREF = '/es/recursos';
 /* Slugs: los mismos en los dos idiomas (/en/proyectos…), como /capacitaciones y /recursos (03-tech §25). */
 const ROUTE_PATH: Record<NavRoute, string> = {
   home: '', capacitaciones: '/capacitaciones', proyectos: '/proyectos', videos: '/videos', experiencia: '/experiencia', recursos: '/recursos',
 };
-const ES_ONLY: ReadonlySet<SectionKey> = new Set<SectionKey>(['capacitaciones', 'recursos']);
+const ES_ONLY: ReadonlySet<SectionKey> = new Set<SectionKey>(['recursos']);
 const WIDE_MIN = 1400;
 
 /* La misma traza que el hero (static-trace en Hero.tsx), plana y 2D. */
@@ -160,14 +155,13 @@ export default function Navbar({ page = false, route }: { page?: boolean | 'recu
     { id: 'contact', label: t('contact') },
   ];
 
-  /* a dónde va cada link: una ruta por pestaña; Capacitaciones y Recursos siempre en español; Contacto, el pie de la home
+  /* a dónde va cada link: una ruta por pestaña; Recursos siempre en español; Contacto, el pie de la home
      (en la home, salta con scroll) */
   const homeHref = `/${locale}`;
   const hrefOf = (id: SectionKey) =>
     id === 'contact' ? (current === 'home' ? '#contact' : `${homeHref}#contact`)
-      : id === 'capacitaciones' ? TRAINING_HREF
-        : id === 'recursos' ? RESOURCES_HREF
-          : `${homeHref}${ROUTE_PATH[id]}`;
+      : id === 'recursos' ? RESOURCES_HREF
+        : `${homeHref}${ROUTE_PATH[id]}`;
   const isJump = (id: SectionKey) => id === 'contact' && current === 'home';
   const currentOf = (id: SectionKey) => (id === current ? ('page' as const) : undefined);
   const langOf = (id: SectionKey) => (ES_ONLY.has(id) && locale !== 'es' ? 'es' : undefined);
@@ -203,7 +197,7 @@ export default function Navbar({ page = false, route }: { page?: boolean | 'recu
   };
 
   const logoLabel = `${tHero('title')} ${tHero('surname')}`;
-  // EN / ES: a la misma pestaña en el otro idioma (las que existen en los dos); Capacitaciones y Recursos, a la home
+  // EN / ES: a la misma pestaña en el otro idioma (las que existen en los dos); Recursos, a la home
   const langPath = ES_ONLY.has(current) ? '' : ROUTE_PATH[current];
 
   const openMenu = (from: 'top' | 'dock') => {
