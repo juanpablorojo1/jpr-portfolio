@@ -30,7 +30,8 @@ export function generateMetadata({ params: { locale } }: Props): Metadata {
   return routeMetadata(l, PATH, title, description);
 }
 
-/* Service (textual del copy §8, tercera persona; sin catálogo ni precios) + BreadcrumbList. El Person va en el layout. */
+/* Service (textual del copy §8, tercera persona; sin catálogo ni precios) + BreadcrumbList. El Person va en el layout.
+   name = serviceType (geo m3: el H1 está en primera persona). Sin areaServed: ninguna fuente dice dónde se dictan. */
 function jsonLd(l: Locale) {
   const C = CAP_V2[l];
   const self = urlFor(l, PATH);
@@ -39,17 +40,13 @@ function jsonLd(l: Locale) {
       '@context': 'https://schema.org',
       '@type': 'Service',
       '@id': `${self}#service`,
-      name: `${C.h1[0]} ${C.h1[1]}`,
+      name: C.serviceType,
       serviceType: C.serviceType,
       description: C.serviceDescription,
       url: self,
       inLanguage: l,
       provider: personRef(),
       audience: { '@type': 'BusinessAudience', audienceType: C.audience },
-      areaServed: [
-        { '@type': 'City', name: 'Córdoba', containedInPlace: { '@type': 'Country', name: 'Argentina' } },
-        { '@type': 'Country', name: 'Argentina' },
-      ],
     },
     {
       '@context': 'https://schema.org',
