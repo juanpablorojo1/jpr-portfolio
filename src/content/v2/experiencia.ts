@@ -1,7 +1,6 @@
 /* /[locale]/experiencia (sitio v2, 2026-11-28). Copy textual de
    clients/jpr-portfolio/contenido/2026-11-28-v2/experiencia.md (commit 1e1b44a4) y su meta de pestanas-y-meta.md §3.
-   Juan: «no quiero que diga AI engineer FOUNDER. ES VENDER HUMO NO TENGO UN TITULO!»: el rol describe lo que hizo, sin
-   cargos. Reemplaza a messages experience.* en esta pestaña (la home y el esqueleto viejo siguen leyendo messages). */
+   Pedido de Juan (2026-11-28): sin cargos inflados ni títulos que no tiene; el rol describe lo que hizo. Reemplaza a messages experience.* en esta pestaña (la home y el esqueleto viejo siguen leyendo messages). */
 
 import type { Locale } from '../../lib/person';
 

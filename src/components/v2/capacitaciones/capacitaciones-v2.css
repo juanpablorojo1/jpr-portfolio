@@ -26,10 +26,11 @@
 }
 @media (min-width: 1024px) { .c2 { --pad: 5.5vw; } }
 
-.c2 a { color: inherit; text-decoration: none; }
+:where(.c2) a { color: inherit; text-decoration: none; }
 .c2 :focus-visible { outline: 1px solid var(--red); outline-offset: 4px; }
-.c2 h1, .c2 h2, .c2 h3, .c2 p, .c2 ol, .c2 ul, .c2 figure { margin: 0; padding: 0; }
-.c2 ol, .c2 ul { list-style: none; }
+/* reset sin especificidad: cualquier clase del bloque le gana */
+:where(.c2) :where(h1, h2, h3, p, ol, ul, figure) { margin: 0; padding: 0; }
+:where(.c2) :where(ol, ul) { list-style: none; }
 
 /* ---------- piezas del sistema ---------- */
 .c2-label {
