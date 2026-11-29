@@ -12,6 +12,10 @@ import type { Locale } from '../../../lib/person';
 import CapMotion from './CapMotion';
 import './capacitaciones-v2.css';
 
+/* Las anclas de los 6 temas del /es/capacitaciones publicado (los slugs de content/capacitaciones.ts, mismo orden que
+   los temas del v2): un link viejo a /es/capacitaciones#agentes-y-flujos sigue saltando al tema (geo m4). */
+const TOPIC_IDS = ['claude-code-desde-cero', 'planillas-pdfs-y-facturas', 'conectar-tus-herramientas', 'agentes-y-flujos', 'pedidos-y-skills', 'datos-con-criterio'] as const;
+
 const pad2 = (n: number) => String(n).padStart(2, '0');
 /* la traza del hero (static-trace en Hero.tsx), plana, viewBox 0 0 1000 120 */
 const TRACE_D = 'M0 90 H340 l10 -6 l8 6 H372 l5 5 l9 -86 l9 96 l6 -15 H470 q22 -18 44 0 H1000';
@@ -53,7 +57,7 @@ export default function CapacitacionesView({ locale, photoAlt }: { locale: Local
         </div>
         <ol className="c2-topic-list">
           {C.topics.map((t, i) => (
-            <li key={t.title} className="c2-topic">
+            <li key={t.title} id={TOPIC_IDS[i]} className="c2-topic">
               <span className="c2-n" aria-hidden="true">{pad2(i + 1)}</span>
               <h3 className="c2-topic-t">{t.title}</h3>
               <p className="c2-topic-s">{t.text}</p>
