@@ -130,6 +130,8 @@ export default function HomeView({ c, locale, tabLinks }: Props) {
         <ul className="hm-cl-list">
           {c.clients.items.map((cl) => (
             <li key={cl.slug} className="hm-cl" data-home-reveal>
+              {/* la marca de la columna sobre el filete de arriba: late cuando pasa la señal (HomeMotion) */}
+              <span className="hm-cl-tick" aria-hidden="true" />
               <h3 className="hm-cl-mark">
                 {cl.logo ? (
                   <span className="hm-cl-logo" style={{ ['--k' as string]: cl.logo.k }}>

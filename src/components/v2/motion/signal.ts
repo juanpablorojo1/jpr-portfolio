@@ -93,4 +93,69 @@ export function markScale(t: number): number {
   return 1.9 - 0.9 * (1 - Math.pow(1 - k, 3));
 }
 
+/** una marca sobre una recta trazada: pos() da su coordenada en el viewport (x o y, según la recta) y paint recibe
+    t (0..1 desde que la punta la cruza) y si ya la cruzó */
+export type TraceMark = { pos: () => number; paint: (t: number, reached: boolean) => void; reset: () => void };
+
+/** recta trazada con el scroll sobre el ::before de host (CSS: scaleX/scaleY(var(--p, 1))) con la punta en el ::after
+    (--h en px desde el arranque de la recta, --ho su opacidad). Progreso directo de ScrollTrigger: sin inercia.
+    Las marcas laten cuando la punta las cruza (span = qué parte del recorrido dura el latido). */
+export function traceLine(
+  host: HTMLElement,
+  opts: { vertical: boolean; start: string; end: string; marks?: TraceMark[]; span?: number; trigger?: Element },
+) {
+  const marks = opts.marks ?? [];
+  const span = opts.span ?? 0.08;
+  let len = 0;
+  let at: number[] = [];
+  const measure = () => {
+    const cs = getComputedStyle(host, '::before');
+    const r = host.getBoundingClientRect();
+    if (opts.vertical) {
+      len = parseFloat(cs.height) || r.height;
+      const y0 = r.top + (parseFloat(cs.top) || 0);
+      at = marks.map((m) => (m.pos() - y0) / len);
+    } else {
+      len = parseFloat(cs.width) || r.width;
+      const x0 = r.left + (parseFloat(cs.left) || 0);
+      at = marks.map((m) => (m.pos() - x0) / len);
+    }
+  };
+  const paint = (p: number) => {
+    host.style.setProperty('--p', String(p));
+    host.style.setProperty('--h', String(p * len));
+    host.style.setProperty('--ho', String(clamp01(p / 0.04) * clamp01((1 - p) / 0.06)));
+    for (let i = 0; i < marks.length; i++) marks[i].paint(clamp01((p - at[i]) / span), p >= at[i]);
+  };
+  const st = ScrollTrigger.create({
+    trigger: opts.trigger ?? host,
+    start: opts.start,
+    end: opts.end,
+    onRefresh: (self) => { measure(); paint(self.progress); },
+    onUpdate: (self) => paint(self.progress),
+  });
+  return () => {
+    st.kill();
+    ['--p', '--h', '--ho'].forEach((k) => host.style.removeProperty(k));
+    marks.forEach((m) => m.reset());
+  };
+}
+
+/** marca cuadrada (un tick rojo): chica y tenue hasta que la punta la cruza, después late y se asienta */
+export function tickMark(el: HTMLElement, pos: () => number): TraceMark {
+  const sc = gsap.quickSetter(el, 'scale');
+  const al = gsap.quickSetter(el, 'opacity');
+  return {
+    pos,
+    paint: (t, reached) => { sc(reached ? markScale(t) : 0.55); al(reached ? 0.35 + 0.65 * clamp01(t / 0.3) : 0.35); },
+    reset: () => gsap.set(el, { clearProps: 'transform,opacity' }),
+  };
+}
+
+/** centro de un elemento en el viewport (x o y) */
+export const centerOf = (el: Element, vertical: boolean) => () => {
+  const b = el.getBoundingClientRect();
+  return vertical ? b.top + b.height / 2 : b.left + b.width / 2;
+};
+
 export { clamp01 };
