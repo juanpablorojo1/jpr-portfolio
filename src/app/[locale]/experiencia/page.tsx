@@ -9,8 +9,8 @@ import { routeMetadata } from '../../../lib/routeMeta';
 import type { Locale } from '../../../lib/person';
 
 /* /[locale]/experiencia (sitio v2, 2026-11-28): la sección Experiencia en vivo hecha pestaña, con el copy nuevo
-   (contenido/2026-11-28-v2/experiencia.md, en content/v2/experiencia.ts). Server component, sin escena. Reemplaza al
-   esqueleto de U1 (components/v2/ExperienciaSkeleton.tsx, que queda sin uso). */
+   (contenido/2026-11-28-v2/experiencia.md, en content/v2/experiencia.ts). Server component, sin escena. Reemplazó al
+   esqueleto de U1 (borrado en U6). */
 
 type Props = { params: { locale: string } };
 const asLocale = (l: string): Locale | null => (l === 'es' || l === 'en' ? l : null);
