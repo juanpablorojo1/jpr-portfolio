@@ -9,15 +9,16 @@ import './inicio.css';
 /* Home «noche» (maqueta aprobada: clients/jpr-portfolio/maquetas/2026-11-29-noche-5/home/index.html; Juan, 2026-11-30:
    «Sí, pasala al sitio»). Reemplaza a la home editorial de v2 (components/v2/home) en /es y /en.
    Todo es Server Component (geo B-02): el texto sale en el HTML del servidor y el CSS no oculta nada; los estados
-   iniciales de las animaciones los pone GSAP (gsap.from / fromTo) al montar. Único cliente por ahora: <Fog>.
+   iniciales de las animaciones los pone GSAP (gsap.from / fromTo) al montar. Único cliente por ahora: <Fog> (una por
+   sección con niebla: skills, prem, capa, fin; un solo contexto WebGL).
    Copy: messages/*.json → inicio.* (textual de la maqueta). El párrafo «quién es» y la meta: content/v2/home.ts.
 
    Secciones e ids (las anclas de la home vieja siguen acá, ver HASH_SCRIPT en app/[locale]/page.tsx):
      01 #hero               Hero «Cámara 3D»              (Hero.tsx)            data-hn="hero"
      02 #skills             Qué hago hoy                  (Hoy.tsx)             data-hn="hoy"
-     03 #reconocimientos    Reconocimientos               (Reconocimientos.tsx) data-hn="prem"   esqueleto: unidad 2
-     04 #capa               Capacitaciones en Claude      (Capacitaciones.tsx)  data-hn="capa"   esqueleto: unidad 2
-     05 #contact            Cierre (#about = el párrafo)  (Cierre.tsx)          data-hn="fin"    esqueleto: unidad 2
+     03 #reconocimientos    Reconocimientos               (Reconocimientos.tsx) data-hn="prem"
+     04 #capa               Capacitaciones en Claude      (Capacitaciones.tsx)  data-hn="capa"
+     05 #contact            Cierre (#about = el párrafo)  (Cierre.tsx)          data-hn="fin"
 
    MOTION (motion-designer, después): un solo componente cliente que no renderiza nada (como el HomeMotion de la home v2 anterior, en git @ a9fb11f),
    montado al final de este view, con useGSAP/gsap.context y cleanup.

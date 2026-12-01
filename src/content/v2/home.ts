@@ -5,6 +5,7 @@
 
 import type { Locale } from '../../lib/person';
 import esMessages from '../../../messages/es.json';
+import enMessages from '../../../messages/en.json';
 
 export type HomeClient = {
   slug: string;
@@ -178,10 +179,10 @@ const es: HomeCopy = {
 
 const en: HomeCopy = {
   meta: {
-    // TODO unidad 2 (home noche): la description EN la trae la traducción de copywriter
+    // home noche (2026-11-30): traducción de contenido/2026-11-30-home-noche-en.md («Meta»)
     title: 'Juan Pablo Rojo · AI engineer and Claude training',
     description:
-      'I train teams on Claude and build websites, bots and automations with AI for companies. Studied Biomedical Engineering at UNC. Córdoba, Argentina.',
+      'AI engineer in Córdoba, Argentina. I automate processes with AI and train companies on Claude. I studied Biomedical Engineering at UNC.',
   },
   hero: {
     eyebrow: 'Juan Pablo Rojo · Córdoba, Argentina',
@@ -193,8 +194,9 @@ const en: HomeCopy = {
   },
   answer: {
     label: 'Who is Juan Pablo Rojo?',
-    text:
-      'Juan Pablo Rojo trains teams and companies in automation and artificial intelligence with Claude (Claude Code, Cowork and the desktop app), and builds websites, bots and automations with AI. He studied Biomedical Engineering at the Universidad Nacional de Córdoba, where he built TraumaVision AI, a fracture detector for pediatric wrist X-rays. He lives in Córdoba, Argentina. He works at LEEX (medical equipment) and KIBBO (hospital equipment maintenance), has trained teams at Fruitlosophy and Rufus, and teaches the “IA Aplicada y Automatización” course at ICARO (UNC).',
+    // home noche: el párrafo visible del cierre (#about) en inglés, de contenido/2026-11-30-home-noche-en.md; una sola
+    // fuente con Person y llms.txt (geo I-03)
+    text: enMessages.inicio.fin.geo,
   },
   story: {
     label: 'Background',

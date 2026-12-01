@@ -33,11 +33,11 @@ export const PERSON = {
       ICARO se suma cuando exista la URL de su ficha. */
   sameAs: [SOCIAL_LINKS.linkedin, SOCIAL_LINKS.github, SOCIAL_LINKS.instagram] as string[],
   jobTitle: 'AI engineer',
-  /** geo I-07: las tres credenciales tal como figuran en la home (Rocking sin año). TODO unidad 2: EN con la traducción
-      de copywriter; hasta entonces /en repite las de ES. */
+  /** geo I-07: las tres credenciales tal como figuran en la home (Rocking sin año); EN de
+      contenido/2026-11-30-home-noche-en.md (zoom de credenciales). */
   awards: {
     es: ['Primer puesto · Rocking the Industry', 'Finalista · AI Founders Lab 2026', 'Semifinalista · Emprende U 2026'],
-    en: ['Primer puesto · Rocking the Industry', 'Finalista · AI Founders Lab 2026', 'Semifinalista · Emprende U 2026'],
+    en: ['First place · Rocking the Industry', 'Finalist · AI Founders Lab 2026', 'Semifinalist · Emprende U 2026'],
   },
   education: {
     es: 'Ingeniería Biomédica (UNC)',
