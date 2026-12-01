@@ -56,9 +56,9 @@ const ES: ExpCopy = {
     {
       year: '2026–presente',
       place: 'Eleven Estudio Digital · mi agencia web y de IA',
-      role: 'Sitios, agentes de IA y contenido para pymes',
+      role: 'Sitios, agentes de IA y contenido para empresas',
       description:
-        'Hago sitios, agentes de IA y contenido para pymes. El trabajo corre sobre un pipeline de agentes por etapa (discovery, estrategia, marca, desarrollo y QA) que armé con la Claude API, con revisión humana en cada punto de control.',
+        'Hago sitios, agentes de IA y contenido para empresas. El trabajo corre sobre un pipeline de agentes por etapa (discovery, estrategia, marca, desarrollo y QA) que armé con la Claude API, con revisión humana en cada punto de control.',
     },
     {
       year: '2026–presente',
@@ -152,9 +152,9 @@ const EN: ExpCopy = {
     {
       year: '2026–present',
       place: 'Eleven Estudio Digital · my web and AI agency',
-      role: 'Websites, AI agents and content for small businesses',
+      role: 'Websites, AI agents and content for companies',
       description:
-        'I build websites, AI agents and content for small businesses. The work runs on a pipeline of stage-specific agents (discovery, strategy, brand, development and QA) that I built on the Claude API, with human review at every checkpoint.',
+        'I build websites, AI agents and content for companies. The work runs on a pipeline of stage-specific agents (discovery, strategy, brand, development and QA) that I built on the Claude API, with human review at every checkpoint.',
     },
     {
       year: '2026–present',

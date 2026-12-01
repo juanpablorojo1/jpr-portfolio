@@ -58,7 +58,7 @@ const ES: CapCopy = {
   label: 'Capacitaciones',
   h1: ['Capacito equipos y empresas en', 'automatización e inteligencia artificial'],
   lede:
-    'Doy capacitaciones en Claude (Claude Code, Cowork y la app de escritorio) a empresas, sobre todo pymes. Trabajamos sobre las tareas reales de tu equipo: los ejemplos de clase se arman sobre tu negocio y cada persona practica con su propio trabajo.',
+    'Doy capacitaciones en Claude (Claude Code, Cowork y la app de escritorio) a empresas. Trabajamos sobre las tareas reales de tu equipo: los ejemplos de clase se arman sobre tu negocio y cada persona practica con su propio trabajo.',
   cta: 'Escribime',
   what: {
     h2: 'Qué son',
@@ -118,7 +118,7 @@ const EN: CapCopy = {
   label: 'Training',
   h1: ['I train teams and companies in', 'automation and artificial intelligence'],
   lede:
-    "I teach Claude (Claude Code, Cowork and the desktop app) to companies, mostly small and mid-sized businesses. We work on your team's real tasks: class examples are built on your business, and each person practices on their own work.",
+    "I teach Claude (Claude Code, Cowork and the desktop app) to companies. We work on your team's real tasks: class examples are built on your business, and each person practices on their own work.",
   cta: 'Email me',
   what: {
     h2: 'What they are',

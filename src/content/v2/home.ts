@@ -98,7 +98,7 @@ const es: HomeCopy = {
       {
         tag: 'Hoy',
         text:
-          'Desde agosto de 2026 trabajo a tiempo completo en Córdoba, en LEEX, empresa de equipamiento médico, y en KIBBO, plataforma de mantenimiento de equipos hospitalarios. Con Eleven Estudio Digital, mi agencia web y de IA, hago sitios y agentes para pymes. Y capacito equipos en Claude: Fruitlosophy, Rufus y el curso «IA Aplicada y Automatización» de ICARO (UNC).',
+          'Desde agosto de 2026 trabajo a tiempo completo en Córdoba, en LEEX, empresa de equipamiento médico, y en KIBBO, plataforma de mantenimiento de equipos hospitalarios. Con Eleven Estudio Digital, mi agencia web y de IA, hago sitios y agentes para empresas. Y capacito equipos en Claude: Fruitlosophy, Rufus y el curso «IA Aplicada y Automatización» de ICARO (UNC).',
       },
     ],
     pullquote: 'Lo que aprendí con los equipos médicos lo aplico a la IA: el sistema propone y una persona revisa.',
@@ -225,7 +225,7 @@ const en: HomeCopy = {
       {
         tag: 'Today',
         text:
-          'Since August 2026 I have worked full-time in Córdoba, at LEEX, a medical equipment company, and at KIBBO, a maintenance platform for hospital equipment. With Eleven Estudio Digital, my web and AI agency, I build websites and agents for small and mid-sized businesses. And I train teams on Claude: Fruitlosophy, Rufus and the “IA Aplicada y Automatización” course at ICARO (UNC).',
+          'Since August 2026 I have worked full-time in Córdoba, at LEEX, a medical equipment company, and at KIBBO, a maintenance platform for hospital equipment. With Eleven Estudio Digital, my web and AI agency, I build websites and agents for companies. And I train teams on Claude: Fruitlosophy, Rufus and the “IA Aplicada y Automatización” course at ICARO (UNC).',
       },
     ],
     pullquote: 'What I learned with medical equipment I apply to AI: the system proposes, a person reviews.',

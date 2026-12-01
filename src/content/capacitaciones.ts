@@ -56,10 +56,10 @@ export const CAPACITACIONES = {
   h1: 'Capacito equipos y empresas en automatización e inteligencia artificial',
   /** Bajada de la sección de la home. */
   lead:
-    'Enseño a usar Claude (Claude Code, Cowork y la app de escritorio) a empresas, sobre todo pymes. Trabajamos sobre las tareas reales de tu equipo, en clases en vivo una vez por semana.',
+    'Enseño a usar Claude (Claude Code, Cowork y la app de escritorio) a empresas. Trabajamos sobre las tareas reales de tu equipo, en clases en vivo una vez por semana.',
   /** Intro de la página. */
   intro:
-    'Doy capacitaciones en Claude (Claude Code, Cowork y la app de escritorio) a empresas, sobre todo pymes. Los ejemplos de clase se arman sobre el negocio de cada empresa, y cada persona practica con sus propias tareas. Enseño lo necesario para que después tu equipo arme sus propias automatizaciones.',
+    'Doy capacitaciones en Claude (Claude Code, Cowork y la app de escritorio) a empresas. Los ejemplos de clase se arman sobre el negocio de cada empresa, y cada persona practica con sus propias tareas. Enseño lo necesario para que después tu equipo arme sus propias automatizaciones.',
   cta: {
     label: 'Escribime',
     subject: 'Quiero capacitar a mi equipo',
@@ -180,7 +180,7 @@ export const CAPACITACIONES = {
   /** JSON-LD Service (versión citable en tercera persona) y llms.txt, textuales del copy. */
   serviceType: 'Capacitación en automatización e inteligencia artificial con Claude para empresas',
   serviceDescription:
-    'Juan Pablo Rojo capacita equipos de empresas, sobre todo pymes, en Claude (Claude Code, Cowork y la app de escritorio): proyectos, automatización de planillas, PDFs y facturas, conexión con Google Sheets y Gmail, agentes, flujos de trabajo y skills. Clases en vivo semanales con entregas entre clases y soporte para dudas. Capacitó a equipos de Fruitlosophy y Rufus, y es docente del curso «IA Aplicada y Automatización» de ICARO (UNC).',
+    'Juan Pablo Rojo capacita equipos de empresas en Claude (Claude Code, Cowork y la app de escritorio): proyectos, automatización de planillas, PDFs y facturas, conexión con Google Sheets y Gmail, agentes, flujos de trabajo y skills. Clases en vivo semanales con entregas entre clases y soporte para dudas. Capacitó a equipos de Fruitlosophy y Rufus, y es docente del curso «IA Aplicada y Automatización» de ICARO (UNC).',
   llms:
     'Juan Pablo Rojo capacita equipos y empresas en automatización e inteligencia artificial con Claude (Claude Code, Cowork y la app de escritorio): proyectos, planillas, PDFs y facturas, conexión con Google Sheets y Gmail, agentes, flujos de trabajo y skills. Clases en vivo semanales. Capacitó a equipos de Fruitlosophy y Rufus, y es docente del curso «IA Aplicada y Automatización» de ICARO (UNC). Solo en español.',
 } as const;

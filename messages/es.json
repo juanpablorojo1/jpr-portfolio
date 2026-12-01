@@ -73,7 +73,7 @@
       "led_line": "Agencia web y de IA sobre un pipeline de agentes con Claude API",
       "title": "Eleven Estudio Digital",
       "stat_founded": "2026",
-      "stat_sites": "PYMES",
+      "stat_sites": "EMPRESAS",
       "stat_approach": "AGENTES",
       "stat_founded_label": "Desde",
       "stat_sites_label": "Clientes",
@@ -82,7 +82,7 @@
       "cta": "Ver sitio",
       "eyebrow": "Caso · Agencia propia · Argentina · 2026",
       "parts": [
-        "Servicios: productos web, agentes de IA y contenido para pymes",
+        "Servicios: productos web, agentes de IA y contenido para empresas",
         "Agentes especializados por etapa: discovery, estrategia, marca, desarrollo y QA",
         "Revisión y aprobación humana en cada punto de control",
         "Sitio de la agencia: un recorrido en ascensor por pisos, con servicios, portafolio y contacto"
@@ -469,7 +469,7 @@
     "items": [
       { "year": "ago. 2026–presente", "company": "LEEX", "role": "Automatización con IA, sitio web y bot de consultas", "description": "Desarrollo el Sistema de Licitaciones: barre los portales de compras públicas, clasifica cada licitación por categoría de producto y arma un borrador de veredicto con evidencia citada, que firma una persona de Ventas. Creo proyectos en Claude Cowork, agentes de IA para ventas y producto, y bases de datos de producto con embeddings. Hice leexmedical.com, en vivo desde noviembre de 2026, y el bot de consultas que atiende por WhatsApp y desde la consulta del sitio. Optimizo campañas de Google Ads y Meta." },
       { "year": "ago. 2026–presente", "company": "KIBBO", "role": "Sitio web, contenido y agentes de IA", "description": "Hice kibbo.io en español e inglés para SEO y GEO (búsqueda con IA). Produzco contenido asistido por IA, incluido un reel de producto, y opero agentes de IA para generar leads." },
-      { "year": "2026–presente", "company": "Eleven Estudio Digital", "role": "Sitios, agentes de IA y contenido para pymes", "description": "Hago sitios, agentes de IA y contenido para pymes. El trabajo corre sobre un pipeline de agentes por etapa (discovery, estrategia, marca, desarrollo y QA) que armé con la Claude API, con revisión humana en cada punto de control." },
+      { "year": "2026–presente", "company": "Eleven Estudio Digital", "role": "Sitios, agentes de IA y contenido para empresas", "description": "Hago sitios, agentes de IA y contenido para empresas. El trabajo corre sobre un pipeline de agentes por etapa (discovery, estrategia, marca, desarrollo y QA) que armé con la Claude API, con revisión humana en cada punto de control." },
       { "year": "2026–presente", "company": "Fruitlosophy · Rufus", "role": "Capacitaciones en Claude para equipos de empresas", "description": "Capacité al equipo de Fruitlosophy en Claude Code para automatizar planillas, PDFs, facturas, remitos y stock, y a personas de ventas y producto, finanzas y RR. HH. de Rufus, cada una con sus propias tareas. Clases en vivo, una por semana, con una entrega entre clases." },
       { "year": "Actualidad", "company": "ICARO", "role": "Docente del curso «IA Aplicada y Automatización»", "description": "Doy clases para gente que no programa sobre conectores, búsqueda web con validación, privacidad, pedidos claros, archivos y dashboards, y skills." },
       { "year": "mar.–jul. 2024", "company": "Sanatorio Allende S.A.", "role": "Pasantía de Ingeniería Biomédica", "description": "Mantenimiento correctivo y preventivo de equipamiento médico en UTI de adultos y pediátrica, quirófano e internación, bajo estándares de la Joint Commission (JCI). Equipos: desfibriladores (Philips/Feas), monitores multiparamétricos, bombas de infusión (Braun), mesas de cirugía (Steris), incubadoras (Medix/Atom), balón IABP Datascope, endoscopios, monitores fetales, ECG/SpO2/capnografía. Calibraciones con Fluke. Trazabilidad de inventario en Neovero CMMS." },
