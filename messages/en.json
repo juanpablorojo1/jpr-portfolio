@@ -591,6 +591,18 @@
             "End-to-end automation projects"
           ],
           "more": "View Claude training"
+        },
+        {
+          "num": "04",
+          "title": "Founder of Eleven",
+          "text": "I founded Eleven, a studio that builds websites, automations, agents and AI content for companies.",
+          "items": [
+            "Websites",
+            "Automations",
+            "AI agents",
+            "AI content"
+          ],
+          "more": "View Projects"
         }
       ]
     },
@@ -689,7 +701,7 @@
       "mega": "Email me",
       "mega_subject": "Inquiry for my company",
       "hint": "Tap to email me ↗",
-      "geo": "Juan Pablo Rojo is an AI engineer in Córdoba, Argentina. He works at LEEX, a medical equipment company, as an automation specialist, and at KIBBO, a maintenance platform for hospital equipment, as an AI engineer. He also trains companies to use Claude in their work. He teaches the “IA Aplicada y Automatización” (Applied AI and Automation) course at ICARO (UNC). He studied Biomedical Engineering at the Universidad Nacional de Córdoba, and his thesis was TraumaVision AI, a fracture detector for pediatric wrist X-rays, with which he was a finalist at AI Founders Lab 2026, by Endeavor and AWS. With team Algarroba LID, he won first place at Rocking the Industry, the industrial hackathon by RTS Group.",
+      "geo": "Juan Pablo Rojo is an AI engineer in Córdoba, Argentina. He works at LEEX, a medical equipment company, as an automation specialist, and at KIBBO, a maintenance platform for hospital equipment, as an AI engineer. He also trains companies to use Claude in their work. He founded Eleven, a studio that builds websites, automations, agents and AI content for companies. He teaches the “IA Aplicada y Automatización” (Applied AI and Automation) course at ICARO (UNC). He studied Biomedical Engineering at the Universidad Nacional de Córdoba, and his thesis was TraumaVision AI, a fracture detector for pediatric wrist X-rays, with which he was a finalist at AI Founders Lab 2026, by Endeavor and AWS. With team Algarroba LID, he won first place at Rocking the Industry, the industrial hackathon by RTS Group.",
       "links": {
         "email": "Email",
         "linkedin": "LinkedIn",

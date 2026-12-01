@@ -591,6 +591,18 @@
             "Proyectos de automatización de punta a punta"
           ],
           "more": "Ver capacitaciones en Claude"
+        },
+        {
+          "num": "04",
+          "title": "Fundador de Eleven",
+          "text": "Fundé Eleven, un estudio que desarrolla sitios web, automatizaciones, agentes y contenido con IA para empresas.",
+          "items": [
+            "Sitios web",
+            "Automatizaciones",
+            "Agentes de IA",
+            "Contenido con IA"
+          ],
+          "more": "Ver proyectos"
         }
       ]
     },
@@ -689,7 +701,7 @@
       "mega": "Escribime",
       "mega_subject": "Consulta para mi empresa",
       "hint": "Tocá la palabra para escribirme ↗",
-      "geo": "Juan Pablo Rojo es AI engineer en Córdoba, Argentina. Trabaja en LEEX, empresa de equipamiento médico, como especialista en automatización, y en KIBBO, plataforma de mantenimiento de equipos hospitalarios, como AI engineer. También capacita a empresas para usar Claude en su trabajo. Es docente del curso «IA Aplicada y Automatización» de ICARO (UNC). Estudió Ingeniería Biomédica en la Universidad Nacional de Córdoba y su tesis fue TraumaVision AI, un detector de fracturas en radiografías de muñeca pediátrica, con el que fue finalista en AI Founders Lab 2026, de Endeavor y AWS. Con el equipo Algarroba LID ganó el primer puesto en Rocking the Industry, el hackatón industrial de RTS Group.",
+      "geo": "Juan Pablo Rojo es AI engineer en Córdoba, Argentina. Trabaja en LEEX, empresa de equipamiento médico, como especialista en automatización, y en KIBBO, plataforma de mantenimiento de equipos hospitalarios, como AI engineer. También capacita a empresas para usar Claude en su trabajo. Fundó Eleven, un estudio que desarrolla sitios web, automatizaciones, agentes y contenido con IA para empresas. Es docente del curso «IA Aplicada y Automatización» de ICARO (UNC). Estudió Ingeniería Biomédica en la Universidad Nacional de Córdoba y su tesis fue TraumaVision AI, un detector de fracturas en radiografías de muñeca pediátrica, con el que fue finalista en AI Founders Lab 2026, de Endeavor y AWS. Con el equipo Algarroba LID ganó el primer puesto en Rocking the Industry, el hackatón industrial de RTS Group.",
       "links": {
         "email": "Email",
         "linkedin": "LinkedIn",
