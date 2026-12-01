@@ -30,10 +30,10 @@ export default async function Capacitaciones({ locale }: { locale: string }) {
   const mail = `mailto:juanpablorojo1@gmail.com?subject=${encodeURIComponent(t('cta_subject'))}`;
   return (
     <section id="capa" className="hn-sec hn-capa" data-hn="capa" aria-labelledby="hn-capa-h">
-      <Fog id="capa" />
+      <Fog id="capa" heightFrom="[data-hn-pin]" />
       <div className="hn-pinw" data-hn-pin>
         <p className="hn-k"><b>{t('num')}</b> — {t('kicker')}</p>
-        <h2 id="hn-capa-h" className="hn-h2 hn-capa-h">{t('title_a')}<br />{t('title_b')}<span className="hn-dot">.</span></h2>
+        <h2 id="hn-capa-h" className="hn-h2 hn-capa-h">{t('title_a')}{' '}<br />{t('title_b')}<span className="hn-dot">.</span></h2>
         <p className="hn-capa-sub">{t('sub')}</p>
         <div className="hn-plrow">
           {plates.map((p, i) => (

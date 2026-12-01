@@ -53,8 +53,10 @@ export function heroIntro(hero: HTMLElement): (() => void) | void {
 
   gsap.set(hero, { '--hn-cv': 1, '--hn-bx': 0 });
   hero.dataset.hnIntro = 'run';
-  // el fantasma: su transform del CSS (translateY(-52%) translateZ(-420px) scale(1.38)) escrito en GSAP, para sumarle xPercent
-  if (ghost) gsap.set(ghost, { yPercent: -52, z: -420, scale: 1.38 });
+  // el fantasma: su transform del CSS (translateY(-52%) translateZ(-420px) scale(1.38)) escrito en GSAP, para sumarle
+  // xPercent. y: 0 obligatorio: GSAP ya leyó el -52 % del CSS como y en px, y sin esto el yPercent lo duplicaba
+  // (design-critic D-01: el «AI» quedaba 1 alto más arriba sólo cuando corría la entrada)
+  if (ghost) gsap.set(ghost, { y: 0, yPercent: -52, z: -420, scale: 1.38 });
 
   const clear = 'transform,opacity';
   const tl = gsap.timeline();

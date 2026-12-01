@@ -143,7 +143,17 @@ function kick() {
 }
 
 /** Monta la niebla en un canvas (dentro de la sección que la contiene). Devuelve la función de limpieza. */
-export function mountFog(id: string, canvas: HTMLCanvasElement, opts: { mouse?: boolean } = {}): () => void {
+export type FogOpts = {
+  mouse?: boolean;
+  /** Selector (dentro de la sección) del bloque que da el ALTO del buffer, en vez del canvas. Para la sección pineada
+      (#capa): el buffer y `res` quedan con el alto del bloque pineado (100vh, min 640) y el CSS los estira sobre la
+      sección con el pin-spacer, como en la maqueta (que dimensiona antes de que ScrollTrigger sume el spacer). Si el
+      buffer tomara el alto de la sección entera (≈ 2,4 vistas), el resplandor sale redondo y enorme y tiñe de bordó
+      todo el cuadro (design-critic D-02, 2026-12-01). */
+  heightFrom?: string;
+};
+
+export function mountFog(id: string, canvas: HTMLCanvasElement, opts: FogOpts = {}): () => void {
   const section = (canvas.closest('section') ?? canvas.parentElement) as HTMLElement | null;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (!section || reduce.matches) return () => {};
@@ -155,10 +165,12 @@ export function mountFog(id: string, canvas: HTMLCanvasElement, opts: { mouse?: 
   };
   const cleanups: (() => void)[] = [];
 
+  const hostH = opts.heightFrom ? section.querySelector<HTMLElement>(opts.heightFrom) : null;
   const size = () => {
     const r = canvas.getBoundingClientRect();
     const d = Math.min(window.devicePixelRatio || 1, DPR_CAP);
-    const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
+    const cssH = hostH ? hostH.getBoundingClientRect().height : r.height;
+    const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(cssH * d));
     if (w === i.w && h === i.h) return;   // asignar width/height borra el canvas: sólo si cambió
     i.w = w; i.h = h;
     canvas.width = w;
@@ -174,6 +186,7 @@ export function mountFog(id: string, canvas: HTMLCanvasElement, opts: { mouse?: 
     size();
     const ro = new ResizeObserver(size);
     ro.observe(canvas);
+    if (hostH) ro.observe(hostH);
     cleanups.push(() => ro.disconnect());
     if (opts.mouse !== false) {
       const move = (e: PointerEvent) => {

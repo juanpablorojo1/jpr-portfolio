@@ -11,7 +11,8 @@ import { getTranslations } from 'next-intl/server';
    dos líneas en inglés llevan lang="en". Un solo H1 en la página; se ve igual que la maqueta.
    Foto: public/images/hero-rtsg-2400.jpg (de jpr-web/public/hackathon-stage-2.jpg, 3360×5040, recortada como
    rtsg-hd.webp de la maqueta y con su mismo brillo horneado, 2400×3420). next/image la sirve en AVIF/WebP al ancho que
-   pide `sizes`; el 58vw cubre el scale(1.15) de la foto en el escenario, así a 1920 baja el ancho de 1200 y no se estira. */
+   pide `sizes`; el 67vw (q88) cubre la caja (~50vw) por el scale(1.15) y el avance en Z del scroll (z 260 con perspectiva
+   1100 = ×1,31), así a 1920 baja la de 1920 y al final del zoom no queda subresuelta (design-critic D-03, 2026-12-01). */
 
 export default async function Hero({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: 'inicio.hero' });
@@ -26,8 +27,8 @@ export default async function Hero({ locale }: { locale: string }) {
               alt={t('photo_alt')}
               fill
               priority
-              quality={80}
-              sizes="(max-width: 820px) 100vw, 58vw"
+              quality={88}
+              sizes="(max-width: 820px) 100vw, 67vw"
             />
           </div>
           <div className="hn-fade" aria-hidden="true" />
@@ -40,7 +41,7 @@ export default async function Hero({ locale }: { locale: string }) {
       <div className="hn-copy" data-hn-copy>
         <h1 id="hn-h1" className="hn-h1">
           <span className="hn-eyebrow" data-hn-eyebrow>{t('eyebrow')}</span>
-          <span className="hn-rule" aria-hidden="true" data-hn-rule />
+          {' '}<span className="hn-rule" aria-hidden="true" data-hn-rule />
           <span className="hn-title" lang="en">
             <span className="hn-line" data-hn-h1-line><span className="hn-dim">{t('h1_a')}</span></span>{' '}
             <span className="hn-line" data-hn-h1-line><span>{t('h1_b')}<span className="hn-dot">.</span></span></span>
