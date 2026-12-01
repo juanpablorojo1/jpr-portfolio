@@ -4,6 +4,7 @@
    Los rótulos de los accesos a las pestañas salen del menú (messages/*.json, nav.*), no de este archivo. */
 
 import type { Locale } from '../../lib/person';
+import esMessages from '../../../messages/es.json';
 
 export type HomeClient = {
   slug: string;
@@ -51,9 +52,10 @@ const LOGOS = {
 
 const es: HomeCopy = {
   meta: {
-    title: 'Juan Pablo Rojo · IA aplicada y capacitaciones en Claude',
+    // home noche (2026-11-30): geo I-06, con «capacito empresas en Claude» (Juan: «No pongas el foco en pymes, decí empresas.»)
+    title: 'Juan Pablo Rojo · AI engineer y capacitaciones en Claude',
     description:
-      'Capacito equipos en Claude y construyo sitios, bots y automatizaciones con IA para empresas. Estudié Ingeniería Biomédica en la UNC. Córdoba, Argentina.',
+      'AI engineer en Córdoba, Argentina. Automatizo procesos con IA y capacito empresas en Claude. Estudié Ingeniería Biomédica en la UNC.',
   },
   hero: {
     eyebrow: 'Juan Pablo Rojo · Córdoba, Argentina',
@@ -65,8 +67,8 @@ const es: HomeCopy = {
   },
   answer: {
     label: '¿Quién es Juan Pablo Rojo?',
-    text:
-      'Juan Pablo Rojo capacita equipos y empresas, sobre todo pymes, en automatización e inteligencia artificial con Claude (Claude Code, Cowork y la app de escritorio), y construye sitios web, bots y automatizaciones con IA. Estudió Ingeniería Biomédica en la Universidad Nacional de Córdoba (tesis entregada, defensa pendiente), donde desarrolló TraumaVision AI, un detector de fracturas en radiografías de muñeca pediátrica. Vive en Córdoba, Argentina. Trabaja en LEEX (equipamiento médico) y KIBBO (mantenimiento de equipos hospitalarios), capacitó a los equipos de Fruitlosophy y Rufus y es docente del curso «IA Aplicada y Automatización» de ICARO (UNC).',
+    // home noche: el párrafo visible del cierre (#about), textual de la maqueta; una sola fuente con Person y llms.txt (geo I-03)
+    text: esMessages.inicio.fin.geo,
   },
   story: {
     label: 'Trayectoria',
@@ -176,7 +178,8 @@ const es: HomeCopy = {
 
 const en: HomeCopy = {
   meta: {
-    title: 'Juan Pablo Rojo · Applied AI and Claude training',
+    // TODO unidad 2 (home noche): la description EN la trae la traducción de copywriter
+    title: 'Juan Pablo Rojo · AI engineer and Claude training',
     description:
       'I train teams on Claude and build websites, bots and automations with AI for companies. Studied Biomedical Engineering at UNC. Córdoba, Argentina.',
   },
@@ -191,7 +194,7 @@ const en: HomeCopy = {
   answer: {
     label: 'Who is Juan Pablo Rojo?',
     text:
-      'Juan Pablo Rojo trains teams and companies, mostly small and mid-sized businesses, in automation and artificial intelligence with Claude (Claude Code, Cowork and the desktop app), and builds websites, bots and automations with AI. He studied Biomedical Engineering at the Universidad Nacional de Córdoba (thesis submitted, defense pending), where he built TraumaVision AI, a fracture detector for pediatric wrist X-rays. He lives in Córdoba, Argentina. He works at LEEX (medical equipment) and KIBBO (hospital equipment maintenance), has trained teams at Fruitlosophy and Rufus, and teaches the “IA Aplicada y Automatización” course at ICARO (UNC).',
+      'Juan Pablo Rojo trains teams and companies in automation and artificial intelligence with Claude (Claude Code, Cowork and the desktop app), and builds websites, bots and automations with AI. He studied Biomedical Engineering at the Universidad Nacional de Córdoba, where he built TraumaVision AI, a fracture detector for pediatric wrist X-rays. He lives in Córdoba, Argentina. He works at LEEX (medical equipment) and KIBBO (hospital equipment maintenance), has trained teams at Fruitlosophy and Rufus, and teaches the “IA Aplicada y Automatización” course at ICARO (UNC).',
   },
   story: {
     label: 'Background',

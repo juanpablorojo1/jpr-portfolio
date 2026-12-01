@@ -5,7 +5,7 @@ export const SOCIAL_LINKS = {
   emailAlt: 'juan.pablo.rojo@mi.unc.edu.ar',
   linkedin: 'https://www.linkedin.com/in/juan-pablo-rojo-83b843243',
   github: 'https://github.com/juanpablorojo1',
-  instagram: 'https://www.instagram.com/juampi_rojo/',
+  instagram: 'https://www.instagram.com/jrojo.ia/', // profesional (Juan, 2026-11-30: «jrojo.ia»)
   phone: '+54 385 514 3413',
   whatsapp: 'https://wa.me/543855143413',
 } as const;

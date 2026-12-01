@@ -529,6 +529,178 @@
     "cta_aria": "Back to home: restart the signal",
     "meta_title": "404 · Page not found · Juan Pablo Rojo"
   },
+  "inicio": {
+    "hero": {
+      "eyebrow": "Juan Pablo Rojo · Córdoba, Argentina",
+      "h1_a": "Biomedical engineering.",
+      "h1_b": "AI engineering",
+      "lede": "Empecé en la ingeniería biomédica: mi tesis fue un detector de fracturas con IA. Hoy trabajo como <b>AI engineer</b> y <b>especialista en automatización</b>, y también capacito empresas.",
+      "cta": "Escribime",
+      "cta_subject": "Consulta para mi empresa",
+      "link": "Ver proyectos",
+      "meta": "Córdoba, Argentina",
+      "photo_alt": "Juan Pablo Rojo en Rocking the Industry, el hackatón industrial de RTS Group"
+    },
+    "hoy": {
+      "num": "02",
+      "kicker": "Hoy",
+      "title": "Qué hago hoy",
+      "place": "Córdoba, Argentina",
+      "cols": [
+        {
+          "num": "01",
+          "title": "AI engineer",
+          "text": "Desarrollo sitios web y soluciones con inteligencia artificial, y trabajo para que las marcas aparezcan en buscadores y en asistentes de IA.",
+          "items": [
+            "Desarrollo web",
+            "Posicionamiento en buscadores (SEO)",
+            "Posicionamiento en asistentes de IA (GEO)",
+            "Agentes de IA en redes sociales y sitios web, para generar consultas",
+            "Gestión del flujo de clientes e integración con CRM",
+            "Base de conocimiento de la empresa, como punto de partida para automatizar",
+            "Sistema automático de búsqueda de licitaciones y de prospección",
+            "Creación de contenido con IA"
+          ],
+          "more": "Ver proyectos de IA"
+        },
+        {
+          "num": "02",
+          "title": "Especialista en automatización",
+          "text": "Automatizo con IA procesos comerciales, de ventas y de marketing, de punta a punta.",
+          "items": [
+            "Flujo completo de gestión de licitaciones",
+            "Flujo completo de consultas técnicas y de ventas",
+            "Flujo completo de la tienda web",
+            "Gestión de leads y de ventas",
+            "Proyectos en Claude Code para el uso del equipo",
+            "Contenido para redes, blogs y newsletters, también en video",
+            "Campañas de Google Ads y Meta"
+          ],
+          "more": "Ver el Sistema de Licitaciones"
+        },
+        {
+          "num": "03",
+          "title": "Capacitaciones",
+          "text": "Capacito a equipos de empresas en IA generativa aplicada al trabajo. Además soy docente del curso «IA Aplicada y Automatización» en ICARO (UNC), de 12 semanas y 33 inscriptos.",
+          "items": [
+            "IA generativa aplicada al trabajo",
+            "Automatización sin código",
+            "Agentes, skills, plugins, MCP y prompts",
+            "APIs, webhooks e integraciones",
+            "RAG y bases de conocimiento",
+            "Proyectos de automatización de punta a punta"
+          ],
+          "more": "Ver capacitaciones en Claude"
+        }
+      ]
+    },
+    "prem": {
+      "num": "03",
+      "kicker": "Concursos",
+      "title": "Reconocimientos",
+      "hint": "Tocá una credencial para ver el detalle",
+      "flip": "Tocá para dar vuelta ↻",
+      "back": "Volver ↻",
+      "close": "Cerrar",
+      "signature": "Juan Pablo Rojo · AI engineer",
+      "badges": [
+        {
+          "n": "02",
+          "top": "02 · Reconocimiento",
+          "result": "Finalista",
+          "event": "AI Founders Lab 2026",
+          "org": "Endeavor y Amazon Web Services (AWS)",
+          "name": "Finalista · AI Founders Lab 2026",
+          "logos": [
+            "Endeavor",
+            "Amazon Web Services (AWS)"
+          ],
+          "back_top": "02 · Detalle",
+          "detail": "Con TraumaVision AI, mi tesis: un detector de fracturas en radiografías de muñeca pediátrica.",
+          "podium": "Finalista"
+        },
+        {
+          "n": "01",
+          "top": "01 · Reconocimiento",
+          "result": "Primer puesto",
+          "event": "Rocking the Industry",
+          "org": "Hackatón industrial de RTS Group",
+          "name": "Primer puesto · Rocking the Industry",
+          "logos": [
+            "RTS Group"
+          ],
+          "back_top": "01 · Detalle",
+          "detail": "Con el equipo Algarroba LID: agentes con supervisión humana que automatizan el control de sensores en una central nuclear.",
+          "podium": "Primer puesto"
+        },
+        {
+          "n": "03",
+          "top": "03 · Reconocimiento",
+          "result": "Semifinalista",
+          "event": "Emprende U 2026",
+          "org": "Concurso nacional de emprendimientos estudiantiles",
+          "name": "Semifinalista · Emprende U 2026",
+          "logos": [
+            "Emprende U"
+          ],
+          "back_top": "03 · Detalle",
+          "detail": "Con TraumaVision AI, mi tesis: un detector de fracturas en radiografías de muñeca pediátrica.",
+          "podium": "Semifinalista"
+        }
+      ]
+    },
+    "capa": {
+      "num": "04",
+      "kicker": "Capacitaciones",
+      "title_a": "Capacito empresas",
+      "title_b": "en Claude",
+      "sub": "Capacité a los equipos de Fruitlosophy y de Rufus, y doy el curso «IA Aplicada y Automatización» en ICARO (UNC).",
+      "plates": [
+        {
+          "name": "LEEX",
+          "aria": "Ir al sitio de LEEX"
+        },
+        {
+          "name": "KIBBO",
+          "aria": "Ir al sitio de KIBBO"
+        },
+        {
+          "name": "Fruitlosophy",
+          "aria": "Ir al sitio de Fruitlosophy"
+        },
+        {
+          "name": "Rufus",
+          "aria": "Ir al sitio de Rufus"
+        },
+        {
+          "name": "ICARO (UNC)",
+          "aria": "Ir al sitio de ICARO (UNC)"
+        }
+      ],
+      "caption": "Empresas que confían · tocá una para ir a su sitio",
+      "cta": "Capacitar a mi equipo",
+      "cta_subject": "Quiero capacitar a mi equipo",
+      "link": "Ver capacitaciones"
+    },
+    "fin": {
+      "num": "05",
+      "kicker": "Contacto",
+      "q": "Contame qué tarea de tu empresa querés resolver con IA",
+      "mega": "Escribime",
+      "mega_subject": "Consulta para mi empresa",
+      "hint": "Tocá la palabra para escribirme ↗",
+      "geo": "Juan Pablo Rojo es AI engineer en Córdoba, Argentina. Trabaja en LEEX, empresa de equipamiento médico, como especialista en automatización, y en KIBBO, plataforma de mantenimiento de equipos hospitalarios, como AI engineer. También capacita a empresas para usar Claude en su trabajo. Es docente del curso «IA Aplicada y Automatización» de ICARO (UNC). Estudió Ingeniería Biomédica en la Universidad Nacional de Córdoba y su tesis fue TraumaVision AI, un detector de fracturas en radiografías de muñeca pediátrica, con el que fue finalista en AI Founders Lab 2026, de Endeavor y AWS. Con el equipo Algarroba LID ganó el primer puesto en Rocking the Industry, el hackatón industrial de RTS Group.",
+      "links": {
+        "email": "Email",
+        "linkedin": "LinkedIn",
+        "whatsapp": "WhatsApp",
+        "instagram": "Instagram",
+        "github": "GitHub"
+      },
+      "copyright": "© 2026 Juan Pablo Rojo",
+      "place": "Córdoba, Argentina"
+    }
+  },
   "meta": {
     "title": "Juan Pablo Rojo — Biomedical Engineering · Applied AI",
     "description": "I train teams on Claude and build websites, bots and automations with AI for companies. Studied Biomedical Engineering at UNC. Córdoba, Argentina."

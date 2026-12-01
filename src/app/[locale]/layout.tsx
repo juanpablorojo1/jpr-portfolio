@@ -113,7 +113,7 @@ export default async function LocaleLayout({ children, params: { locale } }: Pro
   const messages = await getMessages();
 
   // Datos estructurados: el Person sale de lib/person.ts (fase C, 2026-11-20), desacoplado de messages/*.json.
-  // Sin jobTitle (decisión de Juan: nada de «engineer»/«founder»); formación = «Ingeniería Biomédica (UNC)».
+  // jobTitle «AI engineer» (Juan lo permite desde el 29/11; nunca founder ni «ingeniero biomédico»); formación = «Ingeniería Biomédica (UNC)».
   const personLd = personJsonLd(locale as Locale);
 
   return (

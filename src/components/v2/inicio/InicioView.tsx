@@ -1,0 +1,42 @@
+import Hero from './Hero';
+import Hoy from './Hoy';
+import Reconocimientos from './Reconocimientos';
+import Capacitaciones from './Capacitaciones';
+import Cierre from './Cierre';
+import { inicioFontVars } from './fonts';
+import './inicio.css';
+
+/* Home «noche» (maqueta aprobada: clients/jpr-portfolio/maquetas/2026-11-29-noche-5/home/index.html; Juan, 2026-11-30:
+   «Sí, pasala al sitio»). Reemplaza a la home editorial de v2 (components/v2/home) en /es y /en.
+   Todo es Server Component (geo B-02): el texto sale en el HTML del servidor y el CSS no oculta nada; los estados
+   iniciales de las animaciones los pone GSAP (gsap.from / fromTo) al montar. Único cliente por ahora: <Fog>.
+   Copy: messages/*.json → inicio.* (textual de la maqueta). El párrafo «quién es» y la meta: content/v2/home.ts.
+
+   Secciones e ids (las anclas de la home vieja siguen acá, ver HASH_SCRIPT en app/[locale]/page.tsx):
+     01 #hero               Hero «Cámara 3D»              (Hero.tsx)            data-hn="hero"
+     02 #skills             Qué hago hoy                  (Hoy.tsx)             data-hn="hoy"
+     03 #reconocimientos    Reconocimientos               (Reconocimientos.tsx) data-hn="prem"   esqueleto: unidad 2
+     04 #capa               Capacitaciones en Claude      (Capacitaciones.tsx)  data-hn="capa"   esqueleto: unidad 2
+     05 #contact            Cierre (#about = el párrafo)  (Cierre.tsx)          data-hn="fin"    esqueleto: unidad 2
+
+   MOTION (motion-designer, después): un solo componente cliente que no renderiza nada (como el HomeMotion de la home v2 anterior, en git @ a9fb11f),
+   montado al final de este view, con useGSAP/gsap.context y cleanup.
+   - Scroll nativo SIEMPRE (Juan: «quiero que se scrollee al mismo tiempo que yo lo hago»): ScrollTrigger con
+     scrub: true. Nada de Lenis, ScrollSmoother ni scroll-jacking.
+   - GSAP: registrar e importar SÓLO los plugins que se usen (ScrollTrigger, CustomEase y, si hacen falta, SplitText y
+     Flip). NO importar ScrambleText, DrawSVG, Draggable, Inertia ni depth.js: la maqueta los cargaba sin usarlos
+     (63.569 bytes de JS muerto, geo I-08). Ojo: el logo del Navbar ya registra DrawSVGPlugin (LogoMark), no duplicarlo.
+   - Nada de `transition` CSS sobre propiedades que anime GSAP (congela los .from). Los ganchos de cada sección están
+     documentados en su componente (data-hn-*). Con prefers-reduced-motion: sin cortina ni cámara, todo quieto. */
+
+export default function InicioView({ locale }: { locale: string }) {
+  return (
+    <div className={`hn ${inicioFontVars}`} data-hn-root>
+      <Hero locale={locale} />
+      <Hoy locale={locale} />
+      <Reconocimientos locale={locale} />
+      <Capacitaciones locale={locale} />
+      <Cierre locale={locale} />
+    </div>
+  );
+}

@@ -17,7 +17,7 @@ export const dynamic = 'force-static';
 type PageLine = { name: string; text: string };
 /** `en`: línea propia para la versión en inglés; sin ella, la línea ES suma «English: <url>». */
 const PAGE_LINES: Record<string, PageLine & { en?: PageLine }> = {
-  '': { name: 'Inicio', text: 'quién es Juan Pablo Rojo, qué hace hoy, empresas que confían en él y contacto.' },
+  '': { name: 'Inicio', text: 'quién es Juan Pablo Rojo, qué hace hoy, sus reconocimientos, las capacitaciones en Claude para empresas y contacto.' },
   '/capacitaciones': {
     name: 'Capacitaciones', text: CAP_V2.es.serviceDescription,
     en: { name: 'Training (English)', text: CAP_V2.en.serviceDescription },

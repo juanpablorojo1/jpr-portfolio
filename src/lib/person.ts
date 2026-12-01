@@ -9,8 +9,9 @@ import { HOME } from '../content/v2/home';
 
    Reglas de Juan (no negociables):
    - «no quiero que diga AI engineer FOUNDER. ES VENDER HUMO NO TENGO UN TITULO!» → formación = «Ingeniería Biomédica
-     (UNC)», tesis entregada y defensa pendiente. Nunca jobTitle «ingeniero», «engineer», «AI engineer» ni «founder».
-     Por eso el Person NO lleva jobTitle: la formación va en disambiguatingDescription + alumniOf.
+     (UNC)». Nunca «ingeniero biomédico» ni «founder» como título. Desde el 29/11 Juan permite «AI engineer» (es su
+     trabajo, no un título): jobTitle = 'AI engineer' (geo I-07, home noche 2026-11-30). La formación sigue en
+     disambiguatingDescription + alumniOf.
    - TraumaVision siempre como «TraumaVision AI» (06-panel-geo A5: hay un homónimo de Swemac).
    Fuente de la descripción (sitio v2, U7 geo M5): la respuesta visible «¿Quién es Juan Pablo Rojo?» de la home
    (HOME[locale].answer.text, textual de contenido/2026-11-28-v2/home.md §2). Una sola definición para el Person,
@@ -28,8 +29,16 @@ export const PERSON = {
   givenName: 'Juan Pablo',
   familyName: 'Rojo',
   email: SOCIAL_LINKS.email,
-  /** Perfiles propios que ya enlaza el sitio (Contacto). ICARO se suma cuando exista la URL de su ficha. */
-  sameAs: [SOCIAL_LINKS.linkedin, SOCIAL_LINKS.github] as string[],
+  /** Perfiles propios que enlaza el cierre de la home (geo m-06): Instagram profesional = jrojo.ia (Juan, 2026-11-30).
+      ICARO se suma cuando exista la URL de su ficha. */
+  sameAs: [SOCIAL_LINKS.linkedin, SOCIAL_LINKS.github, SOCIAL_LINKS.instagram] as string[],
+  jobTitle: 'AI engineer',
+  /** geo I-07: las tres credenciales tal como figuran en la home (Rocking sin año). TODO unidad 2: EN con la traducción
+      de copywriter; hasta entonces /en repite las de ES. */
+  awards: {
+    es: ['Primer puesto · Rocking the Industry', 'Finalista · AI Founders Lab 2026', 'Semifinalista · Emprende U 2026'],
+    en: ['Primer puesto · Rocking the Industry', 'Finalista · AI Founders Lab 2026', 'Semifinalista · Emprende U 2026'],
+  },
   education: {
     es: 'Ingeniería Biomédica (UNC)',
     en: 'Biomedical Engineering (UNC)',
@@ -91,6 +100,8 @@ export function personJsonLd(locale: Locale) {
     url: PERSON_URL,
     image: `${SITE_URL}/og/og-image.png`,
     description: personDescription(locale),
+    jobTitle: PERSON.jobTitle,
+    award: [...PERSON.awards[locale]],
     disambiguatingDescription: PERSON.tagline[locale],
     alumniOf: {
       '@type': 'CollegeOrUniversity',
@@ -101,7 +112,7 @@ export function personJsonLd(locale: Locale) {
       '@type': 'EducationalOrganization',
       name: PERSON.affiliation.name,
     },
-    // Dónde trabaja hoy, sin cargo (regla de Juan: sin jobTitle). Fuente: home.md §2 «Trabaja en LEEX … y KIBBO»;
+    // Dónde trabaja hoy, sin cargo por empresa (el cargo general va en jobTitle). Fuente: home.md §2 «Trabaja en LEEX … y KIBBO»;
     // URLs, las de la sección de clientes de la home (geo m2).
     worksFor: WORKS_FOR.map((slug) => {
       const c = HOME[locale].clients.items.find((i) => i.slug === slug)!;
