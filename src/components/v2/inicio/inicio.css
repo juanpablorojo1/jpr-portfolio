@@ -294,7 +294,8 @@
 button.hn-flip::after { content: ""; position: absolute; inset: 0; z-index: 4; border-radius: 14px; cursor: pointer; }
 button.hn-flip:hover, button.hn-flip:focus-visible { color: var(--ink); }
 .hn-sec button.hn-flip:focus-visible { outline: none; }
-button.hn-flip:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 4px; }
+/* anillo POR DENTRO: .hn-face tiene overflow hidden y recortaba uno por fuera (QA functional-tester F-02) */
+button.hn-flip:focus-visible::after { outline: 2px solid var(--ink); outline-offset: -6px; }
 button.hn-flip:active { color: var(--red); }
 .hn-back .hn-res { margin-top: 10px; font-size: 40px; }
 .hn-pj { margin: 16px 0 auto; font-weight: 300; font-size: 16px; line-height: 1.6; color: var(--ink); opacity: .85; }
