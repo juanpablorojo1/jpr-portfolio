@@ -44,7 +44,7 @@ const ES: ExpCopy = {
       place: 'LEEX · empresa de equipamiento médico',
       role: 'Automatización con IA, sitio web y bot de consultas',
       description:
-        'Desarrollo el Sistema de Licitaciones: barre los portales de compras públicas, clasifica cada licitación por categoría de producto y arma un borrador de veredicto con evidencia citada, que firma una persona de Ventas. Automatizo con IA los documentos comerciales (fichas técnicas, folletos) y creo proyectos en Claude Cowork, agentes de IA para ventas y producto, y bases de datos de producto con embeddings. Hice leexmedical.com, en vivo desde noviembre de 2026, y el bot de consultas que atiende por WhatsApp y desde la consulta del sitio. Optimizo campañas de Google Ads y Meta.',
+        'Desarrollo el Sistema de Licitaciones: barre los portales de compras públicas, clasifica cada licitación por categoría de producto y arma un borrador de veredicto con evidencia citada, que firma una persona de Ventas. Creo proyectos en Claude Cowork, agentes de IA para ventas y producto, y bases de datos de producto con embeddings. Hice leexmedical.com, en vivo desde noviembre de 2026, y el bot de consultas que atiende por WhatsApp y desde la consulta del sitio. Optimizo campañas de Google Ads y Meta.',
     },
     {
       year: 'ago. 2026–presente',
@@ -140,7 +140,7 @@ const EN: ExpCopy = {
       place: 'LEEX · medical equipment company',
       role: 'AI automation, website and inquiry bot',
       description:
-        "I'm building the Tender System: it scans public procurement portals, classifies each tender by product category and drafts a verdict with cited evidence, which a person in Sales signs. I automate sales documents (product sheets, brochures) with AI and build Claude Cowork projects, AI agents for sales and product, and product databases with embeddings. I built leexmedical.com, live since November 2026, and the inquiry bot that answers on WhatsApp and through the site's inquiry form. I optimize Google Ads and Meta campaigns.",
+        "I'm building the Tender System: it scans public procurement portals, classifies each tender by product category and drafts a verdict with cited evidence, which a person in Sales signs. I build Claude Cowork projects, AI agents for sales and product, and product databases with embeddings. I built leexmedical.com, live since November 2026, and the inquiry bot that answers on WhatsApp and through the site's inquiry form. I optimize Google Ads and Meta campaigns.",
     },
     {
       year: 'Aug 2026–present',

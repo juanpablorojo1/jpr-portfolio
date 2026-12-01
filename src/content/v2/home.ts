@@ -128,7 +128,7 @@ const es: HomeCopy = {
       {
         title: 'Automatizaciones con IA',
         text:
-          'En LEEX desarrollo el Sistema de Licitaciones: barre los portales de compras públicas, clasifica cada licitación y arma un borrador de veredicto requisito por requisito, con evidencia citada, que firma una persona de Ventas. También automatizo documentos comerciales, como fichas técnicas y folletos.',
+          'En LEEX desarrollo el Sistema de Licitaciones: barre los portales de compras públicas, clasifica cada licitación y arma un borrador de veredicto requisito por requisito, con evidencia citada, que firma una persona de Ventas.',
       },
     ],
   },
@@ -254,7 +254,7 @@ const en: HomeCopy = {
       {
         title: 'AI automations',
         text:
-          'At LEEX I am building the Tender System: it scans public procurement portals, classifies each tender and drafts a verdict requirement by requirement, with cited evidence, which a person in Sales signs. I also automate sales documents, such as product sheets and brochures.',
+          'At LEEX I am building the Tender System: it scans public procurement portals, classifies each tender and drafts a verdict requirement by requirement, with cited evidence, which a person in Sales signs.',
       },
     ],
   },
