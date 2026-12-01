@@ -10,6 +10,7 @@
     "test": "node --test src/components/hero/senal/quality.test.mjs scripts/immutable-assets.test.mjs scripts/test-sound.mjs src/lib/keys.test.mjs"
   },
   "dependencies": {
+    "@gsap/react": "2.1.2",
     "gsap": "3.15.0",
     "howler": "2.2.4",
     "marked": "16.4.1",

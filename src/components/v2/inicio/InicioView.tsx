@@ -3,8 +3,10 @@ import Hoy from './Hoy';
 import Reconocimientos from './Reconocimientos';
 import Capacitaciones from './Capacitaciones';
 import Cierre from './Cierre';
+import InicioMotion from './InicioMotion';
 import { inicioFontVars } from './fonts';
 import './inicio.css';
+import './inicio-motion.css';
 
 /* Home «noche» (maqueta aprobada: clients/jpr-portfolio/maquetas/2026-11-29-noche-5/home/index.html; Juan, 2026-11-30:
    «Sí, pasala al sitio»). Reemplaza a la home editorial de v2 (components/v2/home) en /es y /en.
@@ -20,8 +22,9 @@ import './inicio.css';
      04 #capa               Capacitaciones en Claude      (Capacitaciones.tsx)  data-hn="capa"
      05 #contact            Cierre (#about = el párrafo)  (Cierre.tsx)          data-hn="fin"
 
-   MOTION (motion-designer, después): un solo componente cliente que no renderiza nada (como el HomeMotion de la home v2 anterior, en git @ a9fb11f),
-   montado al final de este view, con useGSAP/gsap.context y cleanup.
+   MOTION: <InicioMotion /> (cliente, no renderiza nada, useGSAP de @gsap/react con cleanup), montado al final de este
+   view; una función por sección en motion-hero.ts y motion-hoy.ts (U3); 03-05 los suma la U4. La cortina del hero y el
+   rodillo por letras tienen su CSS en inicio-motion.css.
    - Scroll nativo SIEMPRE (Juan: «quiero que se scrollee al mismo tiempo que yo lo hago»): ScrollTrigger con
      scrub: true. Nada de Lenis, ScrollSmoother ni scroll-jacking.
    - GSAP: registrar e importar SÓLO los plugins que se usen (ScrollTrigger, CustomEase y, si hacen falta, SplitText y
@@ -38,6 +41,7 @@ export default function InicioView({ locale }: { locale: string }) {
       <Reconocimientos locale={locale} />
       <Capacitaciones locale={locale} />
       <Cierre locale={locale} />
+      <InicioMotion />
     </div>
   );
 }

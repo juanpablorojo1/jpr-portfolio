@@ -1,0 +1,51 @@
+/* Motion de la home «noche» (U3: hero y «Qué hago hoy»). Lo que el JS de InicioMotion.tsx no puede poner a tiempo.
+
+   CORTINA DEL HERO (maqueta: .cover negro + .bar roja barriendo de derecha a izquierda en 1,7 s).
+   Tiene que estar en el primer cuadro (si la crea el cliente, se ve el hero, aparece la cortina y lo barre: un
+   parpadeo), pero sin JS no puede tapar nada (geo B-02). Por eso:
+   - son los pseudo-elementos del hero (no hay nodos nuevos en el HTML) y sólo existen con
+     @media (scripting: enabled) y sin reduced motion. Sin JS, con reduced motion o en un navegador sin `scripting`,
+     no hay cortina;
+   - red de seguridad: si el JS no llega en 2,4 s, la cortina se abre sola con la misma curva (animación CSS) y el
+     menú aparece después, como en la maqueta. Si el JS llega antes, pone data-hn-intro="run" en el hero: la animación
+     CSS se apaga y GSAP mueve la cortina con --hn-cv (escala de la tapa, 1 → 0) y --hn-bx (barra, en vw);
+   - al terminar, data-hn-intro="done" y los pseudo-elementos desaparecen.
+   La tapa usa scaleX desde la izquierda (en la maqueta, clip-path inset desde la derecha): mismo dibujo con un color
+   liso, y transform va en el compositor. SAFETY_MS en motion-hero.ts = el animation-delay de acá. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .hn-hero::before,
+  .hn-hero::after {
+    content: ""; position: absolute; top: 0; bottom: 0; pointer-events: none;
+  }
+  .hn-hero::before {
+    left: 0; right: 0; z-index: 9; background: var(--bg); transform-origin: 0 50%;
+    animation: hn-intro-cover 1.7s cubic-bezier(.76, 0, .18, 1) 2.4s both;
+  }
+  .hn-hero::after {
+    left: 100%; width: 12vw; z-index: 10; background: var(--red);
+    animation: hn-intro-bar 1.7s cubic-bezier(.76, 0, .18, 1) 2.4s both;
+  }
+  .hn-hero[data-hn-intro="run"]::before { animation: none; transform: scaleX(var(--hn-cv, 1)); }
+  .hn-hero[data-hn-intro="run"]::after { animation: none; transform: translateX(calc(var(--hn-bx, 0) * 1vw)); }
+  .hn-hero[data-hn-intro="done"]::before,
+  .hn-hero[data-hn-intro="done"]::after { content: none; }
+
+  /* el menú entra a 1,4 s (maqueta: .from('.hdr',{opacity:0,duration:1},1.4)); en "run" lo lleva GSAP */
+  body:has(.hn-hero:not([data-hn-intro="done"])) .jnav { animation: hn-intro-nav 1s ease 3.7s both; }
+  body:has(.hn-hero[data-hn-intro="run"]) .jnav { animation: none; opacity: 0; }
+}
+@keyframes hn-intro-cover { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes hn-intro-bar { from { transform: none; } to { transform: translateX(-112vw); } }
+@keyframes hn-intro-nav { from { opacity: 0; } to { opacity: 1; } }
+
+/* RODILLO POR LETRAS (maqueta: SplitText chars + text-shadow rojo a 1,06em). Sólo con data-hn-roll="js" en la
+   columna, que lo pone motion-hoy.ts con hover real; las letras existen sólo mientras dura el hover (split.revert()
+   al volver, geo I-09). La máscara es la de cada palabra (.hn-w, con aire arriba para las tildes). */
+/* letras sueltas (inline-block) pierden el kerning: sin esto, al partir el título en el hover las palabras saltan ~2 px.
+   Sin kerning desde que el rodillo es JS, el título en reposo es igual al partido (como la maqueta, que lo partía al
+   cargar) y el hover no mueve nada de lugar. */
+.hn-col[data-hn-roll="js"] .hn-ttl { font-kerning: none; }
+.hn-col[data-hn-roll="js"] .hn-ttl .hn-c {
+  display: inline-block; text-shadow: 0 1.06em 0 transparent; transition: text-shadow .2s;
+}
+.hn-col[data-hn-roll="js"].is-hv .hn-ttl .hn-c { text-shadow: 0 1.06em 0 var(--red); }
