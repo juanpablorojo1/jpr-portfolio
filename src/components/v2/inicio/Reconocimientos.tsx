@@ -9,7 +9,7 @@ import Fog from './Fog';
    - geo m-04: alts de logos «Endeavor», «Amazon Web Services (AWS)», «RTS Group».
    - El zoom (role="dialog", aria-labelledby) está en el HTML con `hidden` y vacío: lo llena y lo abre el motion.
 
-   GANCHOS para motion-designer (sin JS en esta unidad):
+   GANCHOS (el motion está en motion-prem.ts):
      [data-hn-fog="prem"]       niebla (getFog('prem')); la maqueta sube k a 1,6 cuando caen las credenciales
      [data-hn-rail]             la fila con la cinta roja
      [data-hn-hang="02|01|03"]  lo que cuelga (correa + credencial); transform-origin 50% 0. Caída y balanceo

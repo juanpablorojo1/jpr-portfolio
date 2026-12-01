@@ -49,3 +49,21 @@
   display: inline-block; text-shadow: 0 1.06em 0 transparent; transition: text-shadow .2s;
 }
 .hn-col[data-hn-roll="js"].is-hv .hn-ttl .hn-c { text-shadow: 0 1.06em 0 var(--red); }
+
+/* 03 · ZOOM DE LA CREDENCIAL (motion-prem.ts). Al cerrar, la maqueta apaga el fondo y el detalle en el acto
+   (display:none) mientras la credencial vuelve volando a su lugar: acá el diálogo sigue abierto ese 0,8 s, sin fondo,
+   sin detalle y sin recibir clics, y sólo se ve el clon que vuelve. */
+.hn-zoom[data-hn-zoom-state="closing"] {
+  background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none;
+}
+.hn-zoom[data-hn-zoom-state="closing"] .hn-zoom-det { visibility: hidden; }
+.hn-zoom:focus { outline: none; }
+
+/* 05 · la pregunta partida en letras (motion-fin.ts) no tiene kerning; sin esto, al hacer split.revert() al final del
+   tramo el renglón se corre ~1-2 px. Sólo con el motion activo (data-hn-split="js"). */
+.hn-fin-q[data-hn-split="js"] { font-kerning: none; }
+
+/* 04 · las placas viajan en 3D durante el pin (maqueta: .pl{will-change:transform}) */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 821px) {
+  .hn-capa [data-hn-plate] { will-change: transform; }
+}
