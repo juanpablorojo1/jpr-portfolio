@@ -37,6 +37,9 @@ export type Senal = {
   dead: boolean;
   goStatic: (reason?: string) => void;
   onLive: () => void;
+  /** pestaña con escena (route-scene.ts): la galería entró entera (pasillo listo, galW en 1; con ext, la red enganchada).
+      Retira el póster de la pestaña (D-01, 2026-12-02). La llama scene.js una sola vez, sólo en modo route. */
+  onGallery?: () => void;
   /** false cuando lo que sigue al hero lo tapa entero (hero-controller, IntersectionObserver): los loops se pausan. */
   inView: boolean;
   onView: (v: boolean) => void;

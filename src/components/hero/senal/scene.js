@@ -377,6 +377,7 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
   const stageLight = new THREE.SpotLight(0xfff4ea, 0, 0, 0.3, 0.55, 2);
   scene.add(stageLight, stageLight.target);
   // corr, corrBuilding, corrIn: declarados arriba, junto a sync
+  let galIn = false, netTried = false;           // pestaña: la galería ya entró (S.onGallery); la red ya se intentó armar
   let stk = null, ecgX = null, ctcX = null;     // Stack (network.js), Experience (ecg.js) y Contact (convergence.js): se enganchan con el pasillo listo
 
   /* ---------- composición (fracciones del viewport, idénticas a la figura HTML) ---------- */
@@ -903,6 +904,7 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
     const { buildNetwork, buildEcg, buildConvergence } = await loadShots();
     const n = await attachExt(c, 'network', () => buildNetwork({ corr: c, camera, S, ctl, RED, OFF, galW: U.galW, yieldToMain: yieldBuild }));
     if (n) { stk = n; ctl.info.stk = n.info; }
+    netTried = true;
     if (ctl.disposed || S.dead) return;
     // Experience sigue la recta de la red (sin red: un ancla fija debajo de la última capa)
     const line = n && n.line ? n.line : null;
@@ -1002,6 +1004,8 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
     U.ignite.value = S.ign(t);
     U.pulse.value = S.pulse(t);
     if (corr) corrIn = corrIn > 0.999 ? 1 : S.damp(corrIn, 1, 6, dt);
+    // pestaña (D-01, 2026-12-02): la galería entró entera → route-scene.ts retira el póster del primer cuadro
+    if (route && !galIn && corr && corrIn > 0.98 && (route.ext === false || stk || netTried)) { galIn = true; if (S.onGallery) S.onGallery(); }
     updateGallery(gal.p);
     headOpacity.value = S.headAlpha(t) * (1 - G.w);
     const bend = updateCamera(t, dt, p, gal.p);

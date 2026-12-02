@@ -4,3 +4,14 @@
 .senal.pv-host { position: fixed; inset: 0; z-index: 5; pointer-events: none; background: transparent; }
 .senal.pv-host.is-static { display: none; }
 @media (max-width: 1023px) { .senal.pv-host { display: none; } }
+@media (prefers-reduced-motion: reduce) { .senal.pv-host { display: none; } }
+
+/* D-01 (design-critic 2026-12-02): el póster del primer cuadro (RouteSceneHost `poster`). Encima del canvas (z 2) y
+   debajo del grano (z 30): al entrar se ve la escena quieta, no un vacío negro. La cámara de la escena tiene el campo
+   vertical fijo y corre la lente una fracción del ANCHO (vitrina.js setLens): todo el cuadro escala con el alto y queda
+   anclado en x = (0,5 + shift) del viewport. object-fit cover con object-position en esa fracción reproduce las dos
+   cosas en cualquier ancho hasta el del póster (aspecto 1,9, el tope en que la escena cambia de lente); --pv-poster-x lo
+   pone cada pestaña. Se funde cuando la galería entró entera (is-full, route-scene.ts). */
+.senal.pv-host .pv-poster { position: absolute; inset: 0; z-index: 3; display: block; overflow: hidden; background-color: #080808; background-repeat: no-repeat; background-size: cover; background-position: var(--pv-poster-x, 50%) 50%; opacity: 1; }
+.senal.pv-host .pv-poster img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--pv-poster-x, 50%) 50%; }
+.senal.pv-host.is-full .pv-poster, .senal.pv-host.pv-away .pv-poster { opacity: 0; visibility: hidden; transition: opacity .45s linear, visibility 0s linear .45s; }

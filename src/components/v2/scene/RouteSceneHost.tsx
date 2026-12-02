@@ -27,9 +27,15 @@ type Props = {
   coverMargin?: string;
   /** despedida de la intro [empieza, termina], en viewports de scroll desde el comienzo del guion (u0) */
   introOut?: readonly [number, number];
+  /** D-01 (2026-12-02): póster webp del primer cuadro de la pestaña (la escena ya armada en scroll 0, sin HTML).
+      Tapa el arranque (renderer, compilación, pasillo: ~2 s) y se funde cuando la galería entra entera (S.onGallery).
+      Sólo se pide en escritorio ≥ 1024 sin reduced motion (el teléfono carga un gif de 1 px). */
+  poster?: string;
 };
 
-export default function RouteSceneHost({ uMax, u0 = 0, cover, coverMargin, fadeOut, warp, ext = false, introOut = [0.12, 0.32] }: Props) {
+const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+export default function RouteSceneHost({ uMax, u0 = 0, cover, coverMargin, fadeOut, warp, ext = false, introOut = [0.12, 0.32], poster }: Props) {
   const [outA, outB] = introOut;
   const [fadeA, fadeB] = fadeOut ?? [0, 0];
   const ref = useRef<HTMLDivElement>(null);
@@ -52,6 +58,9 @@ export default function RouteSceneHost({ uMax, u0 = 0, cover, coverMargin, fadeO
     let raf = 0;
     const fade = () => {
       raf = 0;
+      // el póster es el cuadro de scroll 0: lejos de ahí (ancla #pj-NN, scroll restaurado, scroll antes de que la escena
+      // entre) mostraría otra laptop que la del texto. Se retira y queda la escena como esté.
+      if (poster) root.classList.toggle('pv-away', scrollY > innerHeight * 0.35);
       if (coverEl && fadeA > fadeB) {
         const top = coverEl.getBoundingClientRect().top / innerHeight;
         const k = Math.min(1, Math.max(0, (top - fadeB) / (fadeA - fadeB)));
@@ -85,13 +94,20 @@ export default function RouteSceneHost({ uMax, u0 = 0, cover, coverMargin, fadeO
       removeEventListener('scroll', onScroll);
       cancelAnimationFrame(raf);
       root.style.opacity = '';
+      root.classList.remove('pv-away');
     };
-  }, [uMax, u0, cover, coverMargin, ext, outA, outB, fadeA, fadeB, warp]);
+  }, [uMax, u0, cover, coverMargin, ext, outA, outB, fadeA, fadeB, warp, poster]);
 
   // ROUTE_GALLERY_SCRIPT (route-scene.ts) va en la página DESPUÉS de las zonas: corre al parsear, antes del primer pintado
   return (
     <div id="senal" ref={ref} className="senal pv-host" aria-hidden="true" suppressHydrationWarning>
       <canvas className="senal-intro" />
+      {poster && (
+        <picture className="pv-poster">
+          <source media="(min-width: 1024px) and (prefers-reduced-motion: no-preference)" srcSet={poster} />
+          <img src={PIXEL} alt="" decoding="async" fetchPriority="high" />
+        </picture>
+      )}
       <div className="grain" />
       <div className="senal-hud" hidden />
     </div>

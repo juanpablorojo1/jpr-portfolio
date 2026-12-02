@@ -1,0 +1,24 @@
+/* /[locale]/proyectos, D-02 (design-critic 2026-12-02): el ancla del menú del vivo aterriza 65 px antes del tope de
+   #projects (medido en el vivo a 1440×900 y a 1920×1080: 6184 contra 6249, 7311 contra 7376). En ese cuadro la laptop
+   de TraumaVision está cerrada y la tapa se abre con los primeros 65 px de scroll. Este hueco es un hermano en flujo antes
+   de la zona (flowTop lo cuenta, como .vv-gap en /videos): el scroll 0 de la pestaña es ese cuadro. Sólo con la escena
+   (la zona lleva data-gallery: ≥ 1024, sin reduced motion ni ?static); el teléfono y el modo sin escena no cambian. */
+.pv-land-gap { display: none; }
+.pv-land-gap:has(+ [data-gallery]) { display: block; height: 65px; }
+
+/* D-01: el póster de la pestaña (public/senal/poster-proyectos.webp) es el canvas de la escena en scroll 0, leído del
+   build (6f542d7 + este arreglo) en un iframe de 1710×900, WebGPU, ya con la galería entera: u 0,928, tapa 0,03, lente
+   corrida shift 0,115 → la escena queda anclada en x = 61,5 % del ancho. Debajo, el mismo cuadro a 48×25 en línea
+   (122 bytes): llegando por el menú, antes de que baje el webp, ya hay laptop y cono en vez de negro. */
+.senal.pv-host .pv-poster {
+  --pv-poster-x: 61.5%;
+  background-image: url(data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAABQBACdASowABkAPpU6lkmlo6IhOqgAsBKJaQDRvEdQzSiSz7bXWGdqlKogAP74XgeJnFK7pJhRfxx3NWmVXRiWh7dmKJj6aI2TgP+0uzTHfpZqFTl8OVQ0UO87QiKpeRaiP8QwAAA=);
+}
+
+/* D-01: antes de que la escena viva ponga data-see-through (~0,8 s), la galería era opaca (#080808, palabra de fondo y
+   línea del card stack) y tapaba el póster: la pantalla quedaba negra igual. Con data-gallery la zona sólo puede estar
+   esperando la escena (si la escena cae, route-scene.ts le saca data-gallery y vuelve el apilado), así que acá ya entra
+   transparente, como con la escena viva. */
+.pv-land-gap + .transition-zone[data-gallery] { box-shadow: none !important; }
+.pv-land-gap + .transition-zone[data-gallery] .pj-gal { background: transparent; }
+.pv-land-gap + .transition-zone[data-gallery] > [aria-hidden='true'] { display: none !important; }

@@ -34,8 +34,9 @@ export const sceneWanted = () =>
 
 /** script en línea (corre al parsear, antes del primer pintado): las zonas con data-route-zone ya llevan data-gallery.
     La regex de ?static va sin barras invertidas: la de antes llegaba al HTML como barra + retroceso (carácter 8) y con
-    ?static las zonas quedaban en el layout de galería sin escena (U4, medido en el build) */
-export const ROUTE_GALLERY_SCRIPT = `(function(){if(!matchMedia('(min-width: 1024px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]static([=&#]|$)/.test(location.search))return;document.querySelectorAll('[data-route-zone]').forEach(function(z){z.setAttribute('data-gallery','');});})();`;
+    ?static las zonas quedaban en el layout de galería sin escena (U4, medido en el build).
+    Sin escena marca la capa (#senal) is-static antes del primer pintado: el póster de la pestaña no se asoma (D-01) */
+export const ROUTE_GALLERY_SCRIPT = `(function(){if(!matchMedia('(min-width: 1024px)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]static([=&#]|$)/.test(location.search)){var s=document.getElementById('senal');if(s)s.classList.add('is-static');return;}document.querySelectorAll('[data-route-zone]').forEach(function(z){z.setAttribute('data-gallery','');});})();`;
 
 /** tope de una zona en el flujo del documento (no el del rect: las zonas son sticky). Suma los hermanos anteriores que
     ocupan lugar: la capa fija de la escena (RouteSceneHost) y los scripts no cuentan. */
@@ -91,7 +92,7 @@ export function initRouteScene(root: HTMLElement, opts: RouteSceneOpts): () => v
     if (reason) console.info('[senal] static:', reason);
     S.dead = true;
     root.classList.add('is-static');
-    root.classList.remove('is-live', 'is-handed');
+    root.classList.remove('is-live', 'is-handed', 'is-full');
     syncZones();
     document.documentElement.classList.remove('fv-drum-ui', 'fv-vit', 'fv-hot', 'pj-vit', 'pj-hot');
   };
@@ -126,6 +127,8 @@ export function initRouteScene(root: HTMLElement, opts: RouteSceneOpts): () => v
     S.handoff = true;
     syncZones();
   };
+  // la galería entró entera: el póster del primer cuadro (RouteSceneHost) se funde y deja la escena viva (D-01)
+  S.onGallery = () => { if (!S.dead && !disposed) root.classList.add('is-full'); };
 
   /* ---------- pausa: el pie de la pestaña (opaco) cubre el viewport entero ---------- */
   if (opts.cover && 'IntersectionObserver' in window) {
@@ -141,40 +144,26 @@ export function initRouteScene(root: HTMLElement, opts: RouteSceneOpts): () => v
     cleanups.push(() => io.disconnect());
   }
 
-  /* ---------- arranque de la escena: con la página cargada y el hilo libre (como el hero), sólo ≥ 1024 ---------- */
+  /* ---------- arranque de la escena: enseguida, sólo ≥ 1024 ----------
+     D-01 / D-03 (design-critic 2026-12-02): en la pestaña la escena ES el contenido (en el vivo ya está viva cuando el
+     menú llega a la sección). Antes esperaba el load y después idle o 1 s, como el hero de la home: ~0,5 s de negro de
+     más al entrar. Ahora arranca con el montaje y pide en paralelo el chunk de las tomas (pasillo, red), que scene.js
+     importa recién con el primer cuadro: el mismo módulo, la segunda vez sale de la caché. */
   let cancelled = false;
-  let idleId = 0, timer = 0;
   const boot = () => {
     if (cancelled || disposeScene || S.dead || !sceneWanted()) return;
     makeNoise(root);
     start();
     syncZones();
-    const run = () => {
-      if (cancelled) return;
-      const after = root.querySelector<HTMLElement>('.senal-intro');
-      import('./scene')
-        .then(({ bootScene }) => {
-          if (cancelled || !after || S.dead) return;
-          const scene = bootScene({ S, root, after, assetBase: '/senal/', route: { land: opts.land, u0: opts.u0 ?? 0, uMax: opts.uMax, ext: opts.ext ?? false, warp: opts.warp } });
-          disposeScene = scene.dispose;
-        })
-        .catch((e: unknown) => { if (!cancelled) S.goStatic('scene import: ' + (e instanceof Error ? e.message : String(e))); });
-    };
-    // idle o el tope de 1 s (Chrome no entrega idle con la pestaña oculta): lo que llegue primero, una sola vez
-    let ran = false;
-    const runOnce = () => {
-      if (ran) return;
-      ran = true;
-      if (idleId) window.cancelIdleCallback?.(idleId);
-      clearTimeout(timer);
-      run();
-    };
-    const schedule = () => {
-      if (typeof window.requestIdleCallback === 'function') idleId = window.requestIdleCallback(runOnce, { timeout: 800 });
-      timer = window.setTimeout(runOnce, 1000);
-    };
-    if (document.readyState === 'complete') schedule(); else addEventListener('load', schedule, { once: true });
-    cleanups.push(() => { removeEventListener('load', schedule); if (idleId) window.cancelIdleCallback?.(idleId); clearTimeout(timer); });
+    const after = root.querySelector<HTMLElement>('.senal-intro');
+    import('./shots').catch(() => { /* scene.js lo vuelve a pedir y reporta */ });
+    import('./scene')
+      .then(({ bootScene }) => {
+        if (cancelled || !after || S.dead || disposeScene) return;
+        const scene = bootScene({ S, root, after, assetBase: '/senal/', route: { land: opts.land, u0: opts.u0 ?? 0, uMax: opts.uMax, ext: opts.ext ?? false, warp: opts.warp } });
+        disposeScene = scene.dispose;
+      })
+      .catch((e: unknown) => { if (!cancelled) S.goStatic('scene import: ' + (e instanceof Error ? e.message : String(e))); });
   };
   const onWide = () => { syncZones(); if (wide.matches) boot(); };
   wide.addEventListener('change', onWide);
@@ -189,10 +178,11 @@ export function initRouteScene(root: HTMLElement, opts: RouteSceneOpts): () => v
     S.goStatic = () => {};
     S.onLive = () => {};
     S.onView = () => {};
+    S.onGallery = () => {};
     cleanups.forEach((f) => f());
     if (disposeScene) disposeScene();
     opts.zones.forEach((z) => { z.removeAttribute('data-see-through'); });
-    root.classList.remove('is-live', 'is-handed', 'is-offscreen');
+    root.classList.remove('is-live', 'is-handed', 'is-offscreen', 'is-full');
     const w = window as unknown as { SENAL?: unknown };
     if (w.SENAL === S) delete w.SENAL;
     publishSignal(null);
