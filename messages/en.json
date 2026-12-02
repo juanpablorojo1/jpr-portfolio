@@ -151,7 +151,7 @@
     "kibbo": {
       "led_line": "Bilingual website and SEO/GEO for a hospital-equipment maintenance platform",
       "eyebrow": "Case Study · B2B SaaS · Built via Eleven · 2026",
-      "title": "KIBBO website",
+      "title": "KIBBO",
       "parts": [
         "Product walkthrough on real screens: inventory, preventive maintenance, work orders and fleet dashboard",
         "Separate mobile design with a record-style layout",
@@ -159,7 +159,9 @@
         "Resource guides: CMMS explainer, tender checklist and country records (ES)"
       ],
       "stats": [
-        { "value": "ES · EN", "label": "Live on kibbo.io" }
+        { "value": "ES · EN", "label": "Live on kibbo.io" },
+        { "value": "11", "label": "Pages in English" },
+        { "value": "23", "label": "URLs in the sitemap" }
       ],
       "seo_label": "SEO / GEO",
       "cta": "View site →",
@@ -208,52 +210,10 @@
         { "label": "Sources", "caption": "Source health: 'nothing there' is not 'couldn't see'." }
       ]
     },
-    "leex_web": {
-      "eyebrow": "Case Study · Website · LEEX · 2026",
-      "title": "LEEX website",
-      "led_line": "Medical equipment website with a per-device catalog and inquiries routed to WhatsApp",
-      "parts": [
-        "Replacement of the WordPress site; the existing store stays on the same domain, served through a proxy",
-        "Catalog by clinical area, product family and device; each device page is built from a data script",
-        "Single inquiry form in a floating window, routed to WhatsApp, where the LEEX bot replies",
-        "SEO migration: 301 redirects, 410 removals, sitemap and JSON-LD structured data"
-      ],
-      "stats": [
-        { "value": "Live", "label": "leexmedical.com, since November 2026" },
-        { "value": "278 · 124", "label": "URLs from the old site: 301-redirected · retired with 410" },
-        { "value": "34 · 45", "label": "Product families and devices with SEO/GEO content" }
-      ],
-      "cta": "View site →",
-      "shots": [
-        { "label": "Home", "caption": "leexmedical.com home page." }
-      ]
-    },
-    "leex_bot": {
-      "eyebrow": "Case Study · AI agent · LEEX · 2026",
-      "title": "LEEX inquiry bot",
-      "led_line": "AI agent that handles customer inquiries on WhatsApp and the leexmedical.com inquiry form",
-      "parts": [
-        "Channels: WhatsApp via MessageBird and the leexmedical.com inquiry form",
-        "Gives no prices or technical or clinical data: routes to Sales or After-sales; a checker reviews sensitive topics",
-        "Only sends brochures loaded in its own base, and steps out of the chat when a LEEX team member replies",
-        "Mobile panel: chats, lead record, replies to correct, cost per reply and off switch"
-      ],
-      "stats": [
-        { "value": "Live", "label": "Since November 2026, on Vercel" },
-        { "value": "WhatsApp", "label": "Plus the leexmedical.com inquiry form" },
-        { "value": "Sales · After-sales", "label": "Routing by inquiry reason" }
-      ],
-      "cta": "Try it on leexmedical.com →"
-    },
-    "index_label": "Project index",
     "page": {
-      "kicker": "Projects",
       "h1": "Projects",
-      "count": "{n} projects",
-      "scroll": "Scroll",
-      "more": "More projects",
-      "meta_title": "Projects: AI, websites and bots | Juan Pablo Rojo",
-      "meta_description": "TraumaVision AI, the LEEX Tender System, the leexmedical.com and kibbo.io websites, the LEEX inquiry bot and Eleven: what I built and with what."
+      "meta_title": "Projects: AI and websites | Juan Pablo Rojo",
+      "meta_description": "TraumaVision AI, Eleven, the Rocking the Industry hackathon, KIBBO and the LEEX Tender System: what I built and with what."
     }
   },
   "videos": {

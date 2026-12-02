@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import MetricCounter from '../ui/MetricCounter';
 import StackBadge from '../ui/StackBadge';
@@ -25,11 +25,6 @@ import {
   KIBBO_SEO_SCREENSHOTS,
   LEEX_STACK,
   LEEX_SCREENSHOTS,
-  LEEX_WEB_STACK,
-  LEEX_WEB_SCREENSHOTS,
-  LEEX_WEB_URL,
-  LEEX_BOT_STACK,
-  LEEX_BOT_STACK_EN,
   HACKATHON_STACK,
   HACKATHON_PHOTOS,
   PROJECT_DEMOS,
@@ -58,21 +53,14 @@ type ShotCopy = { label: string; caption: string };
 const withSrc = (srcs: readonly string[], copy: ShotCopy[]): CaseShot[] =>
   srcs.map((src, i) => ({ src, label: copy[i]?.label ?? '', caption: copy[i]?.caption ?? '' }));
 
-/* Sitio v2 (2026-11-28): siete fichas en el orden de contenido/2026-11-23-proyectos-nuevos.md: TraumaVision · Licitaciones
-   LEEX · Sitio web LEEX · Sitio web KIBBO · Eleven (las cinco laptops de la vitrina, gallery.ts) · Hackathon · Bot de
-   consultas LEEX (sin captura, al final). En el escritorio con la escena, Hackathon y el bot van en el bloque «Más
-   proyectos» (.pj-more) que sube después de la vitrina; en el teléfono y sin escena, en el apilado, como los demás. */
 export default function Projects() {
   const t = useTranslations('projects');
-  const locale = useLocale();
 
   // Lightbox state: null = closed, number = index of open screenshot
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [elevenLightboxIndex, setElevenLightboxIndex] = useState<number | null>(null);
   const [kibboLightboxIndex, setKibboLightboxIndex] = useState<number | null>(null);
   const [leexLightboxIndex, setLeexLightboxIndex] = useState<number | null>(null);
-  const [leexWebLightboxIndex, setLeexWebLightboxIndex] = useState<number | null>(null);
-  const openLeexWeb = useCallback((i: number | null) => setLeexWebLightboxIndex(i), []);
   const openKibbo = useCallback((i: number | null) => setKibboLightboxIndex(i), []);
   const openLeex = useCallback((i: number | null) => setLeexLightboxIndex(i), []);
   // Foco de los visores TraumaVision / Eleven: a Cerrar al abrir, Tab adentro, vuelve a «Screens» al cerrar (F-02)
@@ -118,15 +106,15 @@ export default function Projects() {
   }, [elevenLightboxIndex, isPhone]);
 
   // sonido de los visores de screens (lib/sound.ts): abrir (null → n), pasar (n → m) y cerrar (n → null)
-  const shotsWas = useRef<(number | null)[]>([null, null, null, null, null]);
+  const shotsWas = useRef<(number | null)[]>([null, null, null, null]);
   useEffect(() => {
-    const now = [lightboxIndex, elevenLightboxIndex, kibboLightboxIndex, leexLightboxIndex, leexWebLightboxIndex];
+    const now = [lightboxIndex, elevenLightboxIndex, kibboLightboxIndex, leexLightboxIndex];
     now.forEach((n, i) => {
       const was = shotsWas.current[i];
       if (n !== was) playSound(was === null ? 'ui-open' : n === null ? 'ui-close' : 'ui-step');
     });
     shotsWas.current = now;
-  }, [lightboxIndex, elevenLightboxIndex, kibboLightboxIndex, leexLightboxIndex, leexWebLightboxIndex]);
+  }, [lightboxIndex, elevenLightboxIndex, kibboLightboxIndex, leexLightboxIndex]);
 
 
   const kibboShots = withSrc(KIBBO_SCREENSHOTS, t.raw('kibbo.shots') as ShotCopy[]);
@@ -147,7 +135,7 @@ export default function Projects() {
   const kibboLightboxShots = [...kibboShots, ...kibboSeoShots];
 
   const leex: CaseStudyData = {
-    number: '02',
+    number: '05',
     eyebrow: t('leex.eyebrow'),
     title: t('leex.title'),
     line: t('leex.led_line'),
@@ -158,30 +146,6 @@ export default function Projects() {
     shots: withSrc(LEEX_SCREENSHOTS, t.raw('leex.shots') as ShotCopy[]),
     shotsNote: t('leex.blur_note'),
     demo: { src: PROJECT_DEMOS.leex, alt: t('leex.demo_alt') },
-  };
-
-  const leexWeb: CaseStudyData = {
-    number: '03',
-    eyebrow: t('leex_web.eyebrow'),
-    title: t('leex_web.title'),
-    line: t('leex_web.led_line'),
-    parts: t.raw('leex_web.parts') as string[],
-    stats: t.raw('leex_web.stats') as CaseStat[],
-    stack: LEEX_WEB_STACK,
-    shots: withSrc(LEEX_WEB_SCREENSHOTS, t.raw('leex_web.shots') as ShotCopy[]),
-    cta: { href: LEEX_WEB_URL, label: t('leex_web.cta') },
-  };
-  // sin captura ni video: la ficha es el texto (contenido/2026-11-23-proyectos-nuevos.md; dev-lead: «sin imagen y al final»)
-  const leexBot: CaseStudyData = {
-    number: '07',
-    eyebrow: t('leex_bot.eyebrow'),
-    title: t('leex_bot.title'),
-    line: t('leex_bot.led_line'),
-    parts: t.raw('leex_bot.parts') as string[],
-    stats: t.raw('leex_bot.stats') as CaseStat[],
-    stack: locale === 'en' ? LEEX_BOT_STACK_EN : LEEX_BOT_STACK,
-    shots: [],
-    cta: { href: LEEX_WEB_URL, label: t('leex_bot.cta') },
   };
 
   const tvShotLabels = t.raw('traumavision.shot_labels') as string[];
@@ -204,7 +168,7 @@ export default function Projects() {
     demo: { src: PROJECT_DEMOS.traumavision, alt: t('traumavision.demo_alt') },
   };
   const eleven: CaseStudyData = {
-    number: '05',
+    number: '02',
     eyebrow: t('eleven.eyebrow'),
     title: t('eleven.title'),
     line: t('eleven.led_line'),
@@ -218,20 +182,49 @@ export default function Projects() {
 
   // índice del teléfono: número, nombre y una línea corta (el eyebrow sin «Caso ·»)
   const tag = (eyebrow: string) => eyebrow.split(' · ').slice(1).join(' · ');
-  const HK_N = '06';
   const index = [
-    ...[traumavision, leex, leexWeb, kibbo, eleven].map((d) => ({ n: d.number, title: d.title, tag: tag(d.eyebrow) })),
-    { n: HK_N, title: t('hackathon.title'), tag: t('hackathon.subtitle') },
-    { n: leexBot.number, title: leexBot.title, tag: tag(leexBot.eyebrow) },
+    { n: traumavision.number, title: traumavision.title, tag: tag(traumavision.eyebrow) },
+    { n: eleven.number, title: eleven.title, tag: tag(eleven.eyebrow) },
+    { n: '03', title: t('hackathon.title'), tag: t('hackathon.subtitle') },
+    { n: kibbo.number, title: kibbo.title, tag: tag(kibbo.eyebrow) },
+    { n: leex.number, title: leex.title, tag: tag(leex.eyebrow) },
   ];
   const hkPhotoAlt = (t.raw('hackathon.photos_alt') as string[])[0] ?? t('hackathon.title');
-  // Hackathon: en el apilado y, con la escena, en «Más proyectos» (los dos bloques existen en el DOM: ids con otro prefijo)
-  const renderHackathon = (idPrefix: string) => (
-          <div id={idPrefix + HK_N} className="pjm-case pjm-hk mb-20 border-t border-border pt-8">
+
+  return (
+    <div id="projects">
+      {/* ── Apilado: celular (<1024) y escritorio sin la escena 3D (reduced motion, ?static, sin GPU).
+          Con la galería activa (data-gallery en la zona, ≥1024) se oculta: projects-senal.css ── */}
+      <section ref={stackRef} className="pj-stack block py-24 bg-bg">
+        <div className="pjm-wrap max-w-7xl mx-auto px-6">
+          <p data-pm="rise" className="pjm-label font-mono text-xs text-accent tracking-widest uppercase mb-16"><span className="pjm-dot" aria-hidden="true" />{t('label')}</p>
+
+          {/* Celular: índice de los cinco proyectos (saltos con el pulgar). Fuera en >= 1024. */}
+          <nav className="pjm-index" aria-label={t('label')}>
+            <ol data-pm="group">
+              {index.map((it) => (
+                <li key={it.n} data-pm-i>
+                  <a href={`#pj-${it.n}`}>
+                    <span className="pjm-ix-n">{it.n}</span>
+                    <span className="pjm-ix-t">{it.title}</span>
+                    <span className="pjm-ix-s">{it.tag}</span>
+                    <span className="pjm-ix-a" aria-hidden="true">↓</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          {/* TraumaVision y Eleven: el mismo formato de caso que KIBBO y LEEX */}
+          <CaseStudyMobile data={traumavision} onOpen={setLightboxIndex} />
+          <CaseStudyMobile data={eleven} onOpen={setElevenLightboxIndex} />
+
+          {/* Hackathon */}
+          <div id="pj-03" className="pjm-case pjm-hk mb-20 border-t border-border pt-8">
             <span className="pjm-cut" aria-hidden="true"><b /><i /></span>
             <div className="pjm-head" data-pm="cut">
               <div className="pjm-folio flex items-baseline gap-4 mb-6">
-                <span className="font-mono text-xs text-accent tracking-widest">{HK_N}</span>
+                <span className="font-mono text-xs text-accent tracking-widest">03</span>
                 <div className="flex-1 h-px bg-border" />
               </div>
               <div className="pjm-hk-meta flex items-center gap-3 mb-2">
@@ -257,41 +250,12 @@ export default function Projects() {
               {HACKATHON_STACK.map((tech) => <StackBadge key={tech} label={tech} />)}
             </div>
           </div>
-  );
 
-  return (
-    <div id="projects">
-      {/* ── Apilado: celular (<1024) y escritorio sin la escena 3D (reduced motion, ?static, sin GPU).
-          Con la galería activa (data-gallery en la zona, ≥1024) se oculta: projects-senal.css ── */}
-      <section ref={stackRef} className="pj-stack block py-24 bg-bg">
-        <div className="pjm-wrap max-w-7xl mx-auto px-6">
-          <p data-pm="rise" className="pjm-label font-mono text-xs text-accent tracking-widest uppercase mb-16"><span className="pjm-dot" aria-hidden="true" />{t('label')}</p>
-
-          {/* Celular: índice de los cinco proyectos (saltos con el pulgar). Fuera en >= 1024. */}
-          <nav className="pjm-index" aria-label={t('index_label')}>
-            <ol data-pm="group">
-              {index.map((it) => (
-                <li key={it.n} data-pm-i>
-                  <a href={`#pj-${it.n}`}>
-                    <span className="pjm-ix-n">{it.n}</span>
-                    <span className="pjm-ix-t">{it.title}</span>
-                    <span className="pjm-ix-s">{it.tag}</span>
-                    <span className="pjm-ix-a" aria-hidden="true">↓</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-
-          {/* sitio v2: el orden de contenido/2026-11-23-proyectos-nuevos.md (el de la vitrina), después Hackathon y el bot */}
-          <CaseStudyMobile data={traumavision} onOpen={setLightboxIndex} />
-          <CaseStudyMobile data={leex} onOpen={openLeex} />
-          <CaseStudyMobile data={leexWeb} onOpen={openLeexWeb} />
-
+          {/* KIBBO — case study */}
           <CaseStudyMobile data={kibbo} onOpen={openKibbo} />
-          <CaseStudyMobile data={eleven} onOpen={setElevenLightboxIndex} />
-          {renderHackathon('pj-')}
-          <CaseStudyMobile data={leexBot} onOpen={() => {}} isLast />
+
+          {/* LEEX — case study */}
+          <CaseStudyMobile data={leex} onOpen={openLeex} isLast />
         </div>
       </section>
 
@@ -307,19 +271,7 @@ export default function Projects() {
         openEleven={setElevenLightboxIndex}
         openKibbo={openKibbo}
         openLeex={openLeex}
-        leexWeb={leexWeb}
-        openLeexWeb={openLeexWeb}
       />
-
-      {/* Escritorio con la escena: lo que no tiene laptop (Hackathon, sin captura de producto, y el bot de LEEX) sube
-          opaco después de la vitrina. Fuera de la galería (teléfono, sin escena) está oculto: van en el apilado. */}
-      <section className="pj-stack pj-more" aria-labelledby="pj-more-h">
-        <div className="pjm-wrap max-w-7xl mx-auto px-6">
-          <h2 id="pj-more-h" className="pjm-label font-mono text-xs text-accent tracking-widest uppercase mb-16"><span className="pjm-dot" aria-hidden="true" />{t('page.more')}</h2>
-          {renderHackathon('pjx-')}
-          <CaseStudyMobile data={leexBot} onOpen={() => {}} isLast idPrefix="pjx-" />
-        </div>
-      </section>
 
       {/* ─────────────────────────────────────────────────────────── */}
       {/* Lightbox — Eleven screenshots                               */}
@@ -384,7 +336,6 @@ export default function Projects() {
       {/* Lightbox — KIBBO (site + SEO/GEO) and LEEX screenshots */}
       <CaseLightbox shots={kibboLightboxShots} index={kibboLightboxIndex} onChange={openKibbo} />
       <CaseLightbox shots={leex.shots} index={leexLightboxIndex} onChange={openLeex} />
-      <CaseLightbox shots={leexWeb.shots} index={leexWebLightboxIndex} onChange={openLeexWeb} />
 
       {/* ─────────────────────────────────────────────────────────── */}
       {/* Lightbox — TraumaVision screenshots                         */}

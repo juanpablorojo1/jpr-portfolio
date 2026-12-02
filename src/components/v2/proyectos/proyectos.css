@@ -1,4 +1,4 @@
-/* /[locale]/proyectos (sitio v2). La intro de la pestaña y el bloque «Más proyectos». Tokens del sitio (02-brand.md):
+/* Intro de pestaña con la escena (la usa /videos: VideosView; /proyectos ya no lleva intro desde 2026-12-02). Tokens del sitio (02-brand.md):
    negro #080808, rojo #E8272A sólo en la señal y los marcadores, hueso #E8E4DE, Bebas para el titular, JetBrains Mono para
    rótulos. La tipografía de la intro es la del titular del About (about-senal.css), que esta pantalla reemplaza. */
 
@@ -8,8 +8,6 @@
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap; border: 0;
 }
-
-.pj-more { display: none; }
 
 @media (min-width: 1024px) {
   /* con la escena: un viewport fijo (sticky, como la tarjeta del About) con el titular apoyado en la recta roja */
@@ -58,14 +56,6 @@
   }
   .pv-intro .pv-cue { display: inline-flex; align-items: center; gap: 12px; }
   .pv-intro .pv-cue i { width: 1px; height: 40px; background: linear-gradient(#e8272a, transparent); transform-origin: top; }
-
-  /* «Más proyectos»: después de la vitrina sube opaco sobre la escena (Hackathon y el bot de LEEX, sin laptop). Entra
-     por un degradé de 40 vh desde transparente, sin costura recta sobre la recta roja que queda sola en el riel. */
-  .transition-zone[data-gallery] .pj-stack.pj-more {
-    display: block; position: relative; z-index: 1;
-    padding-top: 40vh; padding-bottom: 96px;
-    background: linear-gradient(to bottom, rgba(8, 8, 8, 0) 0, #080808 40vh);
-  }
 }
 
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {

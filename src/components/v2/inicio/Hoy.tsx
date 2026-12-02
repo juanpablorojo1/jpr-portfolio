@@ -19,9 +19,9 @@ import Fog from './Fog';
 
 type Col = { num: string; title: string; text: string; items: string[]; more: string };
 
-/** destino de cada «Ver…» (geo m-03): proyectos, la ficha de Licitaciones (pj-02 en /proyectos), capacitaciones y
-    (04 · Fundador de Eleven, 2026-12-01) proyectos */
-const MORE_PATH = ['/proyectos', '/proyectos#pj-02', '/capacitaciones', '/proyectos'];
+/** destino de cada «Ver…» (geo m-03): proyectos, la ficha de Licitaciones (pj-05 en /proyectos, la numeración del vivo),
+    capacitaciones y (04 · Fundador de Eleven, 2026-12-01) proyectos */
+const MORE_PATH = ['/proyectos', '/proyectos#pj-05', '/capacitaciones', '/proyectos'];
 
 function Rodillo({ text }: { text: string }) {
   const words = text.split(' ');

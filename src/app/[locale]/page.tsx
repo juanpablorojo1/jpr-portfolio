@@ -17,9 +17,9 @@ import { SITE_URL } from '../../lib/site';
    #contact quedan en la home (home noche: #about = el párrafo «quién es» del cierre, #hero, #contact = el cierre; geo
    I-10). #skills (el Stack) y #experience van a su bloque en /experiencia (geo P1-2 y m-M2, 2026-12-02; «Qué hago hoy»
    pasó a ser #hoy para no atrapar el #skills viejo). Las fichas #pj-01…05 de la home vieja
-   van a su ficha en /proyectos, con la numeración nueva (geo m4: 01 TraumaVision, 02 Eleven→05, 03 Rocking→06,
-   04 KIBBO→04, 05 Licitaciones→02). */
-const HASH_SCRIPT = `(function(){var m={'#projects':'/proyectos','#videos':'/videos','#video':'/videos','#experience':'/experiencia#experience','#skills':'/experiencia#skills','#capacitaciones':'/capacitaciones','#pj-01':'/proyectos#pj-01','#pj-02':'/proyectos#pj-05','#pj-03':'/proyectos#pj-06','#pj-04':'/proyectos#pj-04','#pj-05':'/proyectos#pj-02'};var h=location.hash;var l=location.pathname.split('/')[1]==='es'?'es':'en';var p=m[h];if(p)location.replace('/'+l+p);})();`;
+   van a la misma ficha en /proyectos, que conserva la numeración del vivo (2026-12-02: 01 TraumaVision, 02 Eleven,
+   03 Rocking the Industry, 04 KIBBO, 05 Licitaciones). */
+const HASH_SCRIPT = `(function(){var m={'#projects':'/proyectos','#videos':'/videos','#video':'/videos','#experience':'/experiencia#experience','#skills':'/experiencia#skills','#capacitaciones':'/capacitaciones','#pj-01':'/proyectos#pj-01','#pj-02':'/proyectos#pj-02','#pj-03':'/proyectos#pj-03','#pj-04':'/proyectos#pj-04','#pj-05':'/proyectos#pj-05'};var h=location.hash;var l=location.pathname.split('/')[1]==='es'?'es':'en';var p=m[h];if(p)location.replace('/'+l+p);})();`;
 
 type Props = { params: { locale: string } };
 

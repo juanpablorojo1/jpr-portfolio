@@ -20,7 +20,7 @@ import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { onSignal, type Senal } from '../hero/senal/signal';
 import { GAL_DWELLS, GAL_TAB_VH, GAL_PROJECTS, GAL_TAG_Y, tagWanted } from '../hero/senal/gallery';
-import { TRAUMAVISION_STACK, ELEVEN_STACK, KIBBO_STACK, LEEX_STACK, LEEX_WEB_STACK, TRAUMAVISION_METRICS } from '../../lib/content';
+import { TRAUMAVISION_STACK, ELEVEN_STACK, KIBBO_STACK, LEEX_STACK, TRAUMAVISION_METRICS } from '../../lib/content';
 import { hasLongStat, type CaseStudyData } from './CaseStudy';
 import ProjectDemo from '../ui/ProjectDemo';
 import { idleTask, lazySet, setBatch } from '../../lib/idle';
@@ -41,9 +41,6 @@ type Props = {
   openEleven: (i: number) => void;
   openKibbo: (i: number) => void;
   openLeex: (i: number) => void;
-  /** sitio v2: Sitio web LEEX (laptop 03) */
-  leexWeb: CaseStudyData;
-  openLeexWeb: (i: number) => void;
 };
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -57,7 +54,7 @@ type Item = {
   stats: Stat[]; fig: Fig; body: ReactNode; demo?: CaseStudyData['demo'];
 };
 
-export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, leexWeb, kibboShotCount, openTraumavision, openEleven, openKibbo, openLeex, openLeexWeb }: Props) {
+export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, kibboShotCount, openTraumavision, openEleven, openKibbo, openLeex }: Props) {
   const t = useTranslations('projects');
   const locale = useLocale();
   const ref = useRef<HTMLElement>(null);
@@ -227,23 +224,20 @@ export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, lee
       };
       section.addEventListener('focusin', onFocusIn);
 
-      // functional-tester F-01 (2026-12-01): los deep links /proyectos#pj-NN (el CTA de la home a #pj-02, las anclas viejas
-      // ya remapeadas por la home) apuntan a las fichas del apilado, que con la galería está oculto: el navegador no se
-      // mueve. Acá #pj-01…05 van a la estadía de su laptop (mismo orden: Projects.tsx y GAL_PROJECTS; el mismo destino
-      // que el foco de teclado) y #pj-06…07 a su ficha en «Más proyectos» (pjx-). Salto directo, sin animar. Sin galería
-      // (reduced motion, ?static, sin GPU) el apilado está a la vista y el ancla nativa ya llega.
+      // Deep links /proyectos#pj-NN (las fichas del vivo: 01 TraumaVision, 02 Eleven, 03 Hackathon, 04 KIBBO, 05 LEEX; las
+      // anclas viejas de la home y el CTA de la home nueva llegan acá). Apuntan a las fichas del apilado, que con la galería
+      // está oculto: el navegador no se mueve. Con la galería, cada ficha con laptop va a la estadía de su laptop (el mismo
+      // destino que el foco de teclado). Hackathon no tiene laptop en la vitrina del vivo: queda en el comienzo de la
+      // pestaña. Sin galería (teléfono, reduced motion, ?static, sin GPU) el apilado está a la vista y el ancla nativa llega.
+      const DWELL_OF: Record<string, number> = { '01': 0, '04': 1, '02': 2, '05': 3 };
       const goHash = () => {
-        const m = /^#pj-0(\d)$/.exec(location.hash);
+        const m = /^#pj-(\d\d)$/.exec(location.hash);
         if (!m || !zone.hasAttribute('data-gallery')) return;
-        const n = Number(m[1]);
-        if (n >= 1 && n <= GAL_DWELLS.length) {
-          if (openK >= 0) closeCase(true);
-          measure();
-          const [d0, d1] = GAL_DWELLS[n - 1];
-          window.scrollTo({ top: land + ((d0 + d1) / 2) * innerHeight, behavior: 'instant' as ScrollBehavior });
-        } else {
-          document.getElementById(`pjx-0${n}`)?.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior });
-        }
+        const k = DWELL_OF[m[1]];
+        if (openK >= 0) closeCase(true);
+        measure();
+        const top = k == null ? 0 : land + ((GAL_DWELLS[k][0] + GAL_DWELLS[k][1]) / 2) * innerHeight;
+        window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
       };
       const hashRaf = requestAnimationFrame(goHash);
       addEventListener('hashchange', goHash);
@@ -252,8 +246,8 @@ export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, lee
         if (!zone.hasAttribute('data-gallery')) return;
         const raw = (scrollY - land) / innerHeight;
         const live = !!(zone.hasAttribute('data-see-through') && S && !S.dead && S.neg.live);
-        // con escena: el texto llega con la cámara. Sitio v2 (D-05): pasado el tope del guion de la pestaña (S.uMax), manda el
-        // scroll real (el menú vuelve a sólido sobre «Más proyectos»)
+        // con escena: el texto llega con la cámara. Sitio v2: pasado el tope del guion de la pestaña (S.uMax), manda el
+        // scroll real (el pie de la pestaña)
         const u = live && S ? (S.uMax != null && raw > S.uMax ? raw : S.state.gal) : raw;
         stage.classList.toggle('is-anchored', live);
         // la vitrina tiene su propio negro, grano y viñeta en la escena: el grano DOM del hero (fijo, z 30) y la barra
@@ -403,29 +397,13 @@ export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, lee
     { value: t('eleven.stat_approach'), label: t('eleven.stat_approach_label') },
   ];
 
-  // mismo orden que GAL_PROJECTS (gallery.ts): TraumaVision, Licitaciones LEEX, Sitio web LEEX, Sitio web KIBBO, Eleven
+  // mismo orden que GAL_PROJECTS (gallery.ts): TraumaVision, KIBBO, Eleven, LEEX
   const items: Item[] = [
     {
       title: traumavision.title, eyebrow: t('traumavision.label'), caseEyebrow: traumavision.eyebrow, sub: traumavision.line,
       line: traumavision.line, stats: traumavision.stats, demo: traumavision.demo,
       fig: { num: num(recall.value, recall.decimals), unit: recall.suffix, label: t('traumavision.metric_recall'), note: t('traumavision.metrics_note') },
       body: caseBody(traumavision, TRAUMAVISION_STACK, screens(traumavision.shots.length, openTraumavision)),
-    },
-    {
-      title: leex.title, eyebrow: leex.eyebrow, sub: leex.line, line: leex.line, badge: leex.badge, soon: true, stats: leex.stats, demo: leex.demo,
-      // los logros de LEEX no son cifras (Juan, 2026-10-14): la vitrina lleva su propio dato (alcance nacional)
-      fig: { num: t('leex.fig_value'), label: t('leex.fig_label'), note: t('leex.fig_note') },
-      body: caseBody(leex, LEEX_STACK, screens(leex.shots.length, openLeex), leex.shotsNote),
-    },
-    {
-      title: leexWeb.title, eyebrow: leexWeb.eyebrow, sub: leexWeb.line, line: leexWeb.line, stats: leexWeb.stats,
-      fig: { num: leexWeb.stats[0].value, label: leexWeb.stats[0].label },
-      body: caseBody(leexWeb, LEEX_WEB_STACK, (
-        <>
-          {screens(leexWeb.shots.length, openLeexWeb)}
-          {leexWeb.cta && <a className="pj-btn pj-cta" href={leexWeb.cta.href} target="_blank" rel="noopener noreferrer">{leexWeb.cta.label}</a>}
-        </>
-      )),
     },
     {
       title: kibbo.title, eyebrow: kibbo.eyebrow, sub: kibbo.line, line: kibbo.line, stats: kibbo.stats, demo: kibbo.demo,
@@ -446,6 +424,12 @@ export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, lee
           {eleven.cta && <a className="pj-btn pj-cta" href={eleven.cta.href} target="_blank" rel="noopener noreferrer">{eleven.cta.label}</a>}
         </>
       ), undefined, true),
+    },
+    {
+      title: leex.title, eyebrow: leex.eyebrow, sub: leex.line, line: leex.line, badge: leex.badge, soon: true, stats: leex.stats, demo: leex.demo,
+      // los logros de LEEX no son cifras (Juan, 2026-10-14): la vitrina lleva su propio dato (alcance nacional)
+      fig: { num: t('leex.fig_value'), label: t('leex.fig_label'), note: t('leex.fig_note') },
+      body: caseBody(leex, LEEX_STACK, screens(leex.shots.length, openLeex), leex.shotsNote),
     },
   ];
 

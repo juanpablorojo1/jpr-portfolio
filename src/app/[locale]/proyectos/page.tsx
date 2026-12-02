@@ -8,14 +8,15 @@ import { JsonLdScripts, breadcrumbJsonLd } from '../../../lib/jsonLd';
 import { urlFor } from '../../../lib/routes';
 import type { Locale } from '../../../lib/person';
 
-/* /[locale]/proyectos (sitio v2, 2026-11-28): la sección Proyectos de la home publicada, mudada a su pestaña con la escena
-   «Señal» montada por ruta (ProyectosView). Mismo slug en ES y EN. */
+/* /[locale]/proyectos (sitio v2): la sección Proyectos de la home publicada (origin/master 47fe979), tal cual, en su
+   pestaña con la escena «Señal» montada por ruta (ProyectosView). Mismo slug en ES y EN. El H1 de la pestaña va sólo para
+   lectores de pantalla: la sección del vivo abre con su rótulo «Proyectos». */
 
 type Props = { params: { locale: string } };
 const PATH = '/proyectos';
 
-/* Las fichas en el orden del HTML (#pj-01…#pj-07, medido en el build de U7). El nombre de cada una es su título. */
-const PROJECT_KEYS = ['traumavision', 'leex', 'leex_web', 'kibbo', 'eleven', 'hackathon', 'leex_bot'] as const;
+/* Las fichas en el orden del HTML del vivo (#pj-01…#pj-05). El nombre de cada una es su título. */
+const PROJECT_KEYS = ['traumavision', 'eleven', 'hackathon', 'kibbo', 'leex'] as const;
 
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: 'projects.page' });
@@ -45,6 +46,7 @@ export default async function ProyectosPage({ params: { locale } }: Props) {
       <a href="#content" className="skip-link">{t('skip_to_content')}</a>
       <Navbar route="proyectos" />
       <main id="content">
+        <h1 className="sr-only">{tp('page.h1')}</h1>
         <ProyectosView />
       </main>
       <SiteFoot />

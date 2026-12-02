@@ -151,7 +151,7 @@
     "kibbo": {
       "led_line": "Sitio bilingüe y SEO/GEO para una plataforma de mantenimiento de equipos hospitalarios",
       "eyebrow": "Caso · SaaS B2B · Vía Eleven · 2026",
-      "title": "Sitio web KIBBO",
+      "title": "KIBBO",
       "parts": [
         "Recorrido del producto con pantallas reales: inventario, preventivos, órdenes de trabajo y tablero de la flota",
         "Diseño móvil propio, organizado en fichas",
@@ -159,7 +159,9 @@
         "Guías de recursos: qué es un CMMS, pliego de licitación y registros por país"
       ],
       "stats": [
-        { "value": "ES · EN", "label": "En vivo en kibbo.io" }
+        { "value": "ES · EN", "label": "En vivo en kibbo.io" },
+        { "value": "11", "label": "Páginas en inglés" },
+        { "value": "23", "label": "URLs en el sitemap" }
       ],
       "seo_label": "SEO / GEO",
       "cta": "Ver sitio →",
@@ -208,52 +210,10 @@
         { "label": "Fuentes", "caption": "Salud de fuentes: «no hay nada» no es «no pude ver»." }
       ]
     },
-    "leex_web": {
-      "eyebrow": "Caso · Sitio web · LEEX · 2026",
-      "title": "Sitio web LEEX",
-      "led_line": "Sitio de equipamiento médico con catálogo por equipo y consultas derivadas a WhatsApp",
-      "parts": [
-        "Reemplazo del sitio en WordPress; la tienda existente sigue en el mismo dominio, servida por proxy",
-        "Catálogo por área, familia y equipo; cada página de equipo se arma desde un guion de datos",
-        "Consulta única en ventana flotante, derivada a WhatsApp, donde la contesta el bot de LEEX",
-        "Migración SEO: redirecciones 301, bajas 410, sitemap y datos estructurados JSON-LD"
-      ],
-      "stats": [
-        { "value": "En vivo", "label": "leexmedical.com, desde noviembre de 2026" },
-        { "value": "278 · 124", "label": "URLs del sitio anterior: redirigidas con 301 · dadas de baja con 410" },
-        { "value": "34 · 45", "label": "Familias y equipos con contenido SEO/GEO" }
-      ],
-      "cta": "Ver sitio →",
-      "shots": [
-        { "label": "Inicio", "caption": "Inicio de leexmedical.com." }
-      ]
-    },
-    "leex_bot": {
-      "eyebrow": "Caso · Agente de IA · LEEX · 2026",
-      "title": "Bot de consultas LEEX",
-      "led_line": "Agente de IA que atiende consultas de clientes por WhatsApp y la consulta de leexmedical.com",
-      "parts": [
-        "Canales: WhatsApp vía MessageBird y la consulta de leexmedical.com",
-        "No da precios ni datos técnicos o clínicos: deriva a Ventas o Postventa; un verificador revisa los temas delicados",
-        "Solo envía folletos cargados en su base y se retira de la charla cuando contesta una persona de LEEX",
-        "Panel móvil: charlas, ficha del lead, respuestas para corregir, costo por respuesta y apagado"
-      ],
-      "stats": [
-        { "value": "En vivo", "label": "Desde noviembre de 2026, en Vercel" },
-        { "value": "WhatsApp", "label": "Más la consulta de leexmedical.com" },
-        { "value": "Ventas · Postventa", "label": "Derivación según el motivo de la consulta" }
-      ],
-      "cta": "Probarlo en leexmedical.com →"
-    },
-    "index_label": "Índice de proyectos",
     "page": {
-      "kicker": "Proyectos",
       "h1": "Proyectos",
-      "count": "{n} proyectos",
-      "scroll": "Bajá",
-      "more": "Más proyectos",
-      "meta_title": "Proyectos: IA, sitios web y bots | Juan Pablo Rojo",
-      "meta_description": "TraumaVision AI, el Sistema de Licitaciones LEEX, los sitios leexmedical.com y kibbo.io, el bot de consultas de LEEX y Eleven: qué hice y con qué."
+      "meta_title": "Proyectos: IA y sitios web | Juan Pablo Rojo",
+      "meta_description": "TraumaVision AI, Eleven, la hackathon Rocking the Industry, KIBBO y el Sistema de Licitaciones LEEX: qué hice y con qué."
     }
   },
   "videos": {
