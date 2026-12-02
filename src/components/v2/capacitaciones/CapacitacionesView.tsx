@@ -32,7 +32,8 @@ function Lab({ n, children, as: Tag = 'p', id }: { n: string; children: string; 
 export default function CapacitacionesView({ locale, photoAlt }: { locale: Locale; photoAlt: string }) {
   const C = CAP_V2[locale];
   const D = C.demo;
-  const mailto = `mailto:${SOCIAL_LINKS.email}?subject=${encodeURIComponent(C.subject)}`;
+  /* encodeURIComponent deja el apóstrofo del asunto EN («I'd…»): se codifica igual (%27) */
+  const mailto = `mailto:${SOCIAL_LINKS.email}?subject=${encodeURIComponent(C.subject).replace(/'/g, '%27')}`;
   const [t1, t2, t3, t4, t5, t6] = C.topics.items;
 
   return (
@@ -189,7 +190,7 @@ export default function CapacitacionesView({ locale, photoAlt }: { locale: Local
         <div className="ct-grid">
           {C.clients.items.map((c) => (
             <article id={c.slug} className="ct-bc" data-v={c.nums ? 'nums' : undefined} key={c.slug}>
-              <a className="ct-vz" href={c.url} {...OUT} aria-label={`${C.clients.goTo} ${c.name} (${C.clients.newTab})`}>
+              <a className="ct-vz" href={c.url} {...OUT} aria-label={`${C.clients.goTo.replace('{name}', c.name)} (${C.clients.newTab})`}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- logos oficiales chicos (SVG/PNG/WebP), tamaño fijo por CSS */}
                 <img src={c.logo.src} width={c.logo.width} height={c.logo.height} alt={c.name} loading="lazy" decoding="async" />
                 <span className="ct-go" aria-hidden="true">↗</span>

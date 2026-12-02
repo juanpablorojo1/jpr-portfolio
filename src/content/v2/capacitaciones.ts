@@ -1,8 +1,8 @@
 /* /[locale]/capacitaciones, dirección «C, Bento» (maqueta aprobada 2026-12-01:
    clients/jpr-portfolio/maquetas/2026-11-29-noche-5/ct2/c.src.html; Juan: «Pasala al sitio»).
    Copy ES: el de la maqueta, que sale de clients/jpr-portfolio/contenido/2026-11-28-v2/capacitaciones.md (sin «sobre todo
-   pymes», con «12 semanas · 33 inscriptos»). Copy EN: la columna EN de ese archivo; lo que la maqueta agrega y no tiene
-   columna EN (rótulos, botones, textos de las mini animaciones) queda en ES marcado con `// TODO-EN` hasta que llegue
+   pymes», con «12 semanas · 33 inscriptos»). Copy EN: la columna EN de ese archivo; lo que la maqueta agrega (rótulos,
+   botones, textos de las mini animaciones, asunto del correo) sale textual de
    contenido/2026-12-01-capacitaciones-en.md (copywriter).
    Este archivo es la única fuente del copy de la pestaña (los messages/*.json no tienen nada de Capacitaciones; el
    content/capacitaciones.ts viejo sólo lo usa el pie de /recursos). Los logos son los archivos oficiales de
@@ -54,6 +54,7 @@ export type CapCopy = {
     keep: string;
   };
   format: { label: string; h2: string; items: { title: string; text: string }[] };
+  /** goTo: aria-label del logo; {name} = nombre de la empresa */
   clients: { label: string; h2: string; aside: string; goTo: string; newTab: string; items: CapClient[] };
   teacher: { label: string; h2: string; text: Rich; cta: string; place: string };
   close: { label: string; h2: string; text: string; cta: string };
@@ -82,7 +83,7 @@ const URLS = {
    saltando al tema (geo m4). */
 const TOPIC_IDS = ['claude-code-desde-cero', 'planillas-pdfs-y-facturas', 'conectar-tus-herramientas', 'agentes-y-flujos', 'pedidos-y-skills', 'datos-con-criterio'] as const;
 
-/* Textos de las mini animaciones: iguales en los dos idiomas hasta que llegue la traducción (TODO-EN en EN). */
+/* Textos de las mini animaciones, tal cual la maqueta. */
 const DEMO_ES: CapCopy['demo'] = {
   prompt: 'creá el proyecto de mi equipo',
   done: '✓ proyecto creado · CLAUDE.md',
@@ -150,7 +151,7 @@ const ES: CapCopy = {
     label: 'Clientes',
     h2: 'Quiénes ya confiaron en mí',
     aside: 'Tocá un logo para ir a su sitio',
-    goTo: 'Ir al sitio de',
+    goTo: 'Ir al sitio de {name}',
     newTab: 'se abre en una pestaña nueva',
     items: [
       {
@@ -201,7 +202,7 @@ const EN: CapCopy = {
     b: 'Claude',
     post: " to companies. We work on your team's real tasks: class examples are built on your business, and each person practices on their own work.",
   },
-  heroCta: 'Capacitar a mi equipo', // TODO-EN
+  heroCta: 'Train my team',
   sats: ['Claude Code', 'Cowork', 'Desktop app'],
   trustLabel: 'Who has already trusted me',
   what: {
@@ -209,9 +210,9 @@ const EN: CapCopy = {
     text: 'They are live courses so your team can use Claude in its day-to-day work. I teach what each person needs to build their own automations after the course.',
   },
   topics: {
-    label: 'Temas', // TODO-EN
+    label: 'Topics',
     h2: 'What the training covers',
-    aside: '6 temas · se arman sobre tu negocio', // TODO-EN
+    aside: '6 topics · built around your business',
     items: [
       { id: TOPIC_IDS[0], title: 'Claude Code from scratch', text: 'How Claude Code works, what each tool is for and how to set up a project. It is the base for everything else.' },
       { id: TOPIC_IDS[1], title: 'Spreadsheets, PDFs and invoices', text: 'What gets done by hand every week today: spreadsheets, PDFs, invoices, delivery notes and stock. It is automated on the files the team already works with.' },
@@ -221,9 +222,26 @@ const EN: CapCopy = {
       { id: TOPIC_IDS[5], title: 'Data with judgment', text: 'AI predicts. Connectors and the web give it real data, and you check what it returns and choose what you give it.' },
     ],
   },
-  demo: DEMO_ES, // TODO-EN: todos los textos de las mini animaciones
+  demo: {
+    prompt: "set up my team's project",
+    done: '✓ project created · CLAUDE.md',
+    sheetHead: ['File', 'Type', 'Status'],
+    sheetRows: [['Delivery notes', 'PDF'], ['Invoices', 'PDF'], ['Stock', 'Spreadsheet']],
+    task: 'Task',
+    agent: 'Agent',
+    ready: 'Done',
+    ask: "“put together this week's report…”",
+    skill: '/weekly-report',
+    predicts: 'AI predicts',
+    real: 'Real data',
+    validated: 'checked by you ✓',
+    week: ['M', 'T', 'W', 'T', 'F'],
+    klass: 'Class',
+    delivery: 'Assignment',
+    keep: 'agent',
+  },
   format: {
-    label: 'Formato', // TODO-EN
+    label: 'Format',
     h2: 'How a course works',
     items: [
       { title: 'Live, once a week', text: 'I show in class; you practice in between.' },
@@ -233,10 +251,10 @@ const EN: CapCopy = {
     ],
   },
   clients: {
-    label: 'Clientes', // TODO-EN
+    label: 'Clients',
     h2: 'Who has already trusted me',
-    aside: 'Tocá un logo para ir a su sitio', // TODO-EN
-    goTo: 'Ir al sitio de', // TODO-EN
+    aside: 'Tap a logo to visit their website',
+    goTo: 'Visit the {name} website',
     newTab: 'opens in a new tab',
     items: [
       {
@@ -250,7 +268,7 @@ const EN: CapCopy = {
       {
         slug: 'icaro-unc', name: 'ICARO (UNC)', url: URLS.icaro, logo: LOGOS.icaro,
         text: "I teach the “IA Aplicada y Automatización” (Applied AI and Automation) course at ICARO, part of UNC. It is a course for people who don't code: I teach connectors, web search with verification, privacy, clear requests, files and dashboards, and skills.",
-        nums: [{ value: 12, label: 'semanas' }, { value: 33, label: 'inscriptos' }], // TODO-EN: semanas, inscriptos
+        nums: [{ value: 12, label: 'weeks' }, { value: 33, label: 'enrolled' }],
       },
     ],
   },
@@ -262,11 +280,11 @@ const EN: CapCopy = {
       b: 'ICARO (UNC)',
       post: '. I use these same tools in my own work: websites, bots and automations with AI.',
     },
-    cta: 'Ver mi experiencia', // TODO-EN
+    cta: 'See my experience',
     place: 'Córdoba, Argentina',
   },
   close: { label: 'Contact', h2: 'Tell me which tasks your team repeats every week', text: 'We build the course around them.', cta: 'Email me' },
-  subject: 'Quiero capacitar a mi equipo', // TODO-EN: asunto del mailto
+  subject: "I'd like to train my team",
   serviceType: 'Automation and artificial intelligence training with Claude for companies',
   serviceDescription:
     'Juan Pablo Rojo trains teams and companies in automation and artificial intelligence with Claude (Claude Code, Cowork and the desktop app): projects, spreadsheets, PDFs and invoices, Google Sheets and Gmail connections, agents, workflows and skills. Weekly live classes, with an assignment between classes and support for questions. He has trained teams at Fruitlosophy and Rufus, and teaches the “IA Aplicada y Automatización” course at ICARO (UNC).',
