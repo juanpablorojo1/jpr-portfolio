@@ -7,6 +7,12 @@
    Nada de `transition` sobre propiedades que anime GSAP (congela los .from): las transiciones van en pseudo-elementos
    o en propiedades que GSAP no toca. */
 
+/* QA D-01 (2026-12-01): globals.css pone `html { scroll-behavior: smooth }`; al recargar a mitad de página el navegador
+   restauraba el scroll en suave y el ScrollTrigger.refresh del montaje lo cortaba (quedaba arriba o viajaba solo hasta
+   la posición). Juan: «quiero que se scrollee al mismo tiempo que yo lo hago». Esta pestaña no tiene anclas internas
+   (el CTA es mailto y «Contacto» va a /[locale]#contact), así que en ella el scroll es siempre en seco, como la maqueta. */
+html:has([data-ct-root]) { scroll-behavior: auto; }
+
 .ct {
   --bg: #080808;
   --ink: #E8E4DE;
@@ -283,6 +289,10 @@
 .ct-ft .ct-lk a {
   font-family: var(--f-ui); font-weight: 500; font-size: 14.5px; letter-spacing: .11em; text-transform: uppercase; color: var(--mute);
   transition: color .3s;
+  /* QA F-01 (2026-12-01): área táctil de 44 px (el texto medía 18 de alto). El margen negativo (−13 = (44 − 18) / 2)
+     devuelve el alto de antes al pie: el área extra cae sobre su padding (24–26 arriba, 30+ abajo) y, con los links en
+     dos filas en el celular, 18 + 28 de gap = 46 > 44, así que las áreas no se pisan. */
+  min-height: 44px; display: inline-flex; align-items: center; margin-block: -13px;
 }
 .ct-ft .ct-lk a:hover, .ct-ft .ct-lk a:focus-visible { color: var(--ink); }
 .ct-ft .ct-lk a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
