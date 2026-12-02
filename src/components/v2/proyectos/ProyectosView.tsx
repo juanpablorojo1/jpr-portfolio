@@ -22,7 +22,8 @@ import './proyectos.css';
 export default function ProyectosView() {
   return (
     <>
-      <RouteSceneHost uMax={GAL_TAB_END} poster="/senal/poster-proyectos.webp" />
+      {/* D-04: el póster sigue al scroll mientras la galería se arma: tapa cerrada en 0, abierta a los 65 px (el hueco) */}
+      <RouteSceneHost uMax={GAL_TAB_END} poster="/senal/poster-proyectos.webp" posterOpen={{ src: '/senal/poster-proyectos-abierta.webp', at: 65 }} />
       {/* D-02: el scroll 0 de la pestaña es el cuadro en que aterriza el ancla del vivo (65 px antes del tope de la zona) */}
       <div className="pv-land-gap" aria-hidden="true" />
       <TransitionZone sectionId="projects" zIndex={30} overflowClip routeZone>

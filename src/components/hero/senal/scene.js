@@ -83,6 +83,11 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
   after.after(canvas);
   ctl.canvas = canvas;
   let first = true;
+  // pestaña directa (route-scene.ts, D-04): sin intro de la señal; el pasillo arma primero la vitrina y entra sin fundido
+  const direct = !!(route && route.direct);
+  // el ajuste de calidad en vivo no mide los primeros 6 s de la escena: en la pestaña directa el reloj de la señal ya
+  // arranca adelantado, así que se cuentan desde acá (en la home y las otras pestañas, 0: como siempre)
+  const tAdapt0 = direct ? S.now() : 0;
   // el loop corre sólo con la pestaña visible y el hero a la vista (S.inView lo escribe hero-controller con un IntersectionObserver)
   const shouldRun = () => !document.hidden && S.inView;
   // watchdog de 12 s: cuenta sólo mientras el loop podría correr (pestaña en segundo plano o hero tapado no caen a estático)
@@ -759,7 +764,7 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
       return;
     }
     if (dtMs > 250 || document.hidden || vid.hi) { aq.n = 0; aq.sum = 0; return; }
-    if (t <= 6 || Qs.forced) return;                        // el arranque (compilación, latido) no cuenta
+    if (t - tAdapt0 <= 6 || Qs.forced) return;              // el arranque (compilación, latido) no cuenta
     aq.n++; aq.sum += dtMs;
     if (aq.n < (aq.first ? 60 : 120)) return;
     aq.first = false;
@@ -855,9 +860,14 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
       .then(async (c) => {
         if (!c || ctl.disposed || S.dead) return;
         c.place({ yT: lay.yT, railZ: RAIL_Z, aboutPos: lay.endPos, aboutLook: lay.endLook });
-        await c.warm();
+        // pestaña directa (D-04): primero la vitrina sola; el resto del pasillo se compila con la galería ya viva
+        await c.warm({ first: direct });
         if (ctl.disposed || S.dead) return;
         corr = c; corrPost = 2; applyDust();
+        if (direct) {
+          const rest = () => { if (!ctl.disposed && !S.dead) c.warm().then(() => { if (!ctl.disposed) ctl.info.t.corridorRest = Math.round(performance.now() - t0); }, () => {}); };
+          if (typeof requestIdleCallback === 'function') requestIdleCallback(rest, { timeout: 1500 }); else setTimeout(rest, 300);
+        }
         ctl.info.neg = c.info;
         ctl.info.t.corridor = Math.round(performance.now() - t0);
         console.info('[senal] corridor ready in', ctl.info.t.corridor, 'ms');
@@ -1003,7 +1013,8 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
 
     U.ignite.value = S.ign(t);
     U.pulse.value = S.pulse(t);
-    if (corr) corrIn = corrIn > 0.999 ? 1 : S.damp(corrIn, 1, 6, dt);
+    // pestaña directa (D-04): el pasillo entra entero en su primer cuadro (debajo del póster: no hay fundido que mirar)
+    if (corr) corrIn = corrIn > 0.999 || (direct && !galIn) ? 1 : S.damp(corrIn, 1, 6, dt);
     // pestaña (D-01, 2026-12-02): la galería entró entera → route-scene.ts retira el póster del primer cuadro
     if (route && !galIn && corr && corrIn > 0.98 && (route.ext === false || stk || netTried)) { galIn = true; if (S.onGallery) S.onGallery(); }
     updateGallery(gal.p);

@@ -368,17 +368,25 @@ export async function buildCorridor({ renderer, scene, camera, scenePass, S, ctl
     try { return renderer.compileAsync(target, cam, targetScene); } finally { if (get) { if (own) rc.get = get; else delete rc.get; } }
   }
 
-  /** Precalentado: compila los materiales (sin dibujar) con todo visible. */
-  async function warm() {
+  /** Precalentado: compila los materiales (sin dibujar) con todo visible.
+      first (pestaña directa, D-04 2026-12-02): sólo la vitrina y lo de la raíz; el resto del pasillo (la sala de Video,
+      el polvo del tramo final) queda fuera de esta pasada y lo compila un warm() completo después, con la galería ya
+      viva (scene.js). La sala es casi toda la compilación y la pestaña /proyectos la ve recién en su salida. */
+  async function warm({ first = false } = {}) {
     const prevVis = group.visible;
     group.visible = true;
-    proj.warm(true);
+    if (!first) proj.warm(true);
     vit.warm(true);
+    // first: los hijos del pasillo que no son la vitrina se ocultan durante el armado de la lista (y vuelven antes del await)
+    const rest = first ? group.children.filter((o) => o !== vit.group).map((o) => [o, o.visible]) : [];
+    rest.forEach(([o]) => { o.visible = false; });
+    const out = new Set();
+    rest.forEach(([o]) => o.traverse((x) => out.add(x)));
     const culled = [];
     // toda la escena, visible y sin culling (no sólo el pasillo): lo que vive en la raíz y en este momento está oculto o
     // fuera del cuadro (el cabezal del riel, las capas del About, la figura) también se dibuja con el post del pasillo
     // (en la entrada a Projects y en Video), con este mismo contexto de render
-    scene.traverse((o) => { if (o.isMesh || o.isSprite || o.isGroup) { culled.push([o, o.frustumCulled, o.visible]); o.frustumCulled = false; o.visible = true; } });
+    scene.traverse((o) => { if (!out.has(o) && (o.isMesh || o.isSprite || o.isGroup)) { culled.push([o, o.frustumCulled, o.visible]); o.frustumCulled = false; o.visible = true; } });
     ctl.corrStage = 'compile';
     // compileAsync arma la lista en forma síncrona: todo lo que se tocó se restaura ANTES del await (si no, un frame del
     // loop podía dibujar el post dentro de la textura que él mismo lee). Ojo: en three 0.186 los nodos se arman DESPUÉS,
@@ -393,8 +401,9 @@ export async function buildCorridor({ renderer, scene, camera, scenePass, S, ctl
     finally {
       renderer.setRenderTarget(prevRT);
       culled.forEach(([o, f, v]) => { o.frustumCulled = f; o.visible = v; });
+      rest.forEach(([o, v]) => { o.visible = v; });
       group.visible = prevVis;
-      proj.warm(false);
+      if (!first) proj.warm(false);
       vit.warm(false);
     }
     // tope de 4 s (WebGL 2 con la pestaña oculta no termina nunca); lo que falte compila en el primer frame

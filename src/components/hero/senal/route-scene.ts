@@ -24,7 +24,16 @@ export type RouteSceneOpts = {
   warp?: (du: number) => number;
   /** false: sin Stack / Experience / Contact */
   ext?: boolean;
+  /** D-04 (design-critic 2026-12-02): la pestaña arranca directo en la galería, sin la intro de la señal (estrellas que
+      encienden, recta que se escribe): el reloj de la señal arranca ya encendido y la escena arma primero sólo la vitrina.
+      La usa la pestaña con póster (/proyectos): el póster se retira apenas la galería está, no ~3,5 s después. */
+  direct?: boolean;
 };
+
+/** D-04: cuánto lleva encendida la señal en el primer cuadro de una pestaña directa. Pasado T_R0 + 1,6 s el encendido
+    (ign) está entero y pasado T_START + 1 / SPEED (3,53 s) el cabezal ya dio una vuelta: la traza está escrita entera,
+    como en el vivo cuando el menú llega a la sección. */
+const DIRECT_T = 4;
 
 /** ≥ 1024, sin reduced motion ni ?static: la misma decisión que GALLERY_SCRIPT tomaba en la home antes de pintar */
 export const sceneWanted = () =>
@@ -75,6 +84,11 @@ function makeNoise(root: HTMLElement) {
 export function initRouteScene(root: HTMLElement, opts: RouteSceneOpts): () => void {
   const S: Senal = createSignal(location.search);
   S.uMax = opts.uMax;
+  if (opts.direct) {
+    // el reloj arranca DIRECT_T s atrás y la traza se escribe entera de una vez (de a 1/60 s, como la escribiría el loop)
+    S.t0 = performance.now() - DIRECT_T * 1000;
+    for (let t = S.T_START, end = S.now(); t <= end; t += 1 / 60) S.write(t, 0);
+  }
   (window as unknown as { SENAL: unknown }).SENAL = S;
   const wide = matchMedia('(min-width: 1024px)');
   const cleanups: Array<() => void> = [];
@@ -160,7 +174,7 @@ export function initRouteScene(root: HTMLElement, opts: RouteSceneOpts): () => v
     import('./scene')
       .then(({ bootScene }) => {
         if (cancelled || !after || S.dead || disposeScene) return;
-        const scene = bootScene({ S, root, after, assetBase: '/senal/', route: { land: opts.land, u0: opts.u0 ?? 0, uMax: opts.uMax, ext: opts.ext ?? false, warp: opts.warp } });
+        const scene = bootScene({ S, root, after, assetBase: '/senal/', route: { land: opts.land, u0: opts.u0 ?? 0, uMax: opts.uMax, ext: opts.ext ?? false, warp: opts.warp, direct: !!opts.direct } });
         disposeScene = scene.dispose;
       })
       .catch((e: unknown) => { if (!cancelled) S.goStatic('scene import: ' + (e instanceof Error ? e.message : String(e))); });
