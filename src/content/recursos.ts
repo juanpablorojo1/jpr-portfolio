@@ -18,6 +18,12 @@ export type Recurso = {
 export const RECURSOS_PATH = '/recursos';
 
 export const RECURSOS: readonly Recurso[] = [
+  { slug: 'conector', resumen: 'Los 5 conectores que más le suman a Claude (Perplexity, Firecrawl, PostHog, Playwright y Composio): qué hace cada uno, cuánto cuesta y el prompt para instalarlos en Claude Code.', palabra: 'CONECTOR', fecha: '2026-12-01' },
+  { slug: 'clonar', resumen: 'La Replica skill: once skills gratis de Claude que estudian una app, la rehacen con tu código, la prueban y le arreglan lo que odian sus usuarios.', palabra: 'CLONAR', fecha: '2026-12-01' },
+  { slug: 'clase', resumen: 'Tu agente de IA en WhatsApp por la vía oficial: la Cloud API de Meta, el webhook, el atajo del MCP de Meta y el prompt para armar el agente con Claude Code.', palabra: 'CLASE', fecha: '2026-12-01' },
+  { slug: 'youtube', resumen: 'La YouTube agent skill: once skills gratis de Claude para tu canal, con guiones, títulos y miniaturas, comentarios, plan semanal y qué funciona en tu rubro.', palabra: 'YOUTUBE', fecha: '2026-12-01' },
+  { slug: 'setup', resumen: 'Ootto, el conector pago para que Claude arme reels y los programe en Instagram cuando vos aprobás: precios, cómo se conecta y los prompts.', palabra: 'SETUP', fecha: '2026-12-01' },
+  { slug: 'firecrawl', resumen: 'Firecrawl en Claude para investigar con fuentes de verdad: el setup, qué es Alexandria y 10 casos de uso con el prompt para copiar.', palabra: 'FIRECRAWL', fecha: '2026-12-01' },
   { slug: 'founder', resumen: 'La Founder Skill: once skills gratis de Claude que prueban tu negocio antes de lanzarlo, con un directorio que te pone nota y un panel de clientes simulados.', palabra: 'FOUNDER', fecha: '2026-11-26' },
   { slug: 'agente', resumen: 'Coucou, el compañero gratis y de código abierto para tus agentes de IA: aprobás los permisos de Claude Code desde la muesca o el celular.', palabra: 'AGENTE', fecha: '2026-11-26' },
   { slug: 'motion', resumen: 'Cómo hacer un reel animado con Claude Code y Remotion: qué instalar, los prompts para el personaje y las escenas, cómo pedir correcciones y música libre.', palabra: 'MOTION', fecha: '2026-11-24' },
