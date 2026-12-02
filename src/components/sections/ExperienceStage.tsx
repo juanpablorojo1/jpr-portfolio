@@ -27,6 +27,7 @@ import {
 import { idleTask, lazySet, setBatch } from '../../lib/idle';
 import './experience-senal.css';
 import { capShiftPx } from '../hero/senal/capShift';
+import { routeLand } from '../hero/senal/route-scene';
 
 gsap.registerPlugin(SplitText);
 
@@ -89,8 +90,13 @@ export default function ExperienceStage() {
       // aterrizaje del About (el mismo L que usa la cámara) y v0: u en que Experience entra por abajo
       let land = 1, v0 = NaN;
       const measure = () => {
-        const hz = document.querySelector<HTMLElement>('.transition-zone[data-section="hero"]');
-        land = Math.max(1, (hz?.parentElement?.offsetTop ?? 0) + (hz?.offsetHeight ?? 0)) + capShiftPx();   // Capacitaciones (C1): + su alto (capShift.ts)
+        // pestaña /experiencia (route-scene.ts): el mismo L que la escena de la pestaña
+        const rl = zone.hasAttribute('data-route-zone') ? routeLand() : null;
+        if (rl != null) land = rl;
+        else {
+          const hz = document.querySelector<HTMLElement>('.transition-zone[data-section="hero"]');
+          land = Math.max(1, (hz?.parentElement?.offsetTop ?? 0) + (hz?.offsetHeight ?? 0)) + capShiftPx();   // Capacitaciones (C1): + su alto (capShift.ts)
+        }
         const prev = zone.previousElementSibling as HTMLElement | null;
         const top = prev ? prev.getBoundingClientRect().bottom + scrollY : NaN;
         v0 = (top - land) / innerHeight - 1;

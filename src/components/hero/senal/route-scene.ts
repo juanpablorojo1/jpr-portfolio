@@ -49,6 +49,15 @@ export function flowTop(zone: HTMLElement): number {
   return top;
 }
 
+/** /[locale]/experiencia (2026-12-02): el aterrizaje L de las secciones de la home (StackStage, ExperienceStage) en una
+    pestaña con escena, en las mismas unidades que la home: el scroll en que el guion valdría u = 0. La zona con
+    data-route-land llega por abajo en u = data-route-u0 (el land() de RouteSceneHost). null fuera de una pestaña. */
+export function routeLand(): number | null {
+  const z = document.querySelector<HTMLElement>('[data-route-land]');
+  if (!z) return null;
+  return flowTop(z) - innerHeight - Number(z.dataset.routeU0 || 0) * innerHeight;
+}
+
 /** grano de película: el mismo ruido BMP de 128 px que hero-controller (var(--noise) en .grain) */
 function makeNoise(root: HTMLElement) {
   const N = 128, row = N * 3, off = 54, size = off + row * N;

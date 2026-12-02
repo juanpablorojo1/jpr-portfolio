@@ -25,6 +25,7 @@ import {
 import { idleTask, lazySet, setBatch } from '../../lib/idle';
 import './stack-senal.css';
 import { capShiftPx } from '../hero/senal/capShift';
+import { routeLand } from '../hero/senal/route-scene';
 
 gsap.registerPlugin(SplitText);
 
@@ -69,6 +70,9 @@ export default function StackStage() {
       // L: el aterrizaje del About (el mismo que usa la cámara: trig.end = alto de la zona del hero)
       let land = 1;
       const measure = () => {
+        // pestaña /experiencia (route-scene.ts): el mismo L que la escena de la pestaña
+        const rl = zone.hasAttribute('data-route-zone') ? routeLand() : null;
+        if (rl != null) { land = rl; return; }
         const hz = document.querySelector<HTMLElement>('.transition-zone[data-section="hero"]');
         land = Math.max(1, (hz?.parentElement?.offsetTop ?? 0) + (hz?.offsetHeight ?? 0)) + capShiftPx();   // Capacitaciones (C1): + su alto (capShift.ts)
       };

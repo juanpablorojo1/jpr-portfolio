@@ -1,4 +1,5 @@
 /* /[locale]/experiencia: en la home publicada Stack llegaba a mitad de página; en la pestaña es lo primero, así que
-   arranca debajo del menú fijo (navbar.css: 64 px < 900, 80 px desde 900 en reposo). Nada más cambia de las secciones. */
-.xp-route { padding-top: 64px; }
-@media (min-width: 900px) { .xp-route { padding-top: 80px; } }
+   arranca debajo del menú fijo (navbar.css: 64 px < 900, 80 px desde 900 en reposo). Es un hermano en el flujo y no un
+   padding de main: flowTop (route-scene.ts) suma los hermanos anteriores de la zona para el guion de la escena. */
+.xp-gap { height: 64px; }
+@media (min-width: 900px) { .xp-gap { height: 80px; } }
