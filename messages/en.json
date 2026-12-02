@@ -261,7 +261,7 @@
     "headline": "Frame by Frame",
     "intro_click": "Click to play with sound.",
     "intro_tap": "Tap to play with sound.",
-    "note": "Claude Code agents edit, animate and render each piece in Remotion. Music and SFX for B6 and KIBBO were finished in CapCut. The three product reels start from iPhone footage; the MRI explainer and the model comparison are 100% AI-made.",
+    "note": "AI post-production: Claude Code agents edit, animate and render each piece in Remotion; music and SFX for B6 and KIBBO were finished in CapCut. The three product reels start from iPhone footage; the MRI explainer and the model comparison are 100% AI-made.",
     "stack_label": "Stack",
     "stack": ["Claude Code", "Remotion", "React Three Fiber", "Three.js", "faster-whisper", "edge-tts", "Python / NumPy audio", "FFmpeg", "CapCut"],
     "play": "Play",
@@ -279,7 +279,6 @@
     "resume": "Resume the videos",
     "sound": "Video sound",
     "sound_short": "Sound",
-    "fullscreen": "Watch “{title}” full screen",
     "items": {
       "leex_bids_demo": {
         "eyebrow": "LEEX · Product demo",

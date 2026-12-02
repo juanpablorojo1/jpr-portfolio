@@ -261,7 +261,7 @@
     "headline": "Cuadro por cuadro",
     "intro_click": "Hacé clic para reproducir con sonido.",
     "intro_tap": "Tocá para reproducir con sonido.",
-    "note": "Agentes de Claude Code editan, animan y renderizan cada pieza en Remotion. La música y los SFX de B6 y KIBBO se terminaron en CapCut. Los tres reels de producto parten de tomas filmadas con iPhone; el explicativo de resonancia y la comparación de modelos están hechos 100 % con IA.",
+    "note": "Posproducción con IA: agentes de Claude Code editan, animan y renderizan cada pieza en Remotion; la música y los SFX de B6 y KIBBO se terminaron en CapCut. Los tres reels de producto parten de tomas filmadas con iPhone; el explicativo de resonancia y la comparación de modelos son 100% IA.",
     "stack_label": "Stack",
     "stack": ["Claude Code", "Remotion", "React Three Fiber", "Three.js", "faster-whisper", "edge-tts", "Audio en Python / NumPy", "FFmpeg", "CapCut"],
     "play": "Reproducir",
@@ -279,7 +279,6 @@
     "resume": "Reanudar los videos",
     "sound": "Sonido del video",
     "sound_short": "Sonido",
-    "fullscreen": "Ver «{title}» en pantalla completa",
     "items": {
       "leex_bids_demo": {
         "eyebrow": "LEEX · Demo de producto",

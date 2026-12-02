@@ -399,23 +399,13 @@ export default function VideosStage({ inTab = false }: { inTab?: boolean }) {
               {t('sound')}
             </button>
           </div>
-          {/* sitio v2 (U4): qué es el video de frente, abajo a la izquierda, fuera de la imagen (nunca texto sobre los videos);
-              el crédito CC BY de la incubadora va debajo mientras está al frente */}
-          <div className="fv-now" key={fItem.id}>
-            <p className="fv-now-k" aria-hidden="true">
-              {t(`items.${fItem.id}.eyebrow`)}
-              <span className="fv-now-d">{fItem.duration}</span>
-              {fItem.audioLang !== 'none' && <span className="fv-now-d">{t(fItem.audioLang === 'es' ? 'audio_es' : 'audio_en')}</span>}
+          {fItem.creditHref && (
+            <p className="fv-credit">
+              {t.rich(`items.${fItem.id}.credit`, {
+                license: (chunks) => <a href={fItem.creditHref} target="_blank" rel="noopener noreferrer license">{chunks}</a>,
+              })}
             </p>
-            <p className="fv-now-t" aria-hidden="true">{fTitle}</p>
-            {fItem.creditHref && (
-              <p className="fv-credit">
-                {t.rich(`items.${fItem.id}.credit`, {
-                  license: (chunks) => <a href={fItem.creditHref} target="_blank" rel="noopener noreferrer license">{chunks}</a>,
-                })}
-              </p>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </section>

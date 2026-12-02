@@ -65,17 +65,17 @@
   /* la cara de frente bajo el puntero: el clic pausa o reanuda (scene.js pone fv-hot en <html>) */
   html.fv-hot .fv-ring[data-on] .fv-drag:not(.is-drag) { cursor: pointer; }
 
-  .fv-ctrl, .fv-acts, .fv-now {
+  .fv-ctrl, .fv-acts, .fv-credit {
     position: absolute; bottom: max(4.2vh, 30px);
     opacity: 0; transform: translateY(12px);
     transition: opacity .5s var(--ease-out), transform .9s var(--ease-out);
   }
-  .fv-ring[data-on] .fv-ctrl, .fv-ring[data-on] .fv-acts, .fv-ring[data-on] .fv-now { opacity: 1; transform: none; }
+  .fv-ring[data-on] .fv-ctrl, .fv-ring[data-on] .fv-acts, .fv-ring[data-on] .fv-credit { opacity: 1; transform: none; }
   .fv-ctrl { left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 16px; }
   .fv-acts { right: var(--pad); display: flex; align-items: center; gap: 6px; }
   .fv-pos {
     margin: 0; min-width: 5.2em; text-align: center;
-    font: 11.5px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: rgba(232, 228, 222, .72);
+    font: 10.5px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: rgba(232, 228, 222, .62);
     text-shadow: 0 0 2px rgba(0, 0, 0, .95), 0 1px 14px rgba(0, 0, 0, .85);
   }
   /* índice en tono pleno con el cuadrado rojo, como Projects / Stack / Experience */
@@ -109,8 +109,8 @@
   /* pausa y sonido: discretos (mono, sin relleno) */
   .fv-tgl {
     display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; pointer-events: none;
-    border: 1px solid transparent; background: none; color: rgba(232, 228, 222, .74); cursor: pointer;
-    font: 11px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase;
+    border: 1px solid transparent; background: none; color: rgba(232, 228, 222, .62); cursor: pointer;
+    font: 10.5px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase;
     text-shadow: 0 0 2px rgba(0, 0, 0, .95), 0 1px 14px rgba(0, 0, 0, .85);
     transition: color .25s var(--ease-out), border-color .25s var(--ease-out);
   }
@@ -123,24 +123,9 @@
   .fv-snd[aria-pressed="true"] .fv-bars i:nth-child(2) { height: 12px; }
   .fv-snd[aria-pressed="true"] .fv-bars i:nth-child(3) { height: 5px; }
 
-  /* qué es el video de frente (sitio v2, U4): rótulo mono + título en Barlow, abajo a la izquierda, fuera de la imagen.
-     Entra con un fundido corto en cada cambio (key = id del video) */
-  .fv-now {
-    left: var(--pad); max-width: min(27vw, 400px);
-    text-shadow: 0 0 2px rgba(0, 0, 0, .95), 0 1px 14px rgba(0, 0, 0, .85);
-  }
-  .fv-ring[data-on] .fv-now { animation: fv-now-in .6s var(--ease-out); }
-  @keyframes fv-now-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .fv-now-k {
-    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 8px;
-    font: 11px/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(232, 228, 222, .72);
-  }
-  .fv-now-d { color: rgba(232, 228, 222, .6); letter-spacing: .12em; }
-  .fv-now-t { margin: 0; font: 600 clamp(17px, 1.2vw, 21px)/1.25 var(--font-ui), sans-serif; color: #fff; text-wrap: balance; }
-
   /* crédito CC BY del video de frente (sólo la incubadora lo lleva) */
   .fv-credit {
-    margin: 10px 0 0;
+    left: var(--pad); max-width: min(30vw, 420px); margin: 0;
     font: 10.5px/1.55 var(--mono); letter-spacing: .04em; color: rgba(232, 228, 222, .62);
     text-shadow: 0 0 2px rgba(0, 0, 0, .95), 0 1px 14px rgba(0, 0, 0, .85);
   }
@@ -162,6 +147,5 @@
 }
 
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
-  .fv-label, .fv-btn, .fv-btn > span::before, .fv-tgl, .fv-ctrl, .fv-acts, .fv-now, .fv-front img { transition: none; }
-  .fv-ring[data-on] .fv-now { animation: none; }
+  .fv-label, .fv-btn, .fv-btn > span::before, .fv-tgl, .fv-ctrl, .fv-acts, .fv-credit, .fv-front img { transition: none; }
 }
