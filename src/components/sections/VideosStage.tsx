@@ -41,7 +41,7 @@ const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-r
 const LAST_OUT = GAL_DWELLS[GAL_DWELLS.length - 1][1];
 const fvVitWanted = (u: number) => u > LAST_OUT + 0.45 && u < FBF_OFF + 0.45;
 
-export default function VideosStage({ inTab = false }: { inTab?: boolean }) {
+export default function VideosStage() {
   const t = useTranslations('videos');
   const ref = useRef<HTMLElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -269,8 +269,8 @@ export default function VideosStage({ inTab = false }: { inTab?: boolean }) {
         // Juan (2026-10-15, opción a): el título se ve al llegar y se funde recién cuando el 16:9 se abre
         const wo = live && S ? (S.fbf.wide || 0) > 0.3 : null;
         if (wo !== wideOpenRef) { wideOpenRef = wo; setWideOpen(wo); }
-        // sitio v2: en una pestaña el guion tiene tope (S.uMax: /videos se sostiene en la estadía). Pasado el tope, los
-        // controles y el rótulo se guían por el scroll real (sube el colofón) y no por el guion detenido
+        // sitio v2: en una pestaña el guion tiene tope (S.uMax: /videos, FBF_END). Pasado el tope, los controles y el
+        // rótulo se guían por el scroll real (sube el pie de la pestaña) y no por el guion detenido
         const uRaw = (scrollY - land) / innerHeight;
         const u = live && S ? (S.uMax != null && uRaw > S.uMax ? uRaw : S.state.gal) : uRaw;
         const wantChrome = fbfChromeWanted(u);
@@ -339,9 +339,7 @@ export default function VideosStage({ inTab = false }: { inTab?: boolean }) {
       <div className="fv-stage">
         {/* el 16:9 abierto ocupa el margen izquierdo: el título se aparta (videos-senal.css). Con la escena viva, sólo
             mientras está abierto (al llegar con un horizontal de frente el título se ve); sin escena, con el horizontal */}
-        {/* D-01 (sitio v2): en la pestaña el rótulo es el mismo titular de la intro, en chico y en una línea: el título
-            «aterriza» en el tambor en vez de cambiar de nombre */}
-        <p className={inTab ? 'fv-label fv-label--tab' : 'fv-label'} aria-hidden="true" data-land={(wideOpen ?? fItem.width > fItem.height) ? '' : undefined}><span className="fv-dot" />{inTab ? t('page.h1') : t('label')}</p>
+        <p className="fv-label" aria-hidden="true" data-land={(wideOpen ?? fItem.width > fItem.height) ? '' : undefined}><span className="fv-dot" />{t('label')}</p>
         <h2 id="fv-h" className="sr-only">{t('headline')}</h2>
 
         <div

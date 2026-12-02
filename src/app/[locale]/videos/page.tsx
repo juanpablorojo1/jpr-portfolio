@@ -9,8 +9,9 @@ import { VIDEOS } from '../../../lib/content';
 import { SITE_URL } from '../../../lib/site';
 import type { Locale } from '../../../lib/person';
 
-/* /[locale]/videos (sitio v2): la sección Video de la home publicada, por ahora sin la escena (escritorio: las tarjetas
-   de siempre sin escena; teléfono: el Tambor en CSS 3D). El Tambor 3D sobre la escena por ruta lo monta U4. */
+/* /[locale]/videos: la sección Video de la home publicada (origin/master 47fe979), tal cual, en su pestaña (VideosView).
+   El H1 de la pestaña va sólo para lectores de pantalla (el nombre de la pestaña): la sección del vivo abre con su
+   rótulo «Motion y video». */
 
 type Props = { params: { locale: string } };
 
@@ -60,6 +61,7 @@ export default async function VideosPage({ params: { locale } }: Props) {
       <a href="#content" className="skip-link">{t('skip_to_content')}</a>
       <Navbar route="videos" />
       <main id="content">
+        <h1 className="sr-only">{t('video')}</h1>
         <VideosView />
       </main>
       <SiteFoot />

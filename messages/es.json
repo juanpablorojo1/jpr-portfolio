@@ -315,11 +315,6 @@
       }
     },
     "page": {
-      "kicker": "{n} videos",
-      "h1": "Cuadro por cuadro",
-      "lede": "Reels de producto para LEEX y KIBBO, piezas de motion y explicativos, hechos con agentes de Claude Code.",
-      "scroll": "Bajá",
-      "more": "Cómo están hechos",
       "meta_title": "Videos de producto y motion con IA | Juan Pablo Rojo",
       "meta_description": "Reels de producto para LEEX y KIBBO, piezas de motion y explicativos, hechos con agentes de Claude Code en Remotion e HyperFrames."
     }
@@ -426,27 +421,84 @@
     "label": "Experiencia",
     "work_label": "Trabajo",
     "items": [
-      { "year": "ago. 2026–presente", "company": "LEEX", "role": "Automatización con IA, sitio web y bot de consultas", "description": "Desarrollo el Sistema de Licitaciones: barre los portales de compras públicas, clasifica cada licitación por categoría de producto y arma un borrador de veredicto con evidencia citada, que firma una persona de Ventas. Creo proyectos en Claude Cowork, agentes de IA para ventas y producto, y bases de datos de producto con embeddings. Hice leexmedical.com, en vivo desde noviembre de 2026, y el bot de consultas que atiende por WhatsApp y desde la consulta del sitio. Optimizo campañas de Google Ads y Meta." },
-      { "year": "ago. 2026–presente", "company": "KIBBO", "role": "Sitio web, contenido y agentes de IA", "description": "Hice kibbo.io en español e inglés para SEO y GEO (búsqueda con IA). Produzco contenido asistido por IA, incluido un reel de producto, y opero agentes de IA para generar leads." },
-      { "year": "2026–presente", "company": "Eleven Estudio Digital", "role": "Sitios, agentes de IA y contenido para empresas", "description": "Hago sitios, agentes de IA y contenido para empresas. El trabajo corre sobre un pipeline de agentes por etapa (discovery, estrategia, marca, desarrollo y QA) que armé con la Claude API, con revisión humana en cada punto de control." },
-      { "year": "2026–presente", "company": "Fruitlosophy · Rufus", "role": "Capacitaciones en Claude para equipos de empresas", "description": "Capacité al equipo de Fruitlosophy en Claude Code para automatizar planillas, PDFs, facturas, remitos y stock, y a personas de ventas y producto, finanzas y RR. HH. de Rufus, cada una con sus propias tareas. Clases en vivo, una por semana, con una entrega entre clases." },
-      { "year": "Actualidad", "company": "ICARO", "role": "Docente del curso «IA Aplicada y Automatización»", "description": "Doy clases para gente que no programa sobre conectores, búsqueda web con validación, privacidad, pedidos claros, archivos y dashboards, y skills." },
-      { "year": "mar.–jul. 2024", "company": "Sanatorio Allende S.A.", "role": "Pasantía de Ingeniería Biomédica", "description": "Mantenimiento correctivo y preventivo de equipamiento médico en UTI de adultos y pediátrica, quirófano e internación, bajo estándares de la Joint Commission (JCI). Equipos: desfibriladores (Philips/Feas), monitores multiparamétricos, bombas de infusión (Braun), mesas de cirugía (Steris), incubadoras (Medix/Atom), balón IABP Datascope, endoscopios, monitores fetales, ECG/SpO2/capnografía. Calibraciones con Fluke. Trazabilidad de inventario en Neovero CMMS." },
-      { "year": "jul.–dic. 2023", "company": "UNC", "role": "Ayudante de cátedra de Fisiología Humana", "description": "Preparé y di clases de apoyo de Fisiología Humana para alumnos de ingeniería, y tuve a cargo un grupo de estudio de más de 15 alumnos." },
-      { "year": "2023/24 · 2024/25 (dos temporadas)", "company": "Big Bear Mountain Resort", "role": "Alquiler y mantenimiento de equipos", "description": "Alquiler de equipos, mantenimiento técnico de rutina y atención al público, en un entorno de trabajo solo en inglés." }
+      {
+        "year": "ago. 2026–presente",
+        "company": "LEEX",
+        "role": "Especialista en automatización",
+        "description": "Automatizo con IA los flujos de licitaciones. Creo proyectos en Claude Cowork, agentes de IA para ventas y producto, bases de datos de producto con embeddings y bases de datos de los equipos para usar con IA generativa. Desarrollo webs SEO/GEO y agentes para generar leads, y optimizo campañas de Google Ads y Meta."
+      },
+      {
+        "year": "ago. 2026–presente",
+        "company": "KIBBO",
+        "role": "AI Engineer",
+        "description": "Desarrollé kibbo.io en español e inglés para SEO y GEO (búsqueda con IA). Produzco contenido asistido por IA y opero agentes de IA para generar leads."
+      },
+      {
+        "year": "2026–presente",
+        "company": "Eleven Estudio Digital",
+        "role": "Fundador",
+        "description": "Fundé y dirijo una agencia web y de IA para empresas. Construí su pipeline de agentes sobre Claude API, que cubre discovery, estrategia, marca, desarrollo y QA."
+      },
+      {
+        "year": "mar.–jul. 2024",
+        "company": "Sanatorio Allende S.A.",
+        "role": "Pasante de Ingeniería Biomédica",
+        "description": "Mantenimiento correctivo y preventivo de equipamiento médico en UTI de adultos y pediátrica, quirófano e internación, bajo estándares de la Joint Commission (JCI). Equipos: desfibriladores (Philips/Feas), monitores multiparamétricos, bombas de infusión (Braun), mesas de cirugía (Steris), incubadoras (Medix/Atom), balón IABP Datascope, endoscopios, monitores fetales, ECG/SpO2/capnografía. Calibraciones con Fluke. Trazabilidad de inventario en Neovero CMMS."
+      },
+      {
+        "year": "jul.–dic. 2023",
+        "company": "UNC · Facultad de Ciencias Exactas, Físicas y Naturales",
+        "role": "Ayudante de Cátedra, Fisiología Humana",
+        "description": "Preparé y di clases de apoyo de Fisiología Humana para alumnos de ingeniería, y tuve a cargo un grupo de estudio de más de 15 alumnos."
+      },
+      {
+        "year": "2023/24 · 2024/25",
+        "company": "Big Bear Mountain Resort",
+        "role": "Técnico de alquiler de equipos",
+        "description": "Alquiler de equipos, mantenimiento técnico de rutina y atención al público en Big Bear Lake, California, en un entorno de trabajo solo en inglés."
+      }
     ],
     "education_label": "Educación",
     "education": [
-      { "year": "2020–2026", "institution": "Universidad Nacional de Córdoba", "degree": "Ingeniería Biomédica", "detail": "Tesis entregada, defensa pendiente: «Sistema de Soporte a la Decisión Clínica basado en Deep Learning para la Detección de Fracturas en Radiografías de Muñeca Pediátrica» (TraumaVision AI)" },
-      { "year": "2026", "institution": "Anthropic Claude Academy", "degree": "Certificaciones en Claude API, Claude Code, MCP, AI Fluency y equipos humano-agente", "detail": "" },
-      { "year": "2023", "institution": "Coursera / Universidad de Michigan", "degree": "Especialización Applied Data Science with Python", "detail": "" },
-      { "year": "B2", "institution": "Inglés", "degree": "Curso en Eastbourne (Reino Unido) y dos temporadas de trabajo en California", "detail": "" }
+      {
+        "year": "2020–2026",
+        "institution": "Universidad Nacional de Córdoba",
+        "degree": "Ingeniería Biomédica",
+        "detail": "Tesis entregada, defensa pendiente · Promedio 7,45/10 · Sin aplazos"
+      },
+      {
+        "year": "2026",
+        "institution": "Anthropic Claude Academy",
+        "degree": "11 certificaciones",
+        "detail": "Claude API · Claude Code · MCP · AI Fluency · Equipos humano-agente"
+      },
+      {
+        "year": "2023",
+        "institution": "Coursera / Universidad de Michigan",
+        "degree": "Especialización Applied Data Science with Python",
+        "detail": ""
+      }
     ],
     "recognition_label": "Reconocimientos",
     "recognition": [
-      { "year": "2026", "institution": "AI Founders Lab", "degree": "Finalista con TraumaVision AI", "detail": "Organizado por Endeavor y Amazon Web Services (AWS)" },
-      { "year": "2026", "institution": "Emprende U", "degree": "Semifinalista con TraumaVision AI", "detail": "Concurso nacional de emprendimientos estudiantiles" },
-      { "year": "2025", "institution": "Rocking the Industry (RTS Group)", "degree": "1.er puesto con el equipo Algarroba LID", "detail": "Hackathon industrial: agentes con supervisión humana para el control de sensores en una central nuclear" }
+      {
+        "year": "2026",
+        "institution": "AI Founders Lab",
+        "degree": "Finalista · TraumaVision AI",
+        "detail": "Organizado por Endeavor y Amazon Web Services (AWS)"
+      },
+      {
+        "year": "2026",
+        "institution": "Emprende U 2026",
+        "degree": "Semifinalista · TraumaVision AI",
+        "detail": "Concurso nacional de emprendimientos estudiantiles"
+      },
+      {
+        "year": "2025",
+        "institution": "Rocking the Industry (RTS Group)",
+        "degree": "1er puesto · Equipo Algarroba LID",
+        "detail": "Hackathon industrial · 150 equipos multidisciplinarios"
+      }
     ],
     "page": {
       "meta_title": "Experiencia y formación | Juan Pablo Rojo",
