@@ -1,0 +1,4 @@
+/* /[locale]/experiencia: en la home publicada Stack llegaba a mitad de página; en la pestaña es lo primero, así que
+   arranca debajo del menú fijo (navbar.css: 64 px < 900, 80 px desde 900 en reposo). Nada más cambia de las secciones. */
+.xp-route { padding-top: 64px; }
+@media (min-width: 900px) { .xp-route { padding-top: 80px; } }

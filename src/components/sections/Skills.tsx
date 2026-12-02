@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import StackBadge from '../ui/StackBadge';
-import StackStage from './StackStage';
 import { whenNoGallery } from '../../lib/idle';
 import { phoneReveal } from '../../lib/phoneMotion';
 import './stack-phone.css';
@@ -14,8 +14,11 @@ import './stack-phone.css';
 // Below 1024 (2026-10-14, mobile-senal): phone design in stack-phone.css (.skm-*): the layers as a vertical list, one
 // per group, threaded by the red line (SVG) with a node at each layer; staggered entrance (phoneMotion).
 // Phone-only pieces are display:none outside the < 1024 block.
+// scene={false} (/[locale]/experiencia, 2026-12-01): no StackStage at all, only .sk-classic (the tab has no scene).
 
-export default function Skills() {
+const StackStage = dynamic(() => import('./StackStage'));
+
+export default function Skills({ scene = true }: { scene?: boolean }) {
   const t = useTranslations('skills');
   const sectionRef = useRef<HTMLElement>(null);
   const clustersRef = useRef<HTMLDivElement>(null);
@@ -179,7 +182,7 @@ export default function Skills() {
         </div>
       </div>
     </section>
-    <StackStage />
+    {scene && <StackStage />}
     </div>
   );
 }

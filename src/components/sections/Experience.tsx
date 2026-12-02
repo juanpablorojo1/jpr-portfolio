@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import ExperienceStage from './ExperienceStage';
 import { whenNoGallery } from '../../lib/idle';
 import { phoneReveal } from '../../lib/phoneMotion';
 import './experience-phone.css';
@@ -15,6 +15,9 @@ import './experience-phone.css';
 // Below 1024 (2026-10-14, mobile-senal): phone design in experience-phone.css (.exm-*). The vertical ECG becomes an SVG
 // trace in the gutter of the roles, drawn by the scroll (short scrub, no pin) with one beat per role; the beat lights
 // its role when the trace front passes it. Phone-only pieces are display:none outside the < 1024 block.
+// scene={false} (/[locale]/experiencia, 2026-12-01): no ExperienceStage at all, only .ex-classic (the tab has no scene).
+
+const ExperienceStage = dynamic(() => import('./ExperienceStage'));
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
@@ -42,7 +45,7 @@ type EducationItem = {
   detail: string;
 };
 
-export default function Experience() {
+export default function Experience({ scene = true }: { scene?: boolean }) {
   const t = useTranslations('experience');
   const sectionRef = useRef<HTMLElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
@@ -434,7 +437,7 @@ export default function Experience() {
         </div>
       </div>
     </section>
-    <ExperienceStage />
+    {scene && <ExperienceStage />}
     </div>
   );
 }
