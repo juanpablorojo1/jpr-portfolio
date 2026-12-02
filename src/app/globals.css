@@ -215,6 +215,12 @@ body {
   #hero .opacity-0 {
     opacity: 1 !important;
   }
+
+  /* Experience (functional-tester F-02, 2026-12-01): el cargo trae su estado inicial inline (clip-path, Experience.tsx)
+     y con reduced motion GSAP no corre, así que en escritorio quedaba tapado. A cualquier ancho, no sólo < 1024. */
+  #experience .timeline-role {
+    clip-path: none !important;
+  }
 }
 
 /* Film grain overlay — premium texture */

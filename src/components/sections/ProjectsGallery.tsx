@@ -227,6 +227,27 @@ export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, lee
       };
       section.addEventListener('focusin', onFocusIn);
 
+      // functional-tester F-01 (2026-12-01): los deep links /proyectos#pj-NN (el CTA de la home a #pj-02, las anclas viejas
+      // ya remapeadas por la home) apuntan a las fichas del apilado, que con la galería está oculto: el navegador no se
+      // mueve. Acá #pj-01…05 van a la estadía de su laptop (mismo orden: Projects.tsx y GAL_PROJECTS; el mismo destino
+      // que el foco de teclado) y #pj-06…07 a su ficha en «Más proyectos» (pjx-). Salto directo, sin animar. Sin galería
+      // (reduced motion, ?static, sin GPU) el apilado está a la vista y el ancla nativa ya llega.
+      const goHash = () => {
+        const m = /^#pj-0(\d)$/.exec(location.hash);
+        if (!m || !zone.hasAttribute('data-gallery')) return;
+        const n = Number(m[1]);
+        if (n >= 1 && n <= GAL_DWELLS.length) {
+          if (openK >= 0) closeCase(true);
+          measure();
+          const [d0, d1] = GAL_DWELLS[n - 1];
+          window.scrollTo({ top: land + ((d0 + d1) / 2) * innerHeight, behavior: 'instant' as ScrollBehavior });
+        } else {
+          document.getElementById(`pjx-0${n}`)?.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior });
+        }
+      };
+      const hashRaf = requestAnimationFrame(goHash);
+      addEventListener('hashchange', goHash);
+
       const tick = () => {
         if (!zone.hasAttribute('data-gallery')) return;
         const raw = (scrollY - land) / innerHeight;
@@ -321,6 +342,8 @@ export default function ProjectsGallery({ traumavision, eleven, kibbo, leex, lee
         section.removeEventListener('pointerover', onViewOver);
         section.removeEventListener('click', onClose);
         section.removeEventListener('focusin', onFocusIn);
+        cancelAnimationFrame(hashRaf);
+        removeEventListener('hashchange', goHash);
         if (openK >= 0) closeCase(true);
         if (S) { S.neg.tags = []; S.neg.open = -1; }
         offSignal();
