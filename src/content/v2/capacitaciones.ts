@@ -73,9 +73,11 @@ const LOGOS = {
   icaro: { src: '/logos/clientes/icaro-unc.webp', width: 1002, height: 96 },
 } as const;
 
+// geo P2-4 (2026-12-02): el destino final, sin el 301 a www (curl -L: fruitlosophy.com → www.fruitlosophy.com/,
+// rufusocial.com → www.rufusocial.com/). Igual que la home (inicio/Capacitaciones.tsx).
 const URLS = {
-  fruitlosophy: 'https://fruitlosophy.com',
-  rufus: 'https://rufusocial.com',
+  fruitlosophy: 'https://www.fruitlosophy.com',
+  rufus: 'https://www.rufusocial.com',
   icaro: 'https://icaro.org.ar/producto/ia-aplicada-automatizacion/',
 } as const;
 

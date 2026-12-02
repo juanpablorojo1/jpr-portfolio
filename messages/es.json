@@ -361,7 +361,7 @@
       "scroll": "Bajá",
       "more": "Cómo están hechos",
       "meta_title": "Videos de producto y motion con IA | Juan Pablo Rojo",
-      "meta_description": "Reels de producto para LEEX y KIBBO, piezas de motion y explicativos. Agentes de Claude Code editan, animan y renderizan cada pieza en Remotion."
+      "meta_description": "Reels de producto para LEEX y KIBBO, piezas de motion y explicativos, hechos con agentes de Claude Code en Remotion e HyperFrames."
     }
   },
   "skills": {
@@ -711,9 +711,5 @@
       "copyright": "© 2026 Juan Pablo Rojo",
       "place": "Córdoba, Argentina"
     }
-  },
-  "meta": {
-    "title": "Juan Pablo Rojo — Ingeniería Biomédica · IA aplicada",
-    "description": "Capacito equipos en Claude y construyo sitios, bots y automatizaciones con IA para empresas. Estudié Ingeniería Biomédica en la UNC. Córdoba, Argentina."
   }
 }

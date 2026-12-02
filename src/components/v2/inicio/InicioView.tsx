@@ -12,12 +12,12 @@ import './inicio-motion.css';
    «Sí, pasala al sitio»). Reemplaza a la home editorial de v2 (components/v2/home) en /es y /en.
    Todo es Server Component (geo B-02): el texto sale en el HTML del servidor y el CSS no oculta nada; los estados
    iniciales de las animaciones los pone GSAP (gsap.from / fromTo) al montar. Único cliente por ahora: <Fog> (una por
-   sección con niebla: skills, prem, capa, fin; un solo contexto WebGL).
+   sección con niebla: hoy, prem, capa, fin; un solo contexto WebGL).
    Copy: messages/*.json → inicio.* (textual de la maqueta). El párrafo «quién es» y la meta: content/v2/home.ts.
 
    Secciones e ids (las anclas de la home vieja siguen acá, ver HASH_SCRIPT en app/[locale]/page.tsx):
      01 #hero               Hero «Cámara 3D»              (Hero.tsx)            data-hn="hero"
-     02 #skills             Qué hago hoy                  (Hoy.tsx)             data-hn="hoy"
+     02 #hoy                Qué hago hoy                  (Hoy.tsx)             data-hn="hoy"
      03 #reconocimientos    Reconocimientos               (Reconocimientos.tsx) data-hn="prem"
      04 #capa               Capacitaciones en Claude      (Capacitaciones.tsx)  data-hn="capa"
      05 #contact            Cierre (#about = el párrafo)  (Cierre.tsx)          data-hn="fin"

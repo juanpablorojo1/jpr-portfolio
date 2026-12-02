@@ -23,7 +23,7 @@ const PAGE_LINES: Record<string, PageLine & { en?: PageLine }> = {
     en: { name: 'Training (English)', text: CAP_V2.en.serviceDescription },
   },
   '/proyectos': { name: 'Proyectos', text: 'TraumaVision AI, el Sistema de Licitaciones LEEX, los sitios leexmedical.com y kibbo.io, el bot de consultas de LEEX y Eleven: qué hizo y con qué.' },
-  '/videos': { name: 'Videos', text: 'reels de producto para LEEX y KIBBO, piezas de motion y explicativos. Agentes de Claude Code editan, animan y renderizan cada pieza en Remotion.' },
+  '/videos': { name: 'Videos', text: 'Reels de producto para LEEX y KIBBO, piezas de motion y explicativos, hechos con agentes de Claude Code en Remotion e HyperFrames.' },
   '/experiencia': { name: 'Experiencia', text: 'qué hizo en LEEX, KIBBO, Eleven, Sanatorio Allende y la UNC, donde estudió Ingeniería Biomédica. Finalista de AI Founders Lab, semifinalista de Emprende U.' },
   [RECURSOS_PATH]: { name: 'Recursos', text: RECURSOS_PAGE.llms },
 };

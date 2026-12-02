@@ -2,11 +2,12 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import Script from 'next/script';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
+import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '../../../i18n';
 import { SITE_URL } from '../../lib/site';
 import { jsonLdString, personJsonLd, type Locale } from '../../lib/person';
+import { HOME } from '../../content/v2/home';
 import '../globals.css';
 
 // Fuentes locales (public/fonts, las mismas woff2 que la maqueta «Señal»), mismas variables CSS de siempre.
@@ -47,9 +48,10 @@ export const viewport: Viewport = {
 
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
   const isEn = locale === 'en';
-  const t = await getTranslations({ locale, namespace: 'meta' });
-  const title = t('title');
-  const description = t('description');
+  // Por defecto, la meta aprobada de la home (content/v2/home.ts; cada página pisa la suya con routeMetadata). geo N-03
+  // (2026-12-02): antes salía de messages/*.json → meta, con el título viejo «Ingeniería Biomédica · IA aplicada», y
+  // como el provider de abajo recibe todos los messages, ese texto viajaba en el payload de cada página.
+  const { title, description } = (HOME[locale as Locale] ?? HOME.en).meta;
   const siteUrl = SITE_URL;
 
   return {

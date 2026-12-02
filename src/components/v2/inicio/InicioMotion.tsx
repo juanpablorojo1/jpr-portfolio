@@ -13,7 +13,7 @@
    - Orden: los ScrollTrigger se crean en el orden del DOM (hero, hoy, prem, capa con su pin, fin), así los que están
      debajo del pin de 04 se miden con su espacio ya sumado y los de arriba no se mueven.
    - useGSAP revierte el contexto al desmontar (tweens, ScrollTriggers, pin, SplitText y estilos en línea).
-   - Anclas (/es#contact, #about, #skills; también el «Contacto» del menú desde otras pestañas) y recarga por debajo
+   - Anclas (/es#contact, #about, #hoy; también el «Contacto» del menú desde otras pestañas) y recarga por debajo
      del pin: ver keepScroll. */
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
@@ -29,7 +29,7 @@ gsap.registerPlugin(useGSAP);
 const OK = '(prefers-reduced-motion: no-preference)';
 
 /** QA functional-tester F-01 y F-03 (2026-12-01). El pin de 04 suma ~1,4 vistas de alto recién cuando monta el motion:
-    - F-01, anclas (/es#contact, #about, #skills; también el «Contacto» del menú desde otras pestañas): con
+    - F-01, anclas (/es#contact, #about, #hoy; también el «Contacto» del menú desde otras pestañas): con
       `scroll-behavior: smooth` en html el navegador arranca el scroll al fragmento en suave y el primer
       ScrollTrigger.refresh (que hace scrollTo) lo corta a ~10 px: la página quedaba en el hero.
     - F-03, recarga por debajo del pin: el navegador restaura el scroll antes de que exista el pin-spacer, con el

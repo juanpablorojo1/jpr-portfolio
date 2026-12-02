@@ -49,7 +49,7 @@ El orden recomendado es: board, competitors, consumer, pricing, offer, cfo, mark
 
 ## Lo que me pasó a mí
 
-Le pasé mis capacitaciones de IA para pymes. El directorio me puso 5, 4 y 6 sobre 10, y el marco de Hormozi me marcó que estaba vendiendo un curso y no un resultado. De 10 compradores simulados, ninguno compró, y 4 dijeron «ya pagué un curso que nadie terminó». Lo que cambio: mostrar horas ahorradas, no clases.
+Le pasé mis capacitaciones de IA para empresas. El directorio me puso 5, 4 y 6 sobre 10, y el marco de Hormozi me marcó que estaba vendiendo un curso y no un resultado. De 10 compradores simulados, ninguno compró, y 4 dijeron «ya pagué un curso que nadie terminó». Lo que cambio: mostrar horas ahorradas, no clases.
 
 Si lo querés probar con tu negocio y no sabés por dónde arrancar, escribime.
 

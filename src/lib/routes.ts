@@ -19,14 +19,16 @@ export type SiteRoute = {
 };
 
 export const SITE_ROUTES: readonly SiteRoute[] = [
-  { path: '', locales: ['en', 'es'], updated: '2026-11-28', priority: 1, changeFrequency: 'monthly' },
-  // Pestañas del sitio v2 (2026-11-28): ES + EN con el mismo slug (Capacitaciones EN publicada en U7, geo M1-A).
-  { path: '/capacitaciones', locales: ['es', 'en'], updated: '2026-11-28', priority: 0.9, changeFrequency: 'monthly' },
-  { path: '/proyectos', locales: ['en', 'es'], updated: '2026-11-28', priority: 0.8, changeFrequency: 'monthly' },
-  { path: '/videos', locales: ['en', 'es'], updated: '2026-11-28', priority: 0.7, changeFrequency: 'monthly' },
-  { path: '/experiencia', locales: ['en', 'es'], updated: '2026-11-28', priority: 0.8, changeFrequency: 'monthly' },
-  // Recursos (2026-11-24): índice + una página por guía del bot de @jrojo.ia, solo ES.
-  { path: RECURSOS_PATH, locales: ['es'], updated: '2026-11-24', priority: 0.8, changeFrequency: 'weekly' },
+  // Home noche + pestañas (integración de la rama home-noche, 2026-12-02; geo P2-3).
+  { path: '', locales: ['en', 'es'], updated: '2026-12-02', priority: 1, changeFrequency: 'monthly' },
+  // Pestañas del sitio v2: ES + EN con el mismo slug (Capacitaciones EN publicada en U7, geo M1-A).
+  { path: '/capacitaciones', locales: ['es', 'en'], updated: '2026-12-02', priority: 0.9, changeFrequency: 'monthly' },
+  { path: '/proyectos', locales: ['en', 'es'], updated: '2026-12-02', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/videos', locales: ['en', 'es'], updated: '2026-12-02', priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/experiencia', locales: ['en', 'es'], updated: '2026-12-02', priority: 0.8, changeFrequency: 'monthly' },
+  // Recursos: índice + una página por guía del bot de @jrojo.ia, solo ES. El índice cambia cuando se suma una guía:
+  // su fecha es la de la guía más nueva (geo P2-3: quedaba en 2026-11-24 aunque ya listaba las 6 guías del 30/11).
+  { path: RECURSOS_PATH, locales: ['es'], updated: RECURSOS.reduce((d, r) => (r.fecha > d ? r.fecha : d), '2026-11-24'), priority: 0.8, changeFrequency: 'weekly' },
   ...RECURSOS.map((r) => ({
     path: `${RECURSOS_PATH}/${r.slug}`, locales: ['es'] as const, updated: r.fecha, priority: 0.7, changeFrequency: 'monthly' as const,
   })),

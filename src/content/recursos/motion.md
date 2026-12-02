@@ -54,7 +54,7 @@ Cuando esté, pedile: «renderizá el video final en MP4».
 
 Para Instagram usá música libre, porque los temas comerciales pueden quedar silenciados: por ejemplo la biblioteca de Kevin MacLeod (incompetech.com, pide poner su nombre en la descripción) o Pixabay Music. Pedile a Claude que la baje bajo la voz, para que se te entienda.
 
-## Para una pyme
+## Para una empresa
 
 Con esto podés sacar un video explicativo por semana (cómo se usa tu producto, una novedad, una respuesta a lo que más te preguntan) sin pagarle a un editor. El primero lleva un rato; los siguientes reusan el mismo personaje y salen mucho más rápido.
 

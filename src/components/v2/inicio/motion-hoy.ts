@@ -58,7 +58,7 @@ export function hoyHover(sec: HTMLElement, ctx: gsap.Context): () => void {
   const offs: Array<() => void> = [];
 
   const glowTo = (c: HTMLElement, k: number, s: number) => {
-    const F = getFog('skills');
+    const F = getFog('hoy');
     if (!F) return;
     F.follow = false;
     const b = c.getBoundingClientRect();
@@ -70,7 +70,7 @@ export function hoyHover(sec: HTMLElement, ctx: gsap.Context): () => void {
     });
   };
   const glowOff = () => {
-    const F = getFog('skills');
+    const F = getFog('hoy');
     if (!F) return;
     F.follow = true;
     gsap.to(F, { k: 1, s: 0.75, duration: 0.8 });
@@ -140,7 +140,7 @@ export function hoyHover(sec: HTMLElement, ctx: gsap.Context): () => void {
 
   return () => {
     offs.forEach((f) => f());
-    const F = getFog('skills');
+    const F = getFog('hoy');
     if (F) F.follow = true;
   };
 }

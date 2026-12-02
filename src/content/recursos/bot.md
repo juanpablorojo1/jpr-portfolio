@@ -1,4 +1,4 @@
-# BOT · Qué modelo usar para el bot de una pyme
+# BOT · Qué modelo usar para el bot de una empresa
 
 Juan Pablo Rojo · @jrojo.ia
 

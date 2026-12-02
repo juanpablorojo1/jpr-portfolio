@@ -47,7 +47,7 @@ Todas las skills leen un archivo `voice.md` con cómo hablás. Copiá la plantil
 - `/yt-chapters`: capítulos a partir de la transcripción, con las reglas de YouTube.
 - `/yt-audit`: revisa el canal entero y te deja UN arreglo, no veinte.
 
-## Para una pyme
+## Para una empresa
 
 No hace falta ser youtuber. Si tenés un canal con videos de producto o tutoriales, empezá por `/yt-plan` (qué publicar con el tiempo que tenés) y `/yt-package` (que el título y la miniatura se entiendan). Los números de las skills son guías, no promesas: el propio autor aclara que la nota del gancho no predice las vistas.
 

@@ -2,8 +2,9 @@ import { Fragment } from 'react';
 import { getTranslations } from 'next-intl/server';
 import Fog from './Fog';
 
-/* 02 · «Qué hago hoy» (maqueta noche-5). Server Component; la niebla es el único cliente (<Fog id="skills" />).
-   id="skills": el ancla de la home vieja (HASH_SCRIPT de la page) cae acá.
+/* 02 · «Qué hago hoy» (maqueta noche-5). Server Component; la niebla es el único cliente (<Fog id="hoy" />).
+   id="hoy" (geo P1-2, 2026-12-02): antes era id="skills", pero el #skills de la home vieja era el Stack, que ahora vive
+   en /experiencia#skills; el HASH_SCRIPT de la page lo manda allá.
    Ganchos para motion:
      [data-hn-line-draw]  la recta roja bajo el encabezado (CSS: scaleX(1), origen a la izquierda; el motion la trae de 0)
      [data-hn-h2]         el H2 (en la maqueta entra con yPercent:60 + opacity)
@@ -14,7 +15,7 @@ import Fog from './Fog';
                           text-shadow). Si el motion lo hace por letras con SplitText, que ponga data-hn-roll="js" en la
                           columna: el CSS se apaga (y SplitText por palabras/letras con revert() al terminar, geo I-09)
      [data-hn-more] / [data-hn-ar]  el link y su flecha (en hover la flecha sale por la derecha y entra por la izquierda)
-   Hover de la niebla hacia la columna: getFog('skills') (./fog-engine.ts). */
+   Hover de la niebla hacia la columna: getFog('hoy') (./fog-engine.ts). */
 
 type Col = { num: string; title: string; text: string; items: string[]; more: string };
 
@@ -40,8 +41,8 @@ export default async function Hoy({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: 'inicio.hoy' });
   const cols = t.raw('cols') as Col[];
   return (
-    <section id="skills" className="hn-sec hn-hoy" data-hn="hoy" aria-labelledby="hn-hoy-h">
-      <Fog id="skills" />
+    <section id="hoy" className="hn-sec hn-hoy" data-hn="hoy" aria-labelledby="hn-hoy-h">
+      <Fog id="hoy" />
       <div className="hn-head">
         <div>
           <p className="hn-k"><b>{t('num')}</b> — {t('kicker')}</p>
