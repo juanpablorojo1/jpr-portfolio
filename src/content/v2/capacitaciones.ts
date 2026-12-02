@@ -1,8 +1,12 @@
-/* /[locale]/capacitaciones (sitio v2, 2026-11-28). Copy textual de
-   clients/jpr-portfolio/contenido/2026-11-28-v2/capacitaciones.md (commit 1e1b44a4) y su meta de pestanas-y-meta.md §3.
-   Juan 2026-11-28: «la pestaña de capacitaciones también la vas a hacer desde cero». Sin programas ni catálogo, sin la
-   carrera: solo lo que dice el copy aprobado. Los logos son los mismos archivos oficiales de public/logos/clientes/
-   (fuente de cada uno en content/capacitaciones.ts). */
+/* /[locale]/capacitaciones, dirección «C, Bento» (maqueta aprobada 2026-12-01:
+   clients/jpr-portfolio/maquetas/2026-11-29-noche-5/ct2/c.src.html; Juan: «Pasala al sitio»).
+   Copy ES: el de la maqueta, que sale de clients/jpr-portfolio/contenido/2026-11-28-v2/capacitaciones.md (sin «sobre todo
+   pymes», con «12 semanas · 33 inscriptos»). Copy EN: la columna EN de ese archivo; lo que la maqueta agrega y no tiene
+   columna EN (rótulos, botones, textos de las mini animaciones) queda en ES marcado con `// TODO-EN` hasta que llegue
+   contenido/2026-12-01-capacitaciones-en.md (copywriter).
+   Este archivo es la única fuente del copy de la pestaña (los messages/*.json no tienen nada de Capacitaciones; el
+   content/capacitaciones.ts viejo sólo lo usa el pie de /recursos). Los logos son los archivos oficiales de
+   public/logos/clientes/ (los mismos bytes que usa la maqueta). */
 
 import type { Locale } from '../../lib/person';
 
@@ -10,31 +14,52 @@ export type CapClient = {
   slug: string;
   name: string;
   url: string;
-  /** dominio visible en el link */
-  domain: string;
   text: string;
-  logo: { src: string; width: number; height: number; /** altura óptica relativa (1 = Rufus) */ k: number };
+  logo: { src: string; width: number; height: number };
+  /** ICARO: «12 semanas · 33 inscriptos» (contador) */
+  nums?: { value: number; label: string }[];
 };
+
+/** texto con un tramo en negrita en el medio */
+type Rich = { pre: string; b: string; post: string };
 
 export type CapCopy = {
   meta: { title: string; description: string };
   label: string;
-  /** H1 aprobado (2026-11-23), en dos tramos: el segundo va en rojo, como el titular de la home */
-  h1: [string, string];
-  lede: string;
-  cta: string;
-  what: { h2: string; text: string };
-  topicsH2: string;
-  topics: { title: string; text: string }[];
-  formatH2: string;
-  /** cada punto: la parte en negrita y el resto */
-  format: { strong: string; rest: string }[];
-  clientsH2: string;
-  clientsLinkSr: string;
-  clients: CapClient[];
-  teacher: { h2: string; text: string };
-  close: { h2: string; text: string };
-  /** JSON-LD (tercera persona, no visible) */
+  h1: string;
+  lede: Rich;
+  heroCta: string;
+  /** los tres satélites que orbitan el titular */
+  sats: [string, string, string];
+  trustLabel: string;
+  what: { label: string; text: string };
+  topics: { label: string; h2: string; aside: string; items: { id: string; title: string; text: string }[] };
+  /** textos de las mini animaciones de las tarjetas, tal cual la maqueta */
+  demo: {
+    prompt: string;
+    done: string;
+    sheetHead: [string, string, string];
+    sheetRows: [string, string][];
+    task: string;
+    agent: string;
+    ready: string;
+    ask: string;
+    skill: string;
+    predicts: string;
+    real: string;
+    validated: string;
+    week: string[];
+    klass: string;
+    delivery: string;
+    keep: string;
+  };
+  format: { label: string; h2: string; items: { title: string; text: string }[] };
+  clients: { label: string; h2: string; aside: string; goTo: string; newTab: string; items: CapClient[] };
+  teacher: { label: string; h2: string; text: Rich; cta: string; place: string };
+  close: { label: string; h2: string; text: string; cta: string };
+  /** asunto del mailto */
+  subject: string;
+  /** JSON-LD (tercera persona, no visible) y llms.txt */
   serviceType: string;
   serviceDescription: string;
   audience: string;
@@ -42,12 +67,40 @@ export type CapCopy = {
 };
 
 const LOGOS = {
-  fruitlosophy: { src: '/logos/clientes/fruitlosophy-logo-blanco.png', width: 1200, height: 180, k: 1.12 },
-  rufus: { src: '/logos/clientes/rufus.svg', width: 119, height: 22, k: 1 },
-  icaro: { src: '/logos/clientes/icaro-unc.webp', width: 1002, height: 96, k: 0.74 },
+  fruitlosophy: { src: '/logos/clientes/fruitlosophy-logo-blanco.png', width: 1200, height: 180 },
+  rufus: { src: '/logos/clientes/rufus.svg', width: 119, height: 22 },
+  icaro: { src: '/logos/clientes/icaro-unc.webp', width: 1002, height: 96 },
 } as const;
 
-export const CAP_SUBJECT = 'Quiero capacitar a mi equipo';
+const URLS = {
+  fruitlosophy: 'https://fruitlosophy.com',
+  rufus: 'https://rufusocial.com',
+  icaro: 'https://icaro.org.ar/producto/ia-aplicada-automatizacion/',
+} as const;
+
+/* Las anclas de los 6 temas del /es/capacitaciones publicado: un link viejo a /es/capacitaciones#agentes-y-flujos sigue
+   saltando al tema (geo m4). */
+const TOPIC_IDS = ['claude-code-desde-cero', 'planillas-pdfs-y-facturas', 'conectar-tus-herramientas', 'agentes-y-flujos', 'pedidos-y-skills', 'datos-con-criterio'] as const;
+
+/* Textos de las mini animaciones: iguales en los dos idiomas hasta que llegue la traducción (TODO-EN en EN). */
+const DEMO_ES: CapCopy['demo'] = {
+  prompt: 'creá el proyecto de mi equipo',
+  done: '✓ proyecto creado · CLAUDE.md',
+  sheetHead: ['Archivo', 'Tipo', 'Estado'],
+  sheetRows: [['Remitos', 'PDF'], ['Facturas', 'PDF'], ['Stock', 'Planilla']],
+  task: 'Tarea',
+  agent: 'Agente',
+  ready: 'Listo',
+  ask: '«armá el reporte de la semana…»',
+  skill: '/reporte-semanal',
+  predicts: 'La IA predice',
+  real: 'Dato real',
+  validated: 'validado por vos ✓',
+  week: ['L', 'M', 'M', 'J', 'V'],
+  klass: 'Clase',
+  delivery: 'Entrega',
+  keep: 'agente',
+};
 
 const ES: CapCopy = {
   meta: {
@@ -56,52 +109,78 @@ const ES: CapCopy = {
       'Capacito equipos y empresas en Claude: Claude Code, planillas, PDFs, facturas, agentes y flujos. Fruitlosophy y Rufus ya confiaron. Docente en ICARO.',
   },
   label: 'Capacitaciones',
-  h1: ['Capacito equipos y empresas en', 'automatización e inteligencia artificial'],
-  lede:
-    'Doy capacitaciones en Claude (Claude Code, Cowork y la app de escritorio) a empresas. Trabajamos sobre las tareas reales de tu equipo: los ejemplos de clase se arman sobre tu negocio y cada persona practica con su propio trabajo.',
-  cta: 'Escribime',
+  h1: 'Capacito equipos y empresas en automatización e inteligencia artificial',
+  lede: {
+    pre: 'Doy capacitaciones en ',
+    b: 'Claude',
+    post: ' a empresas. Trabajamos sobre las tareas reales de tu equipo: los ejemplos de clase se arman sobre tu negocio y cada persona practica con su propio trabajo.',
+  },
+  heroCta: 'Capacitar a mi equipo',
+  sats: ['Claude Code', 'Cowork', 'App de escritorio'],
+  trustLabel: 'Quiénes ya confiaron en mí',
   what: {
-    h2: 'Qué son',
-    text:
-      'Son cursos en vivo para que tu equipo use Claude en su trabajo de todos los días. Enseño lo necesario para que, después del curso, cada persona arme sus propias automatizaciones. Yo muestro en clase; ustedes practican y deciden.',
+    label: 'Qué son',
+    text: 'Son cursos en vivo para que tu equipo use Claude en su trabajo de todos los días. Enseño lo necesario para que, después del curso, cada persona arme sus propias automatizaciones.',
   },
-  topicsH2: 'De qué son las capacitaciones',
-  topics: [
-    { title: 'Claude Code desde cero', text: 'Cómo funciona Claude Code, para qué sirve cada herramienta y cómo se crea un proyecto. Es la base de todo lo demás.' },
-    { title: 'Planillas, PDFs y facturas', text: 'Lo que hoy se hace a mano todas las semanas: planillas, PDFs, facturas, remitos y stock. Se automatiza sobre los archivos con los que el equipo ya trabaja.' },
-    { title: 'Conectar tus herramientas', text: 'Claude integrado con otras plataformas, como Google Sheets y Gmail, para que lea y arme la información donde ya está.' },
-    { title: 'Agentes y flujos', text: 'Cómo se crea un agente, cómo se arma un flujo de trabajo y cuándo conviene repartir una tarea entre varios agentes.' },
-    { title: 'Pedidos y skills', text: 'Lo que cambia el resultado no es la herramienta: es la claridad del pedido. Y lo que pedís siempre igual, lo guardás en una skill.' },
-    { title: 'Datos con criterio', text: 'La IA predice. Los conectores y la web le dan datos reales, y vos validás lo que devuelve y elegís qué le das.' },
-  ],
-  formatH2: 'Cómo es una capacitación',
-  format: [
-    { strong: 'En vivo, una vez por semana.', rest: ' Yo muestro en clase; ustedes practican afuera.' },
-    { strong: 'Una entrega entre clase y clase', rest: ', sobre el trabajo real de cada uno.' },
-    { strong: 'Soporte para dudas', rest: ', personalizado, mientras dura el curso.' },
-    { strong: 'Herramientas que quedan', rest: ', como agentes, para seguir usándolas después.' },
-  ],
-  clientsH2: 'Quiénes ya confiaron en mí',
-  clientsLinkSr: 'se abre en una pestaña nueva',
-  clients: [
-    {
-      slug: 'fruitlosophy', name: 'Fruitlosophy', url: 'https://fruitlosophy.com', domain: 'fruitlosophy.com', logo: LOGOS.fruitlosophy,
-      text: 'Fruitlosophy lleva fruta y snacks a las oficinas de otras empresas. Capacité a su equipo en Claude Code para automatizar planillas, PDFs, facturas, remitos y stock: cómo funciona Claude Code, cómo se crea un proyecto, cómo se integra con Google Sheets y cómo se arma un agente y un flujo de trabajo.',
-    },
-    {
-      slug: 'rufus', name: 'Rufus', url: 'https://rufusocial.com', domain: 'rufusocial.com', logo: LOGOS.rufus,
-      text: 'Rufus es una agencia creativa. Capacité en Claude a personas de ventas y producto, finanzas y RR. HH., cada una con sus propias tareas y con ejemplos armados sobre el negocio de la agencia.',
-    },
-    {
-      slug: 'icaro-unc', name: 'ICARO (UNC)', url: 'https://icaro.org.ar/producto/ia-aplicada-automatizacion/', domain: 'icaro.org.ar', logo: LOGOS.icaro,
-      text: 'Soy docente del curso «IA Aplicada y Automatización» de ICARO, de la UNC. Es un curso para gente que no programa: doy clases sobre conectores, búsqueda web con validación, privacidad, pedidos claros, archivos y dashboards, y skills.',
-    },
-  ],
+  topics: {
+    label: 'Temas',
+    h2: 'De qué son las capacitaciones',
+    aside: '6 temas · se arman sobre tu negocio',
+    items: [
+      { id: TOPIC_IDS[0], title: 'Claude Code desde cero', text: 'Cómo funciona Claude Code, para qué sirve cada herramienta y cómo se crea un proyecto. Es la base de todo lo demás.' },
+      { id: TOPIC_IDS[1], title: 'Planillas, PDFs y facturas', text: 'Lo que hoy se hace a mano todas las semanas: planillas, PDFs, facturas, remitos y stock. Se automatiza sobre los archivos con los que el equipo ya trabaja.' },
+      { id: TOPIC_IDS[2], title: 'Conectar tus herramientas', text: 'Claude integrado con otras plataformas, como Google Sheets y Gmail, para que lea y arme la información donde ya está.' },
+      { id: TOPIC_IDS[3], title: 'Agentes y flujos', text: 'Cómo se crea un agente, cómo se arma un flujo de trabajo y cuándo conviene repartir una tarea entre varios agentes.' },
+      { id: TOPIC_IDS[4], title: 'Pedidos y skills', text: 'Lo que cambia el resultado no es la herramienta: es la claridad del pedido. Y lo que pedís siempre igual, lo guardás en una skill.' },
+      { id: TOPIC_IDS[5], title: 'Datos con criterio', text: 'La IA predice. Los conectores y la web le dan datos reales, y vos validás lo que devuelve y elegís qué le das.' },
+    ],
+  },
+  demo: DEMO_ES,
+  format: {
+    label: 'Formato',
+    h2: 'Cómo es una capacitación',
+    items: [
+      { title: 'En vivo, una vez por semana', text: 'Yo muestro en clase; ustedes practican afuera.' },
+      { title: 'Una entrega entre clase y clase', text: 'Sobre el trabajo real de cada uno.' },
+      { title: 'Soporte para dudas', text: 'Personalizado, mientras dura el curso.' },
+      { title: 'Herramientas que quedan', text: 'Como agentes, para seguir usándolas después.' },
+    ],
+  },
+  clients: {
+    label: 'Clientes',
+    h2: 'Quiénes ya confiaron en mí',
+    aside: 'Tocá un logo para ir a su sitio',
+    goTo: 'Ir al sitio de',
+    newTab: 'se abre en una pestaña nueva',
+    items: [
+      {
+        slug: 'fruitlosophy', name: 'Fruitlosophy', url: URLS.fruitlosophy, logo: LOGOS.fruitlosophy,
+        text: 'Fruitlosophy lleva fruta y snacks a las oficinas de otras empresas. Capacité a su equipo en Claude Code para automatizar planillas, PDFs, facturas, remitos y stock: cómo funciona Claude Code, cómo se crea un proyecto, cómo se integra con Google Sheets y cómo se arma un agente y un flujo de trabajo.',
+      },
+      {
+        slug: 'rufus', name: 'Rufus', url: URLS.rufus, logo: LOGOS.rufus,
+        text: 'Rufus es una agencia creativa. Capacité en Claude a personas de ventas y producto, finanzas y RR. HH., cada una con sus propias tareas y con ejemplos armados sobre el negocio de la agencia.',
+      },
+      {
+        slug: 'icaro-unc', name: 'ICARO (UNC)', url: URLS.icaro, logo: LOGOS.icaro,
+        text: 'Soy docente del curso «IA Aplicada y Automatización» de ICARO, de la UNC. Es un curso para gente que no programa: doy clases sobre conectores, búsqueda web con validación, privacidad, pedidos claros, archivos y dashboards, y skills.',
+        nums: [{ value: 12, label: 'semanas' }, { value: 33, label: 'inscriptos' }],
+      },
+    ],
+  },
   teacher: {
-    h2: 'Quién enseña',
-    text: 'Soy Juan Pablo Rojo. Capacito empresas en Claude y soy docente en ICARO (UNC). Uso estas mismas herramientas en mi propio trabajo: sitios, bots y automatizaciones con IA.',
+    label: 'Quién enseña',
+    h2: 'Juan Pablo Rojo',
+    text: {
+      pre: 'Capacito empresas en Claude y soy docente en ',
+      b: 'ICARO (UNC)',
+      post: '. Uso estas mismas herramientas en mi propio trabajo: sitios, bots y automatizaciones con IA.',
+    },
+    cta: 'Ver mi experiencia',
+    place: 'Córdoba, Argentina',
   },
-  close: { h2: 'Contame qué tareas se repiten en tu equipo.', text: 'Armamos la capacitación sobre eso.' },
+  close: { label: 'Contacto', h2: 'Contame qué tareas se repiten en tu equipo', text: 'Armamos la capacitación sobre eso.', cta: 'Escribime' },
+  subject: 'Quiero capacitar a mi equipo',
   serviceType: 'Capacitación en automatización e inteligencia artificial con Claude para empresas',
   serviceDescription:
     'Juan Pablo Rojo capacita equipos y empresas en automatización e inteligencia artificial con Claude (Claude Code, Cowork y la app de escritorio): proyectos, planillas, PDFs y facturas, conexión con Google Sheets y Gmail, agentes, flujos de trabajo y skills. Clases en vivo semanales, con una entrega entre clases y soporte para dudas. Capacitó a equipos de Fruitlosophy y Rufus, y es docente del curso «IA Aplicada y Automatización» de ICARO (UNC).',
@@ -116,52 +195,78 @@ const EN: CapCopy = {
       'I train teams and companies on Claude: Claude Code, spreadsheets, PDFs, invoices, agents, workflows. Fruitlosophy and Rufus trusted me. I teach at ICARO.',
   },
   label: 'Training',
-  h1: ['I train teams and companies in', 'automation and artificial intelligence'],
-  lede:
-    "I teach Claude (Claude Code, Cowork and the desktop app) to companies. We work on your team's real tasks: class examples are built on your business, and each person practices on their own work.",
-  cta: 'Email me',
+  h1: 'I train teams and companies in automation and artificial intelligence',
+  lede: {
+    pre: 'I teach ',
+    b: 'Claude',
+    post: " to companies. We work on your team's real tasks: class examples are built on your business, and each person practices on their own work.",
+  },
+  heroCta: 'Capacitar a mi equipo', // TODO-EN
+  sats: ['Claude Code', 'Cowork', 'Desktop app'],
+  trustLabel: 'Who has already trusted me',
   what: {
-    h2: 'What they are',
-    text:
-      'They are live courses so your team can use Claude in its day-to-day work. I teach what each person needs to build their own automations after the course. I show in class; you practice and decide.',
+    label: 'What they are',
+    text: 'They are live courses so your team can use Claude in its day-to-day work. I teach what each person needs to build their own automations after the course.',
   },
-  topicsH2: 'What the training covers',
-  topics: [
-    { title: 'Claude Code from scratch', text: 'How Claude Code works, what each tool is for and how to set up a project. It is the base for everything else.' },
-    { title: 'Spreadsheets, PDFs and invoices', text: 'What gets done by hand every week today: spreadsheets, PDFs, invoices, delivery notes and stock. It is automated on the files the team already works with.' },
-    { title: 'Connecting your tools', text: 'Claude connected to other platforms, such as Google Sheets and Gmail, so it reads and builds information where it already lives.' },
-    { title: 'Agents and workflows', text: 'How to create an agent, how to build a workflow and when it makes sense to split a task across several agents.' },
-    { title: 'Requests and skills', text: 'What changes the result is not the tool: it is how clear the request is. And what you always ask for the same way, you save as a skill.' },
-    { title: 'Data with judgment', text: 'AI predicts. Connectors and the web give it real data, and you check what it returns and choose what you give it.' },
-  ],
-  formatH2: 'How a course works',
-  format: [
-    { strong: 'Live, once a week.', rest: ' I show in class; you practice in between.' },
-    { strong: 'One assignment between classes', rest: ", on each person's real work." },
-    { strong: 'Support for questions', rest: ', one-on-one, while the course runs.' },
-    { strong: 'Tools you keep', rest: ', such as agents, to go on using afterwards.' },
-  ],
-  clientsH2: 'Who has already trusted me',
-  clientsLinkSr: 'opens in a new tab',
-  clients: [
-    {
-      slug: 'fruitlosophy', name: 'Fruitlosophy', url: 'https://fruitlosophy.com', domain: 'fruitlosophy.com', logo: LOGOS.fruitlosophy,
-      text: "Fruitlosophy delivers fruit and snacks to other companies' offices. I trained its team on Claude Code to automate spreadsheets, PDFs, invoices, delivery notes and stock: how Claude Code works, how to set up a project, how it connects to Google Sheets and how to build an agent and a workflow.",
-    },
-    {
-      slug: 'rufus', name: 'Rufus', url: 'https://rufusocial.com', domain: 'rufusocial.com', logo: LOGOS.rufus,
-      text: "Rufus is a creative agency. I trained people from sales and product, finance and HR on Claude, each on their own tasks, with examples built on the agency's business.",
-    },
-    {
-      slug: 'icaro-unc', name: 'ICARO (UNC)', url: 'https://icaro.org.ar/producto/ia-aplicada-automatizacion/', domain: 'icaro.org.ar', logo: LOGOS.icaro,
-      text: "I teach the “IA Aplicada y Automatización” (Applied AI and Automation) course at ICARO, part of UNC. It is a course for people who don't code: I teach connectors, web search with verification, privacy, clear requests, files and dashboards, and skills.",
-    },
-  ],
+  topics: {
+    label: 'Temas', // TODO-EN
+    h2: 'What the training covers',
+    aside: '6 temas · se arman sobre tu negocio', // TODO-EN
+    items: [
+      { id: TOPIC_IDS[0], title: 'Claude Code from scratch', text: 'How Claude Code works, what each tool is for and how to set up a project. It is the base for everything else.' },
+      { id: TOPIC_IDS[1], title: 'Spreadsheets, PDFs and invoices', text: 'What gets done by hand every week today: spreadsheets, PDFs, invoices, delivery notes and stock. It is automated on the files the team already works with.' },
+      { id: TOPIC_IDS[2], title: 'Connecting your tools', text: 'Claude connected to other platforms, such as Google Sheets and Gmail, so it reads and builds information where it already lives.' },
+      { id: TOPIC_IDS[3], title: 'Agents and workflows', text: 'How to create an agent, how to build a workflow and when it makes sense to split a task across several agents.' },
+      { id: TOPIC_IDS[4], title: 'Requests and skills', text: 'What changes the result is not the tool: it is how clear the request is. And what you always ask for the same way, you save as a skill.' },
+      { id: TOPIC_IDS[5], title: 'Data with judgment', text: 'AI predicts. Connectors and the web give it real data, and you check what it returns and choose what you give it.' },
+    ],
+  },
+  demo: DEMO_ES, // TODO-EN: todos los textos de las mini animaciones
+  format: {
+    label: 'Formato', // TODO-EN
+    h2: 'How a course works',
+    items: [
+      { title: 'Live, once a week', text: 'I show in class; you practice in between.' },
+      { title: 'One assignment between classes', text: "On each person's real work." },
+      { title: 'Support for questions', text: 'One-on-one, while the course runs.' },
+      { title: 'Tools you keep', text: 'Such as agents, to go on using afterwards.' },
+    ],
+  },
+  clients: {
+    label: 'Clientes', // TODO-EN
+    h2: 'Who has already trusted me',
+    aside: 'Tocá un logo para ir a su sitio', // TODO-EN
+    goTo: 'Ir al sitio de', // TODO-EN
+    newTab: 'opens in a new tab',
+    items: [
+      {
+        slug: 'fruitlosophy', name: 'Fruitlosophy', url: URLS.fruitlosophy, logo: LOGOS.fruitlosophy,
+        text: "Fruitlosophy delivers fruit and snacks to other companies' offices. I trained its team on Claude Code to automate spreadsheets, PDFs, invoices, delivery notes and stock: how Claude Code works, how to set up a project, how it connects to Google Sheets and how to build an agent and a workflow.",
+      },
+      {
+        slug: 'rufus', name: 'Rufus', url: URLS.rufus, logo: LOGOS.rufus,
+        text: "Rufus is a creative agency. I trained people from sales and product, finance and HR on Claude, each on their own tasks, with examples built on the agency's business.",
+      },
+      {
+        slug: 'icaro-unc', name: 'ICARO (UNC)', url: URLS.icaro, logo: LOGOS.icaro,
+        text: "I teach the “IA Aplicada y Automatización” (Applied AI and Automation) course at ICARO, part of UNC. It is a course for people who don't code: I teach connectors, web search with verification, privacy, clear requests, files and dashboards, and skills.",
+        nums: [{ value: 12, label: 'semanas' }, { value: 33, label: 'inscriptos' }], // TODO-EN: semanas, inscriptos
+      },
+    ],
+  },
   teacher: {
-    h2: 'Who teaches',
-    text: "I'm Juan Pablo Rojo. I train companies on Claude and teach at ICARO (UNC). I use these same tools in my own work: websites, bots and automations with AI.",
+    label: 'Who teaches',
+    h2: 'Juan Pablo Rojo',
+    text: {
+      pre: 'I train companies on Claude and teach at ',
+      b: 'ICARO (UNC)',
+      post: '. I use these same tools in my own work: websites, bots and automations with AI.',
+    },
+    cta: 'Ver mi experiencia', // TODO-EN
+    place: 'Córdoba, Argentina',
   },
-  close: { h2: 'Tell me which tasks your team repeats every week.', text: 'We build the course around them.' },
+  close: { label: 'Contact', h2: 'Tell me which tasks your team repeats every week', text: 'We build the course around them.', cta: 'Email me' },
+  subject: 'Quiero capacitar a mi equipo', // TODO-EN: asunto del mailto
   serviceType: 'Automation and artificial intelligence training with Claude for companies',
   serviceDescription:
     'Juan Pablo Rojo trains teams and companies in automation and artificial intelligence with Claude (Claude Code, Cowork and the desktop app): projects, spreadsheets, PDFs and invoices, Google Sheets and Gmail connections, agents, workflows and skills. Weekly live classes, with an assignment between classes and support for questions. He has trained teams at Fruitlosophy and Rufus, and teaches the “IA Aplicada y Automatización” course at ICARO (UNC).',
