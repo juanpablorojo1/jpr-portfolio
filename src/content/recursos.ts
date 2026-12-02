@@ -18,6 +18,11 @@ export type Recurso = {
 export const RECURSOS_PATH = '/recursos';
 
 export const RECURSOS: readonly Recurso[] = [
+  { slug: 'agente-videos', resumen: 'El agente que te arma y publica un video por día: la skill de Remotion, el conector de Blotato y el prompt para que Claude Code proponga, arme y programe tus videos cuando vos decís «dale».', palabra: 'CLAUDE / IA', fecha: '2026-12-02' },
+  { slug: 'repos', resumen: '5 repos gratis para dejar de pagar suscripciones: PPT Master, Paperclip, build-your-own-x, ECC y VoiceStudio, con el link y el pedido para instalar cada uno.', palabra: 'REPOS', fecha: '2026-12-02' },
+  { slug: 'plugins', resumen: '4 plugins para programar con Claude Code: Supabase y Vercel oficiales, Oh My Claude Code y Chrome DevTools MCP, con el comando para instalar cada uno.', palabra: 'PLUGINS', fecha: '2026-12-02' },
+  { slug: 'anuncios', resumen: 'Claude maneja tus anuncios de Meta desde WhatsApp: OpenClaw, el servidor MCP oficial de anuncios de Meta, el QR y los primeros pedidos, empezando solo con permiso de lectura.', palabra: 'ANUNCIOS', fecha: '2026-12-02' },
+  { slug: 'higgs', resumen: 'Open Higgsfield Skills: 37 skills gratis que convierten a Claude en un equipo de filmación con ComfyUI, FLUX y LTX. Cómo instalarlo y qué placa de video pide.', palabra: 'HIGGS', fecha: '2026-12-02' },
   { slug: 'conector', resumen: 'Los 5 conectores que más le suman a Claude (Perplexity, Firecrawl, PostHog, Playwright y Composio): qué hace cada uno, cuánto cuesta y el prompt para instalarlos en Claude Code.', palabra: 'CONECTOR', fecha: '2026-12-01' },
   { slug: 'clonar', resumen: 'La Replica skill: once skills gratis de Claude que estudian una app, la rehacen con tu código, la prueban y le arreglan lo que odian sus usuarios.', palabra: 'CLONAR', fecha: '2026-12-01' },
   { slug: 'clase', resumen: 'Tu agente de IA en WhatsApp por la vía oficial: la Cloud API de Meta, el webhook, el atajo del MCP de Meta y el prompt para armar el agente con Claude Code.', palabra: 'CLASE', fecha: '2026-12-01' },
