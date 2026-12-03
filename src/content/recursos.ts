@@ -18,6 +18,7 @@ export type Recurso = {
 export const RECURSOS_PATH = '/recursos';
 
 export const RECURSOS: readonly Recurso[] = [
+  { slug: 'clips', resumen: 'Tu máquina de clips virales con Claude Code: baja el directo con su chat (TwitchDownloader), busca los picos de mensajes y corta clips verticales con subtítulos. El pedido completo para pegarle.', palabra: 'CLIPS', fecha: '2026-12-03' },
   { slug: 'agente-videos', resumen: 'El agente que te arma y publica un video por día: la skill de Remotion, el conector de Blotato y el prompt para que Claude Code proponga, arme y programe tus videos cuando vos decís «dale».', palabra: 'CLAUDE / IA', fecha: '2026-12-02' },
   { slug: 'repos', resumen: '5 repos gratis para dejar de pagar suscripciones: PPT Master, Paperclip, build-your-own-x, ECC y VoiceStudio, con el link y el pedido para instalar cada uno.', palabra: 'REPOS', fecha: '2026-12-02' },
   { slug: 'plugins', resumen: '4 plugins para programar con Claude Code: Supabase y Vercel oficiales, Oh My Claude Code y Chrome DevTools MCP, con el comando para instalar cada uno.', palabra: 'PLUGINS', fecha: '2026-12-02' },
