@@ -39,11 +39,11 @@ export const urlFor = (locale: Locale, path: string) => `${SITE_URL}/${locale}${
 
 export const routeOf = (path: string) => SITE_ROUTES.find((r) => r.path === path);
 
-/** hreflang de una ruta: solo con par; x-default a EN (la raíz / redirige a /en). Sin par: undefined. */
+/** hreflang de una ruta: solo con par; x-default a ES (la raíz / redirige siempre a /es, geo C-1). Sin par: undefined. */
 export function languagesFor(route: SiteRoute): Record<string, string> | undefined {
   if (route.locales.length < 2) return undefined;
   const langs: Record<string, string> = {};
   for (const l of route.locales) langs[l] = urlFor(l, route.path);
-  langs['x-default'] = urlFor(route.locales.includes('en') ? 'en' : route.locales[0], route.path);
+  langs['x-default'] = urlFor(route.locales.includes('es') ? 'es' : route.locales[0], route.path);
   return langs;
 }

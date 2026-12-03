@@ -8,7 +8,7 @@ import es from '../../messages/es.json';
 import './globals.css';
 
 /* 404 «Señal» (U7): un monitor en línea plana con un botón que lo reanima y vuelve al inicio.
-   Toda ruta que no existe (/en/x, /es/x/y; /x redirige a /en/x) cae acá: Next sirve el not-found raíz con estado 404.
+   Toda ruta que no existe (/en/x, /es/x/y; /x redirige a /es/x) cae acá: Next sirve el not-found raíz con estado 404.
    El layout raíz no pinta <html> (lo pinta el de [locale]), así que esta página trae el suyo: idioma (del encabezado
    que pone el middleware de next-intl), fuentes, estilos y messages. Sin la escena 3D: canvas 2D (NotFoundMonitor). */
 

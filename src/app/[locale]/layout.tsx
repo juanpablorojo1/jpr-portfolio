@@ -91,8 +91,8 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
       languages: {
         'en': `${siteUrl}/en`,
         'es': `${siteUrl}/es`,
-        // La raíz / redirige (307) a /en: es la versión por defecto.
-        'x-default': `${siteUrl}/en`,
+        // La raíz / redirige (308) siempre a /es: es la versión por defecto (geo C-1).
+        'x-default': `${siteUrl}/es`,
       },
     },
   };

@@ -13,6 +13,28 @@ const nextConfig = {
   // prefijo (/capacitaciones*) sigue yendo a /es, igual que en vivo, nunca a un 404. Corre antes del middleware de next-intl.
   async redirects() {
     return [
+      // La copia de Vercel (jpr-web-mu.vercel.app) va al dominio, con el mismo path (geo C-2, 2026-12-02). Solo ese host:
+      // localhost y los previews de Vercel (otro host) no la cumplen. La raíz va directo a /es (un salto, no / → / → /es).
+      {
+        source: '/',
+        has: [{ type: 'host', value: 'jpr-web-mu.vercel.app' }],
+        destination: 'https://www.juanpablorojo.info/es',
+        permanent: true,
+      },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'jpr-web-mu.vercel.app' }],
+        destination: 'https://www.juanpablorojo.info/:path*',
+        permanent: true,
+      },
+      // La raíz va siempre a /es en un solo salto 308 (geo C-1, 2026-12-02). Corre antes del middleware de next-intl,
+      // que además ya no detecta idioma (i18n.ts).
+      { source: '/', destination: '/es', permanent: true },
+      // Reglas exactas antes de cada `:path*`: con el path vacío, Vercel agregaba la barra final y quedaba una cadena de
+      // 2 saltos (/capacitaciones → /es/capacitaciones/ → /es/capacitaciones; geo C-5, 2026-12-02).
+      { source: '/capacitaciones', destination: '/es/capacitaciones', permanent: true },
+      { source: '/en/recursos', destination: '/es/recursos', permanent: true },
+      { source: '/recursos', destination: '/es/recursos', permanent: true },
       { source: '/capacitaciones/:path*', destination: '/es/capacitaciones/:path*', permanent: true },
       // Recursos: igual, solo ES (2026-11-24)
       { source: '/en/recursos/:path*', destination: '/es/recursos/:path*', permanent: true },
