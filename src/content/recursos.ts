@@ -18,6 +18,11 @@ export type Recurso = {
 export const RECURSOS_PATH = '/recursos';
 
 export const RECURSOS: readonly Recurso[] = [
+  { slug: 'skill', resumen: 'La skill para hacer videos animados con Claude: faceless-explainer de HyperFrames, gratis y de código abierto. De un tema o un guion a escenas, voz y edición en un solo video; cómo instalarla y qué parte es paga.', palabra: 'SKILL', fecha: '2026-12-04' },
+  { slug: 'configurar-claude', resumen: 'Cinco pasos para que Claude te conozca, con los prompts exactos: la entrevista que se vuelve tus instrucciones, conectar tus apps, tu segundo cerebro en una carpeta y qué tareas automatizar con skills y tareas programadas.', palabra: 'CLAUDE', fecha: '2026-12-04' },
+  { slug: 'mini-agente', resumen: 'Coucou, el mini agente gratis que vive en tu pantalla: te avisa cuando Claude termina, aprobás sus pedidos, le arrastrás una ventana o un archivo para preguntarle, y cómo instalarlo y dejarlo a tu gusto.', palabra: 'AGENTE', fecha: '2026-12-04' },
+  { slug: 'google', resumen: 'Las 5 herramientas de Google que casi nadie usa (AI Studio, Stitch, Pomelli, Antigravity y Flow): el link oficial de cada una, para qué sirve y qué parte es gratis.', palabra: 'IA', fecha: '2026-12-04' },
+  { slug: 'diario', resumen: 'Tu diario de una página cada mañana: la tarea programada de Claude y el prompt para que lea tus fuentes y te arme una tapa en PDF, y un proyecto ya armado si preferís instalarlo.', palabra: 'DIARIO', fecha: '2026-12-04' },
   { slug: 'diseno', resumen: 'Las 3 cosas para que Claude diseñe webs que no parezcan hechas por una IA: las skills de Emil Kowalski e Impeccable, la skill Taste, y Figma MCP con Playwright.', palabra: 'DISEÑO', fecha: '2026-12-03' },
   { slug: 'clips', resumen: 'Tu máquina de clips virales con Claude Code: baja el directo con su chat (TwitchDownloader), busca los picos de mensajes y corta clips verticales con subtítulos. El pedido completo para pegarle.', palabra: 'CLIPS', fecha: '2026-12-03' },
   { slug: 'agente-videos', resumen: 'El agente que te arma y publica un video por día: la skill de Remotion, el conector de Blotato y el prompt para que Claude Code proponga, arme y programe tus videos cuando vos decís «dale».', palabra: 'CLAUDE / IA', fecha: '2026-12-02' },
