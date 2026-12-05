@@ -40,93 +40,101 @@ function typeInto(el: HTMLElement, text: string, dur: number) {
   return gsap.to(o, { n: text.length, duration: dur, ease: 'none', onUpdate: () => { el.textContent = text.slice(0, Math.round(o.n)); } });
 }
 
-/* mini animaciones de cada tarjeta (V de la maqueta), una vez que la tarjeta entra */
-const V: Record<string, (c: HTMLElement) => void> = {
+type Anims = gsap.core.Animation[];
+
+/* mini animaciones de cada tarjeta (V de la maqueta), una vez que la tarjeta entra. Cada una devuelve sus tweens y
+   timelines para poder pausarlos con la tarjeta fuera de pantalla (ver whileVisible). */
+const V: Record<string, (c: HTMLElement) => Anims | void> = {
   term: (c) => {
     const t1 = $(c, '[data-ct-type]');
     const t2 = $(c, '[data-ct-done]');
     if (!t1 || !t2) return;
     const text = t1.dataset.text ?? t1.textContent ?? '';
-    gsap.timeline({ repeat: -1, repeatDelay: 2.5 })
+    return [gsap.timeline({ repeat: -1, repeatDelay: 2.5 })
       .add(() => { t1.textContent = ''; })
       .set(t2, { opacity: 0 })
       .add(typeInto(t1, text, 1.4), 0.4)
-      .to(t2, { opacity: 1, duration: 0.4 }, '>+.4');
+      .to(t2, { opacity: 1, duration: 0.4 }, '>+.4')];
   },
   sheet: (c) => {
     const fl = $$(c, '.ct-fl i');
     const ck = $$(c, '.ct-ck');
-    gsap.timeline({ repeat: -1, repeatDelay: 2.2 })
+    return [gsap.timeline({ repeat: -1, repeatDelay: 2.2 })
       .set(fl, { scaleX: 0 }).set(ck, { opacity: 0, scale: 0.4 })
       .to(fl, { scaleX: 1, duration: 0.7, ease: 'power2.inOut', stagger: 0.35 }, 0.3)
-      .to(ck, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)', stagger: 0.35 }, 0.9);
+      .to(ck, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)', stagger: 0.35 }, 0.9)];
   },
-  conn: (c) => {
-    gsap.from($$(c, '.ct-ln'), { drawSVG: 0, duration: 1, ease: 'power2.out' });
-    gsap.fromTo($(c, '[data-d="1"]'), { attr: { cx: 70 } }, { attr: { cx: 135 }, duration: 1.3, ease: 'power1.inOut', repeat: -1, repeatDelay: 0.5 });
-    gsap.fromTo($(c, '[data-d="2"]'), { attr: { cx: 195 } }, { attr: { cx: 260 }, duration: 1.3, ease: 'power1.inOut', repeat: -1, repeatDelay: 0.5, delay: 0.9 });
-  },
-  flow: (c) => {
-    gsap.timeline({ repeat: -1, repeatDelay: 1.8 })
-      .from($$(c, '.ct-ln'), { drawSVG: 0, duration: 0.8, ease: 'power2.out', stagger: 0.08 })
-      .fromTo($$(c, '.ct-ag'), { stroke: 'rgba(232,228,222,.3)' }, { stroke: '#E8272A', duration: 0.4, stagger: 0.18 }, 0.5)
-      .from($(c, '.ct-nr'), { scale: 0, transformOrigin: '50% 50%', duration: 0.6, ease: 'back.out(2)' }, 1.3);
-  },
-  skill: (c) => {
-    gsap.timeline({ repeat: -1, repeatDelay: 2 })
-      .from($(c, '.ct-q'), { opacity: 0, y: -10, duration: 0.6, ease: 'expo.out' })
-      .from($(c, '.ct-aw'), { opacity: 0, y: -8, duration: 0.4 }, '>+.3')
-      .from($(c, '.ct-ch'), { opacity: 0, scale: 0.6, duration: 0.6, ease: 'back.out(2)' }, '>');
-  },
-  week: (c) => {
-    gsap.timeline({ repeat: -1, repeatDelay: 1.2 })
-      .from($$(c, '.ct-wk span'), { opacity: 0, y: 12, duration: 0.5, ease: 'expo.out', stagger: 0.08 })
-      .fromTo($(c, '.ct-lv'), { scale: 1 }, { scale: 1.14, duration: 0.5, ease: 'power2.inOut', yoyo: true, repeat: 3 }, '>');
-  },
-  betw: (c) => {
-    gsap.timeline({ repeat: -1, repeatDelay: 1.6 })
-      .from($(c, '.ct-ln'), { drawSVG: 0, duration: 1.1, ease: 'power2.inOut' })
-      .from($$(c, 'circle'), { scale: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'back.out(2)', stagger: 1 }, 0)
-      .from($(c, '.ct-nr'), { scale: 0, transformOrigin: '50% 50%', duration: 0.6, ease: 'back.out(2.5)' }, 0.5);
-  },
+  conn: (c) => [
+    gsap.from($$(c, '.ct-ln'), { drawSVG: 0, duration: 1, ease: 'power2.out' }),
+    gsap.fromTo($(c, '[data-d="1"]'), { attr: { cx: 70 } }, { attr: { cx: 135 }, duration: 1.3, ease: 'power1.inOut', repeat: -1, repeatDelay: 0.5 }),
+    gsap.fromTo($(c, '[data-d="2"]'), { attr: { cx: 195 } }, { attr: { cx: 260 }, duration: 1.3, ease: 'power1.inOut', repeat: -1, repeatDelay: 0.5, delay: 0.9 }),
+  ],
+  flow: (c) => [gsap.timeline({ repeat: -1, repeatDelay: 1.8 })
+    .from($$(c, '.ct-ln'), { drawSVG: 0, duration: 0.8, ease: 'power2.out', stagger: 0.08 })
+    .fromTo($$(c, '.ct-ag'), { stroke: 'rgba(232,228,222,.3)' }, { stroke: '#E8272A', duration: 0.4, stagger: 0.18 }, 0.5)
+    .from($(c, '.ct-nr'), { scale: 0, transformOrigin: '50% 50%', duration: 0.6, ease: 'back.out(2)' }, 1.3)],
+  skill: (c) => [gsap.timeline({ repeat: -1, repeatDelay: 2 })
+    .from($(c, '.ct-q'), { opacity: 0, y: -10, duration: 0.6, ease: 'expo.out' })
+    .from($(c, '.ct-aw'), { opacity: 0, y: -8, duration: 0.4 }, '>+.3')
+    .from($(c, '.ct-ch'), { opacity: 0, scale: 0.6, duration: 0.6, ease: 'back.out(2)' }, '>')],
+  week: (c) => [gsap.timeline({ repeat: -1, repeatDelay: 1.2 })
+    .from($$(c, '.ct-wk span'), { opacity: 0, y: 12, duration: 0.5, ease: 'expo.out', stagger: 0.08 })
+    .fromTo($(c, '.ct-lv'), { scale: 1 }, { scale: 1.14, duration: 0.5, ease: 'power2.inOut', yoyo: true, repeat: 3 }, '>')],
+  betw: (c) => [gsap.timeline({ repeat: -1, repeatDelay: 1.6 })
+    .from($(c, '.ct-ln'), { drawSVG: 0, duration: 1.1, ease: 'power2.inOut' })
+    .from($$(c, 'circle'), { scale: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'back.out(2)', stagger: 1 }, 0)
+    .from($(c, '.ct-nr'), { scale: 0, transformOrigin: '50% 50%', duration: 0.6, ease: 'back.out(2.5)' }, 0.5)],
   chat: (c) => {
     const b = $$(c, '.ct-cht i');
-    gsap.timeline({ repeat: -1, repeatDelay: 1.4 })
-      .from(b[0], { opacity: 0, y: 10, scale: 0.8, transformOrigin: '100% 100%', duration: 0.5, ease: 'back.out(2)' })
-      .from(b[1], { opacity: 0, y: 10, scale: 0.8, transformOrigin: '0 100%', duration: 0.5, ease: 'back.out(2)' }, '>+.5');
-    gsap.to($$(c, '.ct-cht b'), { y: -3, duration: 0.35, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: { each: 0.12, repeat: -1, yoyo: true } });
+    return [
+      gsap.timeline({ repeat: -1, repeatDelay: 1.4 })
+        .from(b[0], { opacity: 0, y: 10, scale: 0.8, transformOrigin: '100% 100%', duration: 0.5, ease: 'back.out(2)' })
+        .from(b[1], { opacity: 0, y: 10, scale: 0.8, transformOrigin: '0 100%', duration: 0.5, ease: 'back.out(2)' }, '>+.5'),
+      gsap.to($$(c, '.ct-cht b'), { y: -3, duration: 0.35, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: { each: 0.12, repeat: -1, yoyo: true } }),
+    ];
   },
-  keep: (c) => {
-    gsap.timeline({ repeat: -1, repeatDelay: 1.8 })
-      .from($$(c, '.ct-kp span'), { opacity: 0, y: -26, scale: 0.8, duration: 0.6, ease: 'back.out(1.8)', stagger: 0.25 });
-  },
-  nums: (c) => {
-    $$(c, '.ct-nums b').forEach((b) => {
-      const to = Number(b.dataset.to) || 0;
-      const o = { v: 0 };
-      b.textContent = '0';
-      gsap.to(o, { v: to, duration: 1.6, ease: 'power2.out', delay: 0.3, onUpdate: () => { b.textContent = String(Math.round(o.v)); } });
-    });
-  },
-  data: (c) => {
-    gsap.fromTo($(c, '.ct-tk.ct-s i'), { scaleX: 0 }, { scaleX: 1, duration: 1.6, ease: 'power2.inOut', repeat: -1, repeatDelay: 1.6 });
-  },
+  keep: (c) => [gsap.timeline({ repeat: -1, repeatDelay: 1.8 })
+    .from($$(c, '.ct-kp span'), { opacity: 0, y: -26, scale: 0.8, duration: 0.6, ease: 'back.out(1.8)', stagger: 0.25 })],
+  nums: (c) => $$(c, '.ct-nums b').map((b) => {
+    const to = Number(b.dataset.to) || 0;
+    const o = { v: 0 };
+    b.textContent = '0';
+    return gsap.to(o, { v: to, duration: 1.6, ease: 'power2.out', delay: 0.3, onUpdate: () => { b.textContent = String(Math.round(o.v)); } });
+  }),
+  data: (c) => [gsap.fromTo($(c, '.ct-tk.ct-s i'), { scaleX: 0 }, { scaleX: 1, duration: 1.6, ease: 'power2.inOut', repeat: -1, repeatDelay: 1.6 })],
 };
+
+/** perf 2026-12-04: los bucles infinitos corren sólo mientras su bloque está en pantalla. Fuera de pantalla quedan
+    pausados (cero trabajo por cuadro) y siguen desde el mismo punto al volver; mientras se ven, igual que antes.
+    Antes quedaban vivos toda la visita: con la página recorrida eran ~12 bucles + los 6 de la órbita, varios tocando
+    layout o paint en cada cuadro (textContent, attr cx, stroke, drawSVG). */
+function whileVisible(el: Element, anims: Anims) {
+  if (!anims.length) return;
+  const set = (on: boolean) => anims.forEach((a) => (on ? a.resume() : a.pause()));
+  ScrollTrigger.create({
+    trigger: el, start: 'top bottom', end: 'bottom top',
+    onToggle: (s) => set(s.isActive),
+    onRefresh: (s) => set(s.isActive),
+  });
+}
 
 function heroIntro(hero: HTMLElement, desk: boolean) {
   const sats = $$(hero, '.ct-sat');
   if (desk) {
-    /* órbita: tres satélites girando alrededor del titular (la etiqueta gira al revés y queda derecha) */
+    /* órbita: tres satélites girando alrededor del titular (la etiqueta gira al revés y queda derecha). Se pausa con
+       el encabezado fuera de pantalla (whileVisible) */
+    const orbit: Anims = [];
     sats.forEach((s, i) => {
       const a = i * 120;
       const label = $(s, 'span');
       gsap.set(s, { rotation: a });
-      gsap.to(s, { rotation: a + 360, duration: 46, ease: 'none', repeat: -1 });
+      orbit.push(gsap.to(s, { rotation: a + 360, duration: 46, ease: 'none', repeat: -1 }));
       if (label) {
         gsap.set(label, { x: 0, y: 0, xPercent: -50, yPercent: -50, rotation: -a });
-        gsap.to(label, { rotation: -a - 360, duration: 46, ease: 'none', repeat: -1 });
+        orbit.push(gsap.to(label, { rotation: -a - 360, duration: 46, ease: 'none', repeat: -1 }));
       }
     });
+    whileVisible(hero, orbit);
   }
   const hh = $(hero, '[data-ct-hh]');
   const sp = hh ? SplitText.create(hh, { type: 'lines' }) : null;
@@ -167,7 +175,10 @@ export default function CapMotion() {
       let alive = true;
       const desk = window.matchMedia(DESK).matches;
       /* registrado en el contexto aunque corra en el onEnter de la tarjeta */
-      const mini = ctx.add('mini', (c: HTMLElement) => { V[c.dataset.v ?? '']?.(c); }) as (c: HTMLElement) => void;
+      const mini = ctx.add('mini', (c: HTMLElement) => {
+        const a = V[c.dataset.v ?? '']?.(c);
+        if (a) whileVisible(c, a);
+      }) as (c: HTMLElement) => void;
       const start = ctx.add('start', () => {
         if (hero) heroIntro(hero, desk);
 
