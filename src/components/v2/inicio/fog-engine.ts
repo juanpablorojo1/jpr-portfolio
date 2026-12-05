@@ -7,7 +7,7 @@
      Con dos secciones en pantalla dibuja las dos; sin ninguna visible, no corre el requestAnimationFrame.
    - El contexto se crea recién cuando una sección con niebla se acerca (IntersectionObserver con margen) y se suelta
      (WEBGL_lose_context) cuando ya no queda ninguna montada.
-   - Cada cuadro sombrea y copia sólo la franja de la sección que está en pantalla (+160 px), con scissor; el resultado
+   - Cada cuadro sombrea y copia sólo la franja de la sección que está en pantalla (+160 px, más con scroll rápido), con scissor; el resultado
      es el mismo píxel a píxel (perf 2026-12-04: en el pase entre dos secciones dibujaba los dos buffers enteros).
    - powerPreference 'high-performance'. Con prefers-reduced-motion no arranca (el canvas queda transparente y se ve el
      fondo #080808 de la sección); si el usuario lo activa con la página abierta, se apaga.
@@ -56,8 +56,8 @@ void main(){
 const DPR_CAP = 1.5;
 /** constante de tiempo del seguimiento del mouse, en segundos */
 const FOLLOW_TAU = 0.32;
-/** px CSS que se dibujan de más arriba y abajo de la pantalla: cubre el scroll que el compositor adelanta antes del
-    próximo cuadro (perf 2026-12-04, ver draw) */
+/** px CSS mínimos que se dibujan de más arriba y abajo de la pantalla: cubren el scroll que el compositor adelanta
+    antes del próximo cuadro; frame() le suma 4 × el scroll del último cuadro (perf 2026-12-04, ver draw) */
 const STRIP_MARGIN = 160;
 
 const registry = new Map<string, FogState>();
@@ -67,6 +67,7 @@ let glCanvas: HTMLCanvasElement | null = null;
 let U: Record<'t' | 'k' | 's' | 'm' | 'res', WebGLUniformLocation | null> | null = null;
 let raf = 0;
 let last = 0;
+let lastY = -1;
 const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
 
 /** Estado vivo de la niebla de una sección (el id que se le pasó a <Fog id=…>), o undefined si no arrancó. */
@@ -112,7 +113,7 @@ function releaseGL(lose = true) {
   gl = null; glCanvas = null; U = null;
 }
 
-function draw(i: Inst, now: number, dt: number) {
+function draw(i: Inst, now: number, dt: number, margin: number) {
   if (!gl || !glCanvas || !U || !i.ctx || i.w < 2 || i.h < 2) return;
   const st = i.state;
   if (st.follow) {
@@ -125,7 +126,7 @@ function draw(i: Inst, now: number, dt: number) {
     glCanvas.width = Math.max(glCanvas.width, i.w);
     glCanvas.height = Math.max(glCanvas.height, i.h);
   }
-  // sólo la franja que se ve (+ STRIP_MARGIN arriba y abajo): el viewport y `res` siguen siendo los de la sección
+  // sólo la franja que se ve (+ margin arriba y abajo, ver frame): el viewport y `res` siguen siendo los de la sección
   // entera, así que cada píxel sale idéntico; el scissor sólo evita sombrear (y copiar) lo que está fuera de pantalla.
   // Filas del buffer de arriba hacia abajo [y0, y1). La primera vez y después de cada cambio de tamaño (asignar
   // width/height borra el canvas 2D) se dibuja entero, así ninguna parte del canvas queda en negro.
@@ -134,8 +135,8 @@ function draw(i: Inst, now: number, dt: number) {
     const r = i.canvas.getBoundingClientRect();
     if (r.height > 0) {
       const k = i.h / r.height;   // filas del buffer por px CSS (en #capa el buffer se estira sobre la sección)
-      y0 = Math.max(0, Math.floor((-r.top - STRIP_MARGIN) * k));
-      y1 = Math.min(i.h, Math.ceil((window.innerHeight - r.top + STRIP_MARGIN) * k));
+      y0 = Math.max(0, Math.floor((-r.top - margin) * k));
+      y1 = Math.min(i.h, Math.ceil((window.innerHeight - r.top + margin) * k));
     }
     if (y1 <= y0) return;
   }
@@ -156,10 +157,15 @@ function frame(now: number) {
   raf = 0;
   const dt = Math.min(0.1, last ? (now - last) / 1000 : 0.016);
   last = now;
+  // margen de la franja: fijo + 4 veces lo que se scrolleó desde el cuadro anterior (con scroll rápido el compositor
+  // adelanta más antes de que llegue el cuadro nuevo), hasta una pantalla
+  const sy = window.scrollY;
+  const margin = Math.min(window.innerHeight, STRIP_MARGIN + 4 * (lastY < 0 ? 0 : Math.abs(sy - lastY)));
+  lastY = sy;
   let any = false;
-  insts.forEach((i) => { if (i.visible) { any = true; draw(i, now, dt); } });
+  insts.forEach((i) => { if (i.visible) { any = true; draw(i, now, dt, margin); } });
   if (any) raf = requestAnimationFrame(frame);
-  else last = 0;
+  else { last = 0; lastY = -1; }
 }
 
 function kick() {
