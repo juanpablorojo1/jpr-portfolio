@@ -18,7 +18,9 @@ const PUBLIC = join(ROOT, 'public');
 const LIST = join(ROOT, 'scripts', 'immutable-assets.json');
 // carpetas de media y sólo extensiones binarias (git no les convierte fines de línea: el hash es el mismo en Windows
 // y en el build de Vercel). Quedan afuera los PDF del CV, og/, icons/ y los SVG, que se reemplazan en el lugar.
-const DIRS = ['videos', 'projects', 'senal', 'images', 'sounds', 'fonts'];
+// logos (perf C-07, 2026-12-04): solo sus PNG/WebP (los logos de clientes de la home y Capacitaciones); sus SVG siguen
+// afuera por la regla de arriba.
+const DIRS = ['videos', 'projects', 'senal', 'images', 'sounds', 'fonts', 'logos'];
 const EXT = /\.(mp4|webm|m4a|jpe?g|png|webp|avif|hdr|woff2)$/i;
 export const IMMUTABLE = 'public, max-age=31536000, immutable';
 
