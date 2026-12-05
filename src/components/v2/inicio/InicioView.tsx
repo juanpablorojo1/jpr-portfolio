@@ -26,8 +26,9 @@ import './inicio-motion.css';
    view; una función por sección en motion-hero.ts, motion-hoy.ts (U3), motion-prem.ts, motion-capa.ts y motion-fin.ts
    (U4). La cortina del hero, el rodillo por letras, el cierre del zoom y la pregunta partida tienen su CSS en
    inicio-motion.css.
-   - Scroll nativo SIEMPRE (Juan: «quiero que se scrollee al mismo tiempo que yo lo hago»): ScrollTrigger con
-     scrub: true. Nada de Lenis, ScrollSmoother ni scroll-jacking.
+   - Scroll suave con Lenis SÓLO en esta vista (Juan, 2026-12-05, «C3»; ver InicioMotion.tsx y motion-depth.ts): sólo
+     la rueda, teclado y táctil nativos; con reduced motion no se crea. Las otras pestañas siguen con scroll nativo.
+     Nada de ScrollSmoother ni scroll-jacking.
    - GSAP: registrar e importar SÓLO los plugins que se usen (ScrollTrigger, CustomEase, SplitText y Flip (zoom de
      las credenciales)). NO importar ScrambleText, DrawSVG, Draggable, Inertia ni depth.js: la maqueta los cargaba sin usarlos
      (63.569 bytes de JS muerto, geo I-08). (El logo del Navbar ya no carga GSAP ni DrawSVG: su motion es lazy y hoy no se usa, perf C-03.)

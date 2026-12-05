@@ -1,12 +1,14 @@
 /* 04 · «Capacito empresas en Claude»: el motion de la maqueta noche-5 (home/index.html, cuarto <script>), portado tal
    cual. Lo monta InicioMotion.tsx dentro de gsap.matchMedia (sin reduced motion). Ganchos: Capacitaciones.tsx.
 
-   capaDesk    ≥ 821: [data-hn-pin] se pinea (top top → +140 %, scrub: true, pegado al scroll). En ese tramo las cinco
+   capaDesk    ≥ 821: [data-hn-pin] se pinea (top top → +140 %, scrub 0,2: casi pegado, la página ya llega suavizada
+               por Lenis y el pin no queda gomoso). En ese tramo las cinco
                placas llegan en 3D desde fuera de cuadro (x/y/z/rotationX/rotationY propios, opacity 0; power3.out,
                de a 0,1 desde los bordes) y encastran en la fila; después se dibuja el riel rojo desde el centro
                (scaleX 0 → 1) y aparece «Empresas que confían…»; la niebla sube a k 1,9 a lo largo del pin.
                Con el mouse, cada placa se inclina hacia el puntero (±9°, quickTo 0,5 s power3.out, perspectiva 700).
-   capaMobile  ≤ 820 (la versión simplificada de la maqueta): sin pin; las placas suben 40 px con un fade escalonado. */
+   capaMobile  ≤ 820 (la versión simplificada de la maqueta): sin pin; las placas suben 56 px con un fade escalonado
+               (1,17 s). */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { getFog } from './fog-engine';
@@ -34,7 +36,7 @@ export function capaDesk(sec: HTMLElement): () => void {
 
   // la niebla arranca sola al acercarse la sección: el timeline mueve un proxy y lo copia a la niebla viva
   const fog = { k: 1 };
-  const tl = gsap.timeline({ scrollTrigger: { trigger: pin, start: 'top top', end: '+=140%', pin: true, scrub: true } });
+  const tl = gsap.timeline({ scrollTrigger: { trigger: pin, start: 'top top', end: '+=140%', pin: true, scrub: 0.2 } });
   tl.from(P, {
     x: (i: number) => FROM[i].x, y: (i: number) => FROM[i].y, z: (i: number) => FROM[i].z,
     rotationX: (i: number) => FROM[i].rx, rotationY: (i: number) => FROM[i].ry,
@@ -80,7 +82,7 @@ export function capaMobile(sec: HTMLElement): void {
   const P = qa(sec, '[data-hn-plate]');
   if (!row || !P.length) return;
   gsap.from(P, {
-    y: 40, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08, clearProps: 'transform,opacity',
+    y: 56, opacity: 0, duration: 1.17, ease: 'expo.out', stagger: 0.08, clearProps: 'transform,opacity',
     scrollTrigger: { trigger: row, start: 'top 88%' },
   });
 }

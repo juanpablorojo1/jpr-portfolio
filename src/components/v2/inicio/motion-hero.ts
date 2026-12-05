@@ -4,10 +4,12 @@
    heroIntro   la entrada (todas las medidas): la cortina negra se abre de derecha a izquierda detrás de una barra roja
                (1,7 s, curva «cut» .76,0,.18,1) y, por debajo, entran el H1 (x 30 → 0), la regla, el lede, el rótulo,
                los CTA, la meta, el «AI» fantasma y la foto (escala 1,12 → 1). El menú aparece a 1,4 s.
-   heroDesk    ≥ 821: la cámara. El escenario 3D (foto, fantasma, halo) gira con el mouse y avanza en Z con el scroll
-               (scrub: true, pegado al dedo); el texto queda FUERA del 3D y se mueve sólo en 2D, en sentido contrario y
-               en px enteros (Juan: «Che lo veo muy poca calidad o resolucion»).
-   heroMobile  ≤ 820 (la versión simplificada): sin cámara ni mouse; la foto sube un 7 % con el scroll. */
+   heroDesk    ≥ 821: la cámara. El escenario 3D (foto, fantasma, halo) gira con el mouse y avanza en Z con el scroll; el
+               texto queda FUERA del 3D y se mueve sólo en 2D, en sentido contrario y en px enteros (Juan: «Che lo veo
+               muy poca calidad o resolucion»). Fluidez (2026-12-05): la cámara persigue al scroll con más masa (scrub
+               0,7) que el texto (0,3), así se separan en dos capas.
+   heroMobile  ≤ 820 (la versión simplificada): sin cámara ni mouse; la foto sube un 7 % con el scroll (scrub 0,5) y el
+               texto 36 px, más rápido (scrub 0,3). */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CustomEase } from 'gsap/CustomEase';
@@ -79,7 +81,7 @@ export function heroIntro(hero: HTMLElement): (() => void) | void {
   };
 }
 
-const scrubHero = (hero: HTMLElement): ScrollTrigger.Vars => ({ trigger: hero, start: 'top top', end: 'bottom top', scrub: true });
+const scrubHero = (hero: HTMLElement, scrub: number): ScrollTrigger.Vars => ({ trigger: hero, start: 'top top', end: 'bottom top', scrub });
 
 export function heroDesk(hero: HTMLElement): (() => void) | void {
   const stage = q(hero, '[data-hn-stage]');
@@ -119,13 +121,15 @@ export function heroDesk(hero: HTMLElement): (() => void) | void {
     },
   });
 
-  gsap.to(stage, { z: 260, y: -80, ease: 'none', scrollTrigger: scrubHero(hero) });
-  gsap.to(copy, { yPercent: -18, ease: 'none', force3D: false, scrollTrigger: scrubHero(hero) });
+  gsap.to(stage, { z: 260, y: -80, ease: 'none', scrollTrigger: scrubHero(hero, 0.7) });
+  gsap.to(copy, { yPercent: -18, ease: 'none', force3D: false, scrollTrigger: scrubHero(hero, 0.3) });
 
   return () => window.removeEventListener('pointermove', onMove);
 }
 
 export function heroMobile(hero: HTMLElement): void {
   const media = q(hero, '[data-hn-photo-media]');
-  if (media) gsap.to(media, { yPercent: -7, ease: 'none', scrollTrigger: scrubHero(hero) });
+  if (media) gsap.to(media, { yPercent: -7, ease: 'none', scrollTrigger: scrubHero(hero, 0.5) });
+  const copy = q(hero, '[data-hn-copy]');
+  if (copy) gsap.to(copy, { y: -36, ease: 'none', force3D: false, scrollTrigger: scrubHero(hero, 0.3) });
 }

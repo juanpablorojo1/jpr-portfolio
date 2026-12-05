@@ -67,3 +67,22 @@
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 821px) {
   .hn-capa [data-hn-plate] { will-change: transform; }
 }
+
+/* SCROLL SUAVE (motion-depth.ts, smoothPage; Juan, 2026-12-05). Lo que necesita Lenis (= lenis/dist/lenis.css, sin
+   las reglas de iframes y nested que acá no se usan). Las clases las pone y las saca Lenis en <html>: fuera de la home
+   no existen. lenis-autoToggle: Lenis se frena solo cuando el menú pone overflow hidden en <html>. */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis.lenis-autoToggle { transition-property: overflow; transition-duration: 1ms; transition-behavior: allow-discrete; }
+
+/* 03 · CREDENCIALES CON FÍSICA (motion-prem-fisica.ts; data-hn-phys en la sección mientras corre).
+   La sombra en la pared: un nodo que crea el motion dentro de cada [data-hn-hang], debajo de la credencial; se mueve
+   sólo en transform/opacity (está en su capa). Táctil: el gesto horizontal agarra la credencial, el vertical scrollea. */
+.hn-bshadow {
+  position: absolute; left: 6%; right: 6%; bottom: 0; height: 420px; border-radius: 22px; pointer-events: none;
+  background: #000; filter: blur(24px); opacity: 0; will-change: transform, opacity; transform-origin: 50% 0;
+}
+[data-hn-phys] .hn-bw { will-change: transform; }
+[data-hn-phys] .hn-badge { touch-action: pan-y; }
+[data-hn-phys] button.hn-flip::after { cursor: grab; }
+[data-hn-phys] [data-hn-held] button.hn-flip::after { cursor: grabbing; }

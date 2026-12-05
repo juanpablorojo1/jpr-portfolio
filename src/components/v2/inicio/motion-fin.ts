@@ -1,10 +1,11 @@
 /* 05 · Cierre: el motion de la maqueta noche-5 (home/index.html, quinto <script>), portado tal cual.
    Lo monta InicioMotion.tsx dentro de gsap.matchMedia (sin reduced motion). Ganchos: Cierre.tsx (data-hn-*).
 
-   finMotion   la pregunta se prende letra por letra con el scroll (opacity .12 → 1, de a 0,04; top 88 % → top 35 %);
-               «ESCRIBIME» entra (yPercent 18 + opacity, 1,3 s expo.out) y se llena de rojo de abajo hacia arriba con el
-               scroll (background-size 100% 0% → 100% 100%; top 85 % → top 22 %); la recta roja se dibuja (top 96 % →
-               top 66 %); el párrafo y los contactos suben 26 px escalonados. Sobre la palabra, la niebla va al centro,
+   finMotion   la pregunta se prende letra por letra con el scroll (opacity .12 → 1, de a 0,04; top 88 % → top 35 %;
+               las letras persiguen al scroll en 0,35 s, power2.out); «ESCRIBIME» entra (yPercent 18 + opacity, 1,69 s
+               expo.out) y se llena de rojo de abajo hacia arriba con el scroll (background-size 100% 0% → 100% 100%;
+               top 85 % → top 22 %, scrub 0,45); la recta roja se dibuja (top 96 % → top 66 %, scrub 0,45); el párrafo
+               y los contactos suben 36 px escalonados (1,17 s). Sobre la palabra, la niebla va al centro,
                más grande y más intensa (k 2,4, s 1), y vuelve al salir.
                geo I-09: las letras de la pregunta existen sólo mientras hace falta. Con el tramo completo (todas
                prendidas) se hace split.revert() y el H2 queda con su texto entero; si se vuelve a scrollear hacia
@@ -46,22 +47,31 @@ export function finMotion(sec: HTMLElement, ctx: gsap.Context): () => void {
         tw?.progress(p);
       });
     };
+    // las letras persiguen al scroll (0,35 s) en vez de ir pegadas; refresh y montaje, en seco
+    const lag = { p: 0 };
+    let lagTw: gsap.core.Tween | null = null;
+    const follow = (p: number) => {
+      lagTw?.kill();
+      lagTw = gsap.to(lag, { p, duration: 0.35, ease: 'power2.out', onUpdate: () => apply(lag.p) });
+    };
+    const jump = (p: number) => { lagTw?.kill(); lag.p = p; apply(p); };
     // se parte con la fuente ya cargada (como la maqueta: document.fonts.ready)
     document.fonts.ready.then(() => {
       if (!alive) return;
       ctx.add(() => {
         const st = ScrollTrigger.create({
           trigger: q, start: 'top 88%', end: 'top 35%',
-          onUpdate: (s) => apply(s.progress),
-          onRefresh: (s) => apply(s.progress),
-          onLeave: () => apply(1),
-          onLeaveBack: () => apply(0),
+          onUpdate: (s) => follow(s.progress),
+          onRefresh: (s) => jump(s.progress),
+          onLeave: () => follow(1),
+          onLeaveBack: () => follow(0),
         });
-        apply(st.progress);
+        jump(st.progress);
       });
     });
     offs.push(() => {
       alive = false;
+      lagTw?.kill();
       unsplit();
       delete q.dataset.hnSplit;
     });
@@ -70,10 +80,10 @@ export function finMotion(sec: HTMLElement, ctx: gsap.Context): () => void {
   if (mega) {
     gsap.fromTo(mega, { backgroundSize: '100% 0%' }, {
       backgroundSize: '100% 100%', ease: 'none',
-      scrollTrigger: { trigger: mega, start: 'top 85%', end: 'top 22%', scrub: true },
+      scrollTrigger: { trigger: mega, start: 'top 85%', end: 'top 22%', scrub: 0.45 },
     });
     gsap.from(mega, {
-      yPercent: 18, opacity: 0, duration: 1.3, ease: 'expo.out', clearProps: 'transform,opacity',
+      yPercent: 18, opacity: 0, duration: 1.69, ease: 'expo.out', clearProps: 'transform,opacity',
       scrollTrigger: { trigger: mega, start: 'top 92%' },
     });
     const enter = () => ctx.add(() => {
@@ -101,14 +111,14 @@ export function finMotion(sec: HTMLElement, ctx: gsap.Context): () => void {
   if (rl) {
     gsap.fromTo(rl, { scaleX: 0 }, {
       scaleX: 1, ease: 'none',
-      scrollTrigger: { trigger: rl, start: 'top 96%', end: 'top 66%', scrub: true },
+      scrollTrigger: { trigger: rl, start: 'top 96%', end: 'top 66%', scrub: 0.45 },
     });
   }
 
   if (btm) {
     const items = [btm.querySelector('.hn-fin-geo'), ...Array.from(btm.querySelectorAll('.hn-fin-cks li'))].filter(Boolean);
     gsap.from(items, {
-      y: 26, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.07, clearProps: 'transform,opacity',
+      y: 36, opacity: 0, duration: 1.17, ease: 'expo.out', stagger: 0.07, clearProps: 'transform,opacity',
       scrollTrigger: { trigger: btm, start: 'top 90%' },
     });
   }

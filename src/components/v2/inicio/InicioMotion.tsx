@@ -4,7 +4,12 @@
    los ganchos data-hn-* del HTML del servidor y les pone la coreografía de la maqueta aprobada (noche-5), sección por
    sección. Cada sección en su módulo: motion-hero.ts (01), motion-hoy.ts (02), motion-prem.ts (03), motion-capa.ts
    (04), motion-fin.ts (05).
-   - Scroll nativo (Juan: «quiero que se scrollee al mismo tiempo que yo lo hago»): ScrollTrigger con scrub: true.
+   - Scroll: Lenis sólo en la home, sólo la rueda (teclado y táctil nativos), sincronizado con ScrollTrigger y el ticker
+     de GSAP (motion-depth.ts, smoothPage). Lo eligió Juan el 2026-12-05 («C3», sobre la prueba de la rama
+     prueba-fluidez: «no es fluido premium el scroll»); antes era nativo con scrub: true («quiero que se scrollee al
+     mismo tiempo que yo lo hago», 2026-11). Lo atado al scroll persigue con scrubs cortos (0,2-0,7 s) y suma
+     profundidad: parallax por capas, entradas largas y títulos que se inclinan apenas con la velocidad.
+     Al desmontar (salir de la home) Lenis se destruye: las otras pestañas quedan con scroll nativo.
    - Todo dentro de gsap.matchMedia: con prefers-reduced-motion no se crea nada (sin cortina, sin scrub, sin mouse, sin
      rodillo por letras, sin caída ni pin) y queda el HTML del servidor, quieto y visible. Si el usuario lo activa con
      la página abierta, se revierte todo. La cortina CSS (inicio-motion.css) tampoco existe con reduced motion.
@@ -19,10 +24,11 @@ import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { heroDesk, heroIntro, heroMobile } from './motion-hero';
-import { hoyHover, hoyScroll } from './motion-hoy';
+import { hoyDepth, hoyHover, hoyScroll } from './motion-hoy';
 import { premMotion, premZoom } from './motion-prem';
 import { capaDesk, capaMobile } from './motion-capa';
 import { finMotion } from './motion-fin';
+import { smoothPage, velocitySkew } from './motion-depth';
 
 gsap.registerPlugin(useGSAP);
 
@@ -96,6 +102,7 @@ export default function InicioMotion() {
     }
     if (hoy) {
       mm.add(OK, () => hoyScroll(hoy));
+      mm.add(`${OK} and ${DESK}`, () => hoyDepth(hoy));
       mm.add(`${OK} and (hover: hover)`, (ctx) => hoyHover(hoy, ctx));
     }
     if (prem) mm.add(OK, () => premMotion(prem));
@@ -104,6 +111,12 @@ export default function InicioMotion() {
       mm.add(`${OK} and ${MOBILE}`, () => capaMobile(capa));
     }
     if (fin) mm.add(OK, (ctx) => finMotion(fin, ctx));
+    // los títulos grandes se inclinan con la velocidad (después de todos los ScrollTrigger de las secciones)
+    const heads = ['[data-hn-h2]', '.hn-prem-hd .hn-h2', '.hn-capa-h', '[data-hn-q]', '[data-hn-mega]']
+      .map((s) => document.querySelector<HTMLElement>(`[data-hn-root] ${s}`))
+      .filter((e): e is HTMLElement => !!e);
+    mm.add(OK, () => velocitySkew(heads));
+    mm.add(OK, () => smoothPage());
     const offZoom = prem && contextSafe ? premZoom(prem, contextSafe) : undefined;
     const offScroll = keepScroll();
     return () => {

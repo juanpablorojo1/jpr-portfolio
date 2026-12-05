@@ -1,12 +1,11 @@
-/* 03 · Reconocimientos: el motion de la maqueta noche-5 (home/index.html, tercer <script>), portado tal cual.
-   Ganchos: Reconocimientos.tsx (data-hn-*).
+/* 03 · Reconocimientos (maqueta noche-5, home/index.html, tercer <script>). Ganchos: Reconocimientos.tsx (data-hn-*).
 
-   premMotion  (sin reduced motion, todas las medidas) las tres credenciales esperan arriba (y -120vh) y caen cuando la
-               sección llega al 65 % de la pantalla: primero la del centro, 0,3 s después las dos de los costados a la
-               vez, espejadas (rotación -12° / 12° que se asienta con elastic.out(1, .22) en 2,6 s); la niebla sube a
-               k 1,6. Después se balancean: con la velocidad del scroll los costados se abren y se cierran como un par
-               (quickTo 1,6 s elastic.out(1, .3), vuelven a 0 a los 140 ms sin scroll); con el mouse, las tres juntas.
-               El borde iridiscente y el brillo (--mx/--my) siguen al mouse sobre cada credencial.
+   premMotion  (sin reduced motion, todas las medidas) el encabezado pasa más lento que las credenciales (parallax
+               y -40 → 60 px a lo largo de la sección, scrub 0,6) y entra de abajo (y 36 + opacity, 1,43 s expo.out,
+               de a 0,09). Las credenciales: física de péndulo en motion-prem-fisica.ts (Juan, 2026-12-05, eligió «C3»):
+               esperan arriba (y -120vh), caen cuando la sección llega al 65 % de la pantalla (primero la del centro,
+               0,3 s después los costados, que se sueltan desde ∓12°), la niebla sube a k 1,6, y después cuelgan,
+               reaccionan al scroll y al mouse, tienen un vaivén de reposo y se pueden agarrar.
    premZoom    (SIEMPRE, también con reduced motion) tocar una credencial abre el diálogo [data-hn-zoom]: la credencial
                viaja al centro (Flip, 0,9 s expo.inOut) y entra el detalle (x 30 → 0, 0,7 s a los 0,4 s); al cerrar
                vuelve a su lugar (0,8 s). Con reduced motion abre y cierra sin animación.
@@ -18,7 +17,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { Flip as FlipPlugin } from 'gsap/Flip';
-import { getFog } from './fog-engine';
+import { premPhysics } from './motion-prem-fisica';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -39,73 +38,15 @@ function loadFlip(): Promise<typeof FlipPlugin> {
 const qa = <T extends Element = HTMLElement>(root: ParentNode, sel: string) => Array.from(root.querySelectorAll<T>(sel));
 
 export function premMotion(sec: HTMLElement): () => void {
-  // en el DOM van 02 · 01 · 03 (como la maqueta): W[1] es la del centro
-  const W = qa(sec, '[data-hn-hang]');
-  const side = [-1, 0, 1];
-  let tScroll = 0;
-  let tMouse = 0;
-
-  gsap.set(W, { y: '-120vh' });
-  ScrollTrigger.create({
-    trigger: sec, start: 'top 65%', end: 'max', once: true,
-    onEnter: () => {
-      const drop = (w: HTMLElement | undefined, d: number, r: number) => {
-        if (!w) return;
-        gsap.timeline({ delay: d })
-          .to(w, { y: 0, duration: 0.85, ease: 'power3.in' })
-          .fromTo(w, { rotation: r }, { rotation: 0, duration: 2.6, ease: 'elastic.out(1,0.22)' }, '-=.05');
-      };
-      drop(W[1], 0, 0);
-      drop(W[0], 0.3, -12);
-      drop(W[2], 0.3, 12);
-      const F = getFog('prem');
-      if (F) gsap.to(F, { k: 1.6, duration: 2, delay: 0.6 });
-    },
-  });
-
-  const sw = W.map((w) => gsap.quickTo(w, 'rotation', { duration: 1.6, ease: 'elastic.out(1,0.3)' }));
-  const rest = () => sw.forEach((f) => f(0));
-  ScrollTrigger.create({
-    trigger: sec, start: 'top bottom', end: 'bottom top',
-    onUpdate: (s) => {
-      const v = gsap.utils.clamp(-10, 10, s.getVelocity() / -150);
-      sw.forEach((f, i) => f(v * side[i] * 0.9));
-      window.clearTimeout(tScroll);
-      tScroll = window.setTimeout(rest, 140);
-    },
-  });
-
-  let lx: number | null = null;
-  const onMove = (e: PointerEvent) => {
-    if (lx !== null) {
-      const v = gsap.utils.clamp(-8, 8, (e.clientX - lx) * 0.3);
-      sw.forEach((f) => f(v));
-    }
-    lx = e.clientX;
-    window.clearTimeout(tMouse);
-    tMouse = window.setTimeout(rest, 120);
-  };
-  sec.addEventListener('pointermove', onMove, { passive: true });
-
-  const badges = qa(sec, '[data-hn-badge]');
-  const shine = (e: PointerEvent) => {
-    const b = e.currentTarget as HTMLElement;
-    const r = b.getBoundingClientRect();
-    b.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
-    b.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
-  };
-  badges.forEach((b) => b.addEventListener('pointermove', shine, { passive: true }));
-
-  return () => {
-    window.clearTimeout(tScroll);
-    window.clearTimeout(tMouse);
-    sec.removeEventListener('pointermove', onMove);
-    badges.forEach((b) => {
-      b.removeEventListener('pointermove', shine);
-      b.style.removeProperty('--mx');
-      b.style.removeProperty('--my');
+  const hd = sec.querySelector<HTMLElement>('.hn-prem-hd');
+  if (hd) {
+    gsap.fromTo(hd, { y: -40 }, { y: 60, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+    gsap.from(Array.from(hd.children), {
+      y: 36, opacity: 0, duration: 1.43, ease: 'expo.out', stagger: 0.09, clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: hd, start: 'top 85%' },
     });
-  };
+  }
+  return premPhysics(sec);
 }
 
 type Safe = <T extends (...args: never[]) => unknown>(fn: T) => T;
@@ -158,6 +99,8 @@ export function premZoom(sec: HTMLElement, contextSafe: Safe): () => void {
     clone.setAttribute('aria-hidden', 'true');
     clone.inert = true;
     clone.style.removeProperty('visibility');
+    // la inclinación hacia el mouse (motion-prem-fisica.ts) no viaja con el clon
+    clone.querySelector<HTMLElement>('[data-hn-badge-inner]')?.style.removeProperty('transform');
     slot.appendChild(clone);
     zoom.hidden = false;
     badge.style.visibility = 'hidden';

@@ -1,9 +1,13 @@
 /* 02 · «Qué hago hoy»: el motion de la maqueta noche-5 (home/index.html, segundo <script>), portado tal cual.
    Lo monta InicioMotion.tsx dentro de gsap.matchMedia (sin reduced motion). Ganchos: Hoy.tsx (data-hn-*).
 
-   hoyScroll  (todas las medidas) la recta roja bajo el encabezado se dibuja con el scroll (scrub: true); el H2 sube
-              (yPercent 60 → 0) y aparece; la recta de arriba de cada columna (--p) se dibuja con el scroll; el
-              contenido de cada columna entra de abajo, escalonado y con la columna siguiente un poco después.
+   hoyScroll  (todas las medidas) la recta roja bajo el encabezado se dibuja con el scroll (scrub 0,45); el H2 sube
+              (yPercent 60 → 0) y aparece (1,43 s); la recta de arriba de cada columna (--p) se dibuja con el scroll
+              (scrub 0,45); el contenido de cada columna entra de abajo (56 px, 1,43 s), escalonado y con la columna
+              siguiente un poco después.
+   hoyDepth   (≥ 821, lo monta InicioMotion con matchMedia: se arma y se desarma al cruzar 821 px) las cuatro columnas
+              pasan a velocidades distintas (parallax ±10/26/42/58 px, scrub 0,6); en el centro de la pantalla quedan
+              en su lugar.
    hoyHover   (sólo con hover real) el rodillo por letras: las letras del título suben 1,06em de a una y su copia roja
               (text-shadow) entra desde abajo; la flecha sale por la derecha y vuelve por la izquierda; la recta de la
               columna se completa y la niebla va hacia la columna, más intensa y más chica. Al salir, todo vuelve
@@ -28,29 +32,41 @@ export function hoyScroll(sec: HTMLElement): void {
   if (head && draw) {
     gsap.fromTo(draw, { scaleX: 0 }, {
       scaleX: 1, ease: 'none',
-      scrollTrigger: { trigger: head, start: 'top 85%', end: 'top 45%', scrub: true },
+      scrollTrigger: { trigger: head, start: 'top 85%', end: 'top 45%', scrub: 0.45 },
     });
   }
   if (head && h2) {
     gsap.from(h2, {
-      yPercent: 60, opacity: 0, duration: 1.1, ease: 'expo.out', clearProps: 'transform,opacity',
+      yPercent: 60, opacity: 0, duration: 1.43, ease: 'expo.out', clearProps: 'transform,opacity',
       scrollTrigger: { trigger: head, start: 'top 85%' },
     });
   }
   cols.forEach((c) => {
     gsap.fromTo(c, { '--p': 0 }, {
       '--p': 1, ease: 'none',
-      scrollTrigger: { trigger: c, start: 'top 85%', end: 'top 50%', scrub: true },
+      scrollTrigger: { trigger: c, start: 'top 85%', end: 'top 50%', scrub: 0.45 },
     });
   });
   if (grid) {
     cols.forEach((c, i) => {
       gsap.from(Array.from(c.children), {
-        y: 40, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: i * 0.12, clearProps: 'transform,opacity',
+        y: 56, opacity: 0, duration: 1.43, ease: 'expo.out', stagger: 0.08, delay: i * 0.12, clearProps: 'transform,opacity',
         scrollTrigger: { trigger: grid, start: 'top 80%' },
       });
     });
   }
+}
+
+export function hoyDepth(sec: HTMLElement): void {
+  const grid = sec.querySelector<HTMLElement>('.hn-cols');
+  if (!grid) return;
+  qa(sec, '[data-hn-col]').forEach((c, i) => {
+    const a = 10 + i * 16;
+    gsap.fromTo(c, { y: a }, {
+      y: -a, ease: 'none',
+      scrollTrigger: { trigger: grid, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+    });
+  });
 }
 
 export function hoyHover(sec: HTMLElement, ctx: gsap.Context): () => void {
