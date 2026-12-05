@@ -30,7 +30,7 @@ import './inicio-motion.css';
      scrub: true. Nada de Lenis, ScrollSmoother ni scroll-jacking.
    - GSAP: registrar e importar SÓLO los plugins que se usen (ScrollTrigger, CustomEase, SplitText y Flip (zoom de
      las credenciales)). NO importar ScrambleText, DrawSVG, Draggable, Inertia ni depth.js: la maqueta los cargaba sin usarlos
-     (63.569 bytes de JS muerto, geo I-08). Ojo: el logo del Navbar ya registra DrawSVGPlugin (LogoMark), no duplicarlo.
+     (63.569 bytes de JS muerto, geo I-08). (El logo del Navbar ya no carga GSAP ni DrawSVG: su motion es lazy y hoy no se usa, perf C-03.)
    - Nada de `transition` CSS sobre propiedades que anime GSAP (congela los .from). Los ganchos de cada sección están
      documentados en su componente (data-hn-*). Con prefers-reduced-motion: sin cortina ni cámara, todo quieto. */
 
