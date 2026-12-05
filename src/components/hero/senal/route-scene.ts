@@ -84,6 +84,8 @@ function makeNoise(root: HTMLElement) {
 export function initRouteScene(root: HTMLElement, opts: RouteSceneOpts): () => void {
   const S: Senal = createSignal(location.search);
   S.uMax = opts.uMax;
+  // piso del guion: el u de scroll 0 (u0 si la zona llega dentro del primer viewport, como en las tres pestañas)
+  S.uMin = Math.max(0, (opts.u0 ?? 0) - Math.max(0, opts.land()) / innerHeight);
   if (opts.direct) {
     // el reloj arranca DIRECT_T s atrás y la traza se escribe entera de una vez (de a 1/60 s, como la escribiría el loop)
     S.t0 = performance.now() - DIRECT_T * 1000;

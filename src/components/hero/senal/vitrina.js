@@ -52,9 +52,17 @@ const CW = LW / 2 + 0.05;
 // arranque de lámpara del cenital: golpe, caída, vuelve y queda
 const flicker = (t) => (t < 0 ? 0 : t < 0.05 ? 1 : t < 0.11 ? 0.25 : t < 0.16 ? 0.95 : t < 0.22 ? 0.55 : 1);
 
+/** perf (2026-12-04, R3D-01): la pestaña cuyo guion arranca después de la vitrina (/videos u ≥ 10,3, /experiencia u ≥ 14,05:
+    S.uMin, route-scene.ts) nunca la dibuja (update: group.visible = u < GAL_END + 0,05). Ahí se arma con lo mínimo (sin
+    las capturas ni los nombres) y no se compila ni se sube (corridor.warm). Las notebooks y el estudio (PMREM) se siguen
+    armando: el Tambor toma su envMap de ellas (projector.js). */
+export const vitrinaUnseen = (S) => S.uMin != null && S.uMin >= GAL_END + 0.05;
+
 /** Arma la vitrina. Devuelve el controlador o null si se desmontó a mitad. */
 export async function buildVitrina({ renderer, camera, S, ctl, RED, OFF, appear, yieldToMain, assetBase = '/projects/', railStop, railY = 0.03, spot: spotIn = null, quality = null }) {
   const alive = () => !ctl.disposed && !S.dead;
+  const unseen = vitrinaUnseen(S);
+  const blank = () => { const c = document.createElement('canvas'); c.width = c.height = 2; const g = c.getContext('2d'); if (g) { g.fillStyle = '#000'; g.fillRect(0, 0, 2, 2); } return c; };
   const group = new THREE.Group();
   group.name = 'vitrina';
   // nivel de calidad (quality.js) al armar: anisotropía 16/8/4 y, en medio/bajo, la notebook sin clearcoat
@@ -65,7 +73,7 @@ export async function buildVitrina({ renderer, camera, S, ctl, RED, OFF, appear,
 
   /* ---------- imágenes: el home real de cada producto, remuestreado a su tamaño en la estadía ---------- */
   const loadImg = (f) => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = rej; i.src = assetBase + f; });
-  const imgs = await Promise.all(GAL_PROJECTS.map((p) => loadImg(p.screen)));
+  const imgs = unseen ? GAL_PROJECTS.map(blank) : await Promise.all(GAL_PROJECTS.map((p) => loadImg(p.screen)));
   if (!alive()) return null;
   const STAY_D = 8.25;                           // distancia cámara → pantalla al final del dolly-in (la más cerca: ≈1:1 ahí)
   const screenDevPx = () => {
@@ -79,7 +87,7 @@ export async function buildVitrina({ renderer, camera, S, ctl, RED, OFF, appear,
     texs.push(t); ctl.texs.push(t); return t;
   };
   const screenTex = (im, cropX) => {
-    const W = im.naturalWidth, H = im.naturalHeight;
+    const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;   // canvas: la vitrina que no se ve
     let sx = 0, sy = 0, sw = W, sh = H;
     if (W / H > 2) { sw = H * 2; sx = cropX != null ? cropX : (W - sw) / 2; } else { sh = W / 2; }
     const tw = Math.min(Math.round(sw), Math.max(512, screenDevPx()));
@@ -238,9 +246,9 @@ export async function buildVitrina({ renderer, camera, S, ctl, RED, OFF, appear,
 
   /* ---------- nombres gigantes (detrás, fuera de foco: el desenfoque es del plano, no de la pantalla) ---------- */
   const display = (() => { const el = document.querySelector('.font-display'); return el ? getComputedStyle(el).fontFamily : '"Bebas Neue", sans-serif'; })();
-  try { await document.fonts.load(`400 300px ${display}`); } catch (e) { /* respaldo */ }
+  if (!unseen) { try { await document.fonts.load(`400 300px ${display}`); } catch (e) { /* respaldo */ } }
   const words = laps.map((lap) => {
-    const px = 380;
+    const px = unseen ? 4 : 380;                 // sin vitrina a la vista: un canvas mínimo (no se dibuja)
     const c0 = document.createElement('canvas').getContext('2d');
     c0.font = `400 ${px}px ${display}`;
     const w = Math.ceil(c0.measureText(lap.pr.word).width + px * 0.2);

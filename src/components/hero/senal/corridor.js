@@ -24,7 +24,7 @@ import { GAL_DWELLS, GAL_END, GAL_ABOUT_OUT, tagWanted } from './gallery';
 import { FBF_BEAM, FBF_INTRO, FBF_OFF, FBF_END } from './frames';
 import { playSound } from '../../../lib/sound';
 import { buildProjector } from './projector';
-import { buildVitrina, VIT_FOV } from './vitrina';
+import { buildVitrina, VIT_FOV, vitrinaUnseen } from './vitrina';
 
 export const WALL = 3.2, CEIL = 3.4, Z_IN = 2, Z_END = -62;
 const RAIL_STOP = Z_END + 0.7;                  // el riel termina en el umbral de la sala de proyección
@@ -377,8 +377,11 @@ export async function buildCorridor({ renderer, scene, camera, scenePass, S, ctl
     group.visible = true;
     if (!first) proj.warm(true);
     vit.warm(true);
-    // first: los hijos del pasillo que no son la vitrina se ocultan durante el armado de la lista (y vuelven antes del await)
-    const rest = first ? group.children.filter((o) => o !== vit.group).map((o) => [o, o.visible]) : [];
+    // first: los hijos del pasillo que no son la vitrina se ocultan durante el armado de la lista (y vuelven antes del await).
+    // perf (R3D-01): en la pestaña que arranca después de la vitrina (/videos, /experiencia) la vitrina es la que se
+    // oculta: nunca se dibuja ahí. vit.warm(true) igual corre (el cenital queda encendido como siempre al compilar).
+    const noVit = vitrinaUnseen(S);
+    const rest = group.children.filter((o) => (first && o !== vit.group) || (noVit && o === vit.group)).map((o) => [o, o.visible]);
     rest.forEach(([o]) => { o.visible = false; });
     const out = new Set();
     rest.forEach(([o]) => o.traverse((x) => out.add(x)));
@@ -411,7 +414,7 @@ export async function buildCorridor({ renderer, scene, camera, scenePass, S, ctl
     // las texturas (pantallas, teclado, nombres, pósters del tambor) se suben a la GPU acá, de a una por tarea (U-fix-2).
     // Los pósters del tambor estaban afuera de esta lista: se subían (con mipmaps) en el primer cuadro del pase a Video.
     ctl.corrStage = 'upload';
-    for (const t of [...texs, ...proj.texs]) {
+    for (const t of [...(noVit ? texs.filter((x) => !vit.texs.includes(x)) : texs), ...proj.texs]) {
       if (!alive()) return;
       try { renderer.initTexture(t); } catch (e) { /* se sube en el primer frame */ }
       await yieldToMain();

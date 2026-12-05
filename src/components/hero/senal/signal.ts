@@ -63,6 +63,9 @@ export type Senal = {
   stk: { items: HTMLElement[][]; active: number; live: boolean };
   /** sitio v2 (route-scene.ts): tope del guion de la pestaña (u). undefined en la home de una sola página. */
   uMax?: number;
+  /** sitio v2 (route-scene.ts): piso del guion de la pestaña (u0: con el lugar del menú más bajo que un viewport, el guion
+      nunca baja de ahí). La escena no arma ni sube lo que vive antes de ese piso (vitrina, pósters del Tambor). */
+  uMin?: number;
   /** Experience «el electrocardiograma vertical»: lo comparten el HTML (ExperienceStage.tsx) y la escena (ecg.js).
       v0: u en que la sección entra por abajo (la mide el HTML; NaN sin sección). counts: roles, educación y
       reconocimientos (messages experience.*). tags: un ancla por latido con rótulo (roles, educación,

@@ -76,7 +76,13 @@ export async function buildProjector({
   const alive = () => !ctl.disposed && !S.dead;
   /** sitio v2: la pestaña nunca llega a la estadía frente al Tambor (/proyectos): ni pósters ni videos */
   const noDrum = () => S.uMax != null && S.uMax < FBF_STAY[0];
-  const RM = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** perf (2026-12-04, R3D-03): la pestaña cuyo guion arranca después del Tambor (/experiencia, S.uMin = STK_V0) nunca
+      muestra una cara (pw = 0 desde FBF_OFF + 0,52): ni pósters ni su subida con mipmaps. La sala sigue igual (noDrum no
+      cambia: su update escribe el cabezal y la luz del pasillo que usa el polvo de Stack). */
+  const noPosters = () => noDrum() || (S.uMin != null && S.uMin >= FBF_END);
+  // perf (R3D-11): una sola MediaQueryList (antes, dos nuevas por cuadro); .matches sigue en vivo
+  const rmMQ = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const RM = () => !!rmMQ && rmMQ.matches;
   const hall = new THREE.Group();
   hall.name = 'fbf-hall';                            // network.js oculta sus grupos hijos cuando arranca Stack
   hall.visible = false;
@@ -131,7 +137,7 @@ export async function buildProjector({
   const first = [...new Set(Array.from({ length: N }, (_, k) => vidOf(k, r0)))];
   // sitio v2: sin Tambor en la pestaña (noDrum), las caras arrancan con un cuadro negro en vez de cinco pósters
   const blank = () => { const c = document.createElement('canvas'); c.width = c.height = 2; const g = c.getContext('2d'); if (g) { g.fillStyle = '#000'; g.fillRect(0, 0, 2, 2); } return c; };
-  const firstImgs = noDrum() ? first.map(blank) : await Promise.all(first.map((j) => loadImg(posterOf(j))));
+  const firstImgs = noPosters() ? first.map(blank) : await Promise.all(first.map((j) => loadImg(posterOf(j))));
   if (!alive()) return null;
   first.forEach((j, i) => { posterTex[j] = sharp(new THREE.Texture(firstImgs[i])); });
   await yieldToMain();
@@ -424,7 +430,7 @@ export async function buildProjector({
   }
   /** póster del video entrante: se pide antes de que su cara llegue a los 180° (en segundo plano, una vez) */
   function loadPoster(j) {
-    if (posterTex[j] || posterReq[j] || noDrum()) return;
+    if (posterTex[j] || posterReq[j] || noPosters()) return;
     posterReq[j] = loadImg(posterOf(j)).then((img) => {
       if (!alive()) return;
       posterTex[j] = sharp(new THREE.Texture(img));

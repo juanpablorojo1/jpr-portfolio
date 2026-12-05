@@ -17,7 +17,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { GAL_ABOUT_OUT } from './gallery';
 import { capRemap, capShiftPx } from './capShift';
-import { FBF_V0, FBF_END } from './frames';
+import { FBF_V0, FBF_END, FBF_STAY } from './frames';
 import { QUALITY, probeGpu, pickLevel, initAdaptive, stepAdaptive } from './quality';
 // corridor / network / ecg / convergence: en shots.js, importado por proximidad (startCorridor)
 let shotsMod = null;
@@ -167,8 +167,14 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
 
   const loader = new THREE.TextureLoader();
   let texs;
-  try { texs = await Promise.all(['juan-2d.webp', 'juan-2d-rim.png'].map((f) => loader.loadAsync(assetBase + f))); }
-  catch (e) { clearWatchdog(); return S.goStatic('textures: ' + e.message); }
+  /* perf (2026-12-04, R3D-09): en una pestaña la cámara arranca aterrizada (cam.p = 1 → dissolve 1) y la figura del hero
+     nunca se dibuja (fig.visible = dissolve < 1). No se espera su descarga: el material se arma igual, con un canvas 1×1. */
+  const blankTex = () => { const c = document.createElement('canvas'); c.width = c.height = 1; return new THREE.CanvasTexture(c); };
+  if (route) texs = [blankTex(), blankTex()];
+  else {
+    try { texs = await Promise.all(['juan-2d.webp', 'juan-2d-rim.png'].map((f) => loader.loadAsync(assetBase + f))); }
+    catch (e) { clearWatchdog(); return S.goStatic('textures: ' + e.message); }
+  }
   if (ctl.disposed) { texs.forEach((t) => t.dispose()); return; }
   ctl.texs = texs;
 
@@ -996,6 +1002,7 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
 
   function frame() {
     if (S.dead || ctl.disposed) { renderer.setAnimationLoop(null); return; }
+    layoutNow();
     const now = performance.now();
     const dtMs = simDt ? simDt * 1000 : now - lastNow; lastNow = now;
     const dt = Math.min(dtMs / 1000, 1 / 20);
