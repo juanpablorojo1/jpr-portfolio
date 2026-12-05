@@ -107,10 +107,13 @@ const V: Record<string, (c: HTMLElement) => Anims | void> = {
 /** perf 2026-12-04: los bucles infinitos corren sólo mientras su bloque está en pantalla. Fuera de pantalla quedan
     pausados (cero trabajo por cuadro) y siguen desde el mismo punto al volver; mientras se ven, igual que antes.
     Antes quedaban vivos toda la visita: con la página recorrida eran ~12 bucles + los 6 de la órbita, varios tocando
-    layout o paint en cada cuadro (textContent, attr cx, stroke, drawSVG). */
+    layout o paint en cada cuadro (textContent, attr cx, stroke, drawSVG).
+    Sólo pausa los bucles (repeat -1, tweens o timelines): lo de un solo disparo (contadores de ICARO, trazo inicial de
+    «Conectar tus herramientas») corre hasta terminar aunque la tarjeta salga de pantalla, como en producción. */
 function whileVisible(el: Element, anims: Anims) {
-  if (!anims.length) return;
-  const set = (on: boolean) => anims.forEach((a) => (on ? a.resume() : a.pause()));
+  const loops = anims.filter((a) => a.repeat() === -1);
+  if (!loops.length) return;
+  const set = (on: boolean) => loops.forEach((a) => (on ? a.resume() : a.pause()));
   ScrollTrigger.create({
     trigger: el, start: 'top bottom', end: 'bottom top',
     onToggle: (s) => set(s.isActive),
