@@ -5,12 +5,15 @@ import localFont from 'next/font/local';
    del layout). Archivos: subconjunto latin de @fontsource (barlow, barlow-condensed, jetbrains-mono), los mismos glifos
    que servía el @import de la maqueta (base.css). Bebas Neue sale del layout (--font-bebas-neue). */
 
-/** Barlow: cuerpo (bajada 300, listas 400, 500 por si se usa). */
+/** Barlow: cuerpo (bajada 300, listas 400).
+    Perf C-04 (2026-12-04): sin el 500 «por si se usa». Ningún texto de la home ni de Capacitaciones lo pide (medido en
+    Chrome: recorridas enteras y con el zoom de una credencial abierto, document.fonts lo deja «unloaded» y ningún
+    elemento ni ::before/::after computa Barlow ≥ 450): solo bajaba por el preload, compitiendo con la foto del hero.
+    Si algún día un texto en --f-body necesita 500, volvé a sumar el archivo. */
 export const barlow = localFont({
   src: [
     { path: '../../../../public/fonts/Barlow-300.woff2', weight: '300', style: 'normal' },
     { path: '../../../../public/fonts/Barlow-400.woff2', weight: '400', style: 'normal' },
-    { path: '../../../../public/fonts/Barlow-500.woff2', weight: '500', style: 'normal' },
   ],
   variable: '--font-hn-barlow',
   display: 'swap',
@@ -26,11 +29,10 @@ export const barlowCondensed = localFont({
   display: 'swap',
 });
 
-/** JetBrains Mono 400 (rótulos; mismo archivo que el layout, un solo pedido) y 500. */
+/** JetBrains Mono 400 (rótulos; mismo archivo que el layout, un solo pedido). Sin el 500: igual que Barlow (C-04). */
 export const jetBrains = localFont({
   src: [
     { path: '../../../../public/fonts/JetBrainsMono-400.woff2', weight: '400', style: 'normal' },
-    { path: '../../../../public/fonts/JetBrainsMono-500.woff2', weight: '500', style: 'normal' },
   ],
   variable: '--font-hn-mono',
   display: 'swap',
