@@ -17,10 +17,24 @@
                Escape, «Cerrar» o un clic en el fondo cierran y el foco vuelve al botón que lo abrió. */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Flip } from 'gsap/Flip';
+import type { Flip as FlipPlugin } from 'gsap/Flip';
 import { getFog } from './fog-engine';
 
-gsap.registerPlugin(ScrollTrigger, Flip);
+gsap.registerPlugin(ScrollTrigger);
+
+/* Flip solo lo usa el zoom (un clic en una credencial): perf C-06 (2026-12-04), sale del JS inicial de la home y se
+   carga aparte en un momento libre después de montar (o al acercarse a una credencial). Si el clic llega antes de que
+   esté (no debería: la sección 03 está lejos del arranque), el zoom abre apenas termina de bajar, con la misma animación. */
+let Flip: typeof FlipPlugin | null = null;
+let flipLoad: Promise<typeof FlipPlugin> | null = null;
+function loadFlip(): Promise<typeof FlipPlugin> {
+  flipLoad ??= import('gsap/Flip').then((m) => {
+    gsap.registerPlugin(m.Flip);
+    Flip = m.Flip;
+    return m.Flip;
+  });
+  return flipLoad;
+}
 
 const qa = <T extends Element = HTMLElement>(root: ParentNode, sel: string) => Array.from(root.querySelectorAll<T>(sel));
 
@@ -152,7 +166,7 @@ export function premZoom(sec: HTMLElement, contextSafe: Safe): () => void {
 
     if (reduce.matches) return;
     // = Flip.from(estado en el riel): el clon arranca encima del original y viaja al slot
-    Flip.fit(clone, badge, { scale: true });
+    Flip!.fit(clone, badge, { scale: true });
     busy = gsap.timeline()
       .to(clone, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, duration: 0.9, ease: 'expo.inOut', clearProps: 'transform' }, 0)
       .fromTo(det, { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.7, clearProps: 'opacity,transform' }, 0.4);
@@ -165,14 +179,23 @@ export function premZoom(sec: HTMLElement, contextSafe: Safe): () => void {
       finish();
       btn.focus({ preventScroll: true });
     };
-    if (reduce.matches) return back();
+    if (reduce.matches || !Flip) return back();
     busy?.kill();
     // la maqueta apaga el fondo y el detalle en el acto (display:none) y la credencial vuelve volando a su lugar
     zoom.dataset.hnZoomState = 'closing';
     busy = Flip.fit(clone, badge, { scale: true, duration: 0.8, ease: 'expo.inOut', onComplete: back }) as gsap.core.Tween;
   });
 
-  const onOpen = (e: MouseEvent) => show(e.currentTarget as HTMLButtonElement);
+  let alive = true;
+  const onOpen = (e: MouseEvent) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    if (Flip || reduce.matches) show(btn);
+    else loadFlip().then(() => { if (alive) show(btn); });
+  };
+  const warm = () => { loadFlip(); };
+  const hasIdle = typeof window.requestIdleCallback === 'function';
+  const idle = hasIdle ? window.requestIdleCallback(warm, { timeout: 4000 }) : window.setTimeout(warm, 1);
+  const cic = () => (hasIdle ? window.cancelIdleCallback(idle) : window.clearTimeout(idle));
   const onBackdrop = (e: MouseEvent) => { if (e.target === zoom) close(); };
   const onKey = (e: KeyboardEvent) => {
     if (!open) return;
@@ -182,16 +205,26 @@ export function premZoom(sec: HTMLElement, contextSafe: Safe): () => void {
   };
 
   zoom.tabIndex = -1;
-  openers.forEach((b) => b.addEventListener('click', onOpen));
+  openers.forEach((b) => {
+    b.addEventListener('click', onOpen);
+    b.addEventListener('pointerenter', warm, { once: true });
+    b.addEventListener('focus', warm, { once: true });
+  });
   zx.addEventListener('click', close);
   zoom.addEventListener('click', onBackdrop);
   slot.addEventListener('pointermove', onSlotMove, { passive: true });
   document.addEventListener('keydown', onKey);
 
   return () => {
+    alive = false;
+    cic();
     finish();
     zoom.removeAttribute('tabindex');
-    openers.forEach((b) => b.removeEventListener('click', onOpen));
+    openers.forEach((b) => {
+      b.removeEventListener('click', onOpen);
+      b.removeEventListener('pointerenter', warm);
+      b.removeEventListener('focus', warm);
+    });
     zx.removeEventListener('click', close);
     zoom.removeEventListener('click', onBackdrop);
     slot.removeEventListener('pointermove', onSlotMove);
