@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '../../../i18n';
+import { BASE_NS, pickMessages } from '../../i18n/RouteIntl';
 import { SITE_URL } from '../../lib/site';
 import { jsonLdString, personJsonLd, type Locale } from '../../lib/person';
 import { HOME } from '../../content/v2/home';
@@ -30,6 +31,20 @@ const jetBrainsMono = localFont({
   src: [{ path: '../../../public/fonts/JetBrainsMono-400.woff2', weight: '400', style: 'normal' }],
   variable: '--font-jetbrains-mono',
   display: 'swap',
+});
+
+const SPECULATION_RULES = JSON.stringify({
+  prefetch: [
+    {
+      where: {
+        and: [
+          { href_matches: '/*' },
+          { selector_matches: '.jnav-link, .jnav-sheet-link, .jnav-lang a, .jnav-logo' },
+        ],
+      },
+      eagerness: 'moderate',
+    },
+  ],
 });
 
 type Props = {
@@ -101,6 +116,9 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
+// Solo /es y /en (perf C-01, 2026-12-04): con las páginas estáticas, un «idioma» inventado (/x.php, que no pasa por el
+// middleware) ya no renderiza la home con un locale que no existe (daba 500): va directo al 404 raíz, como antes.
+export const dynamicParams = false;
 
 export default async function LocaleLayout({ children, params: { locale } }: Props) {
   // Validate locale
@@ -111,8 +129,9 @@ export default async function LocaleLayout({ children, params: { locale } }: Pro
   // Required by next-intl v4 so getMessages() and useTranslations() read the correct locale
   setRequestLocale(locale);
 
-  // Provide messages to client components
-  const messages = await getMessages();
+  // Messages para los componentes cliente: solo lo común a todas las páginas (perf C-02, ver src/i18n/RouteIntl.tsx);
+  // las pestañas con más componentes cliente traducidos suman los suyos con <RouteIntl>.
+  const messages = pickMessages((await getMessages()) as unknown as Parameters<typeof pickMessages>[0], BASE_NS);
 
   // Datos estructurados: el Person sale de lib/person.ts (fase C, 2026-11-20), desacoplado de messages/*.json.
   // jobTitle «AI engineer» (Juan lo permite desde el 29/11; nunca founder ni «ingeniero biomédico»); formación = «Ingeniería Biomédica (UNC)».
@@ -127,6 +146,14 @@ export default async function LocaleLayout({ children, params: { locale } }: Pro
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdString(personLd) }}
+        />
+        {/* Perf C-05 (2026-12-04): los links del menú son <a> planos (cada pestaña es un documento nuevo, a propósito:
+            ver LanguageSelector). El navegador baja por adelantado el HTML de la pestaña cuando el puntero se queda
+            sobre el link o al apretarlo (eagerness moderate). Solo prefetch, nunca prerender: un prerender arrancaría la
+            escena WebGPU en segundo plano. Navegadores sin soporte lo ignoran. */}
+        <script
+          type="speculationrules"
+          dangerouslySetInnerHTML={{ __html: SPECULATION_RULES }}
         />
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}

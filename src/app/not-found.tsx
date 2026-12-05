@@ -1,16 +1,17 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import { headers } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
 import NotFoundMonitor from '../components/notfound/NotFoundMonitor';
 import en from '../../messages/en.json';
-import es from '../../messages/es.json';
 import './globals.css';
 
 /* 404 «Señal» (U7): un monitor en línea plana con un botón que lo reanima y vuelve al inicio.
-   Toda ruta que no existe (/en/x, /es/x/y; /x redirige a /es/x) cae acá: Next sirve el not-found raíz con estado 404.
-   El layout raíz no pinta <html> (lo pinta el de [locale]), así que esta página trae el suyo: idioma (del encabezado
-   que pone el middleware de next-intl), fuentes, estilos y messages. Sin la escena 3D: canvas 2D (NotFoundMonitor). */
+   Las rutas que no existen bajo /es o /en (/en/x, /es/x/y; /x redirige a /es/x) caen en [locale]/[...rest] y las sirve
+   [locale]/not-found.tsx, con el idioma de la URL. Este not-found raíz queda para lo que no pasa por el middleware de
+   next-intl (rutas con punto, p. ej. /x.php): siempre fue en inglés (sin la cabecera de idioma), y sigue igual.
+   Perf (2026-12-04, C-01): antes leía headers() para el idioma, y Next 14 renderiza este componente dentro del árbol de
+   TODAS las páginas: eso volvía dinámico (SSR en cada visita, no-store, sin CDN) al sitio entero. Ahora es estático.
+   El layout raíz no pinta <html> (lo pinta el de [locale]), así que esta página trae el suyo. Sin la escena 3D. */
 
 const bebasNeue = localFont({ src: [{ path: '../../public/fonts/BebasNeue-400.woff2', weight: '400', style: 'normal' }], variable: '--font-bebas-neue', display: 'swap' });
 const barlowCondensed = localFont({
@@ -22,22 +23,15 @@ const barlowCondensed = localFont({
 });
 const jetBrainsMono = localFont({ src: [{ path: '../../public/fonts/JetBrainsMono-400.woff2', weight: '400', style: 'normal' }], variable: '--font-jetbrains-mono', display: 'swap' });
 
-const localeOf = () => (headers().get('x-next-intl-locale') === 'es' ? 'es' : 'en');
-
-export function generateMetadata(): Metadata {
-  const m = localeOf() === 'es' ? es : en;
-  return { title: m.notfound.meta_title, robots: { index: false, follow: false } };
-}
+export const metadata: Metadata = { title: en.notfound.meta_title, robots: { index: false, follow: false } };
 
 export default function RootNotFound() {
-  const locale = localeOf();
-  const m = locale === 'es' ? es : en;
   // solo lo que usa la página (menos bytes en el payload)
-  const messages = { notfound: m.notfound, hero: m.hero, nav: m.nav };
+  const messages = { notfound: en.notfound, hero: en.hero, nav: en.nav };
   return (
-    <html lang={locale} className={`${bebasNeue.variable} ${barlowCondensed.variable} ${jetBrainsMono.variable}`}>
+    <html lang="en" className={`${bebasNeue.variable} ${barlowCondensed.variable} ${jetBrainsMono.variable}`}>
       <body className="bg-bg text-white font-ui">
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider locale="en" messages={messages}>
           <NotFoundMonitor />
         </NextIntlClientProvider>
       </body>

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import RouteIntl from '../../../i18n/RouteIntl';
 import Navbar from '../../../components/layout/Navbar';
 import VideosView from '../../../components/v2/videos/VideosView';
 import SiteFoot from '../../../components/v2/SiteFoot';
@@ -56,7 +57,7 @@ export default async function VideosPage({ params: { locale } }: Props) {
     })),
   };
   return (
-    <>
+    <RouteIntl locale={locale} ns={['videos', 'sound', 'contact']}>
       <JsonLdScripts data={[breadcrumbJsonLd(locale as Locale, '/videos', t('video')), videoList]} />
       <a href="#content" className="skip-link">{t('skip_to_content')}</a>
       <Navbar route="videos" />
@@ -65,6 +66,6 @@ export default async function VideosPage({ params: { locale } }: Props) {
         <VideosView />
       </main>
       <SiteFoot />
-    </>
+    </RouteIntl>
   );
 }

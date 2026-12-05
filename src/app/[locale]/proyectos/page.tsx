@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import RouteIntl from '../../../i18n/RouteIntl';
 import Navbar from '../../../components/layout/Navbar';
 import ProyectosView from '../../../components/v2/proyectos/ProyectosView';
 import SiteFoot from '../../../components/v2/SiteFoot';
@@ -41,7 +42,7 @@ export default async function ProyectosPage({ params: { locale } }: Props) {
     },
   ];
   return (
-    <>
+    <RouteIntl locale={locale} ns={['projects', 'sound', 'contact']}>
       <JsonLdScripts data={ld} />
       <a href="#content" className="skip-link">{t('skip_to_content')}</a>
       <Navbar route="proyectos" />
@@ -50,6 +51,6 @@ export default async function ProyectosPage({ params: { locale } }: Props) {
         <ProyectosView />
       </main>
       <SiteFoot />
-    </>
+    </RouteIntl>
   );
 }

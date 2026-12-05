@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import RouteIntl from '../../../i18n/RouteIntl';
 import Navbar from '../../../components/layout/Navbar';
 import TransitionZone from '../../../components/motion/TransitionZone';
 import Skills from '../../../components/sections/Skills';
@@ -59,7 +60,7 @@ export default async function ExperienciaPage({ params: { locale } }: Props) {
     { '@context': 'https://schema.org', '@type': 'ProfilePage', url: urlFor(l, PATH), inLanguage: l, mainEntity: { '@id': PERSON_ID } },
   ];
   return (
-    <>
+    <RouteIntl locale={l} ns={['skills', 'experience', 'contact']}>
       <JsonLdScripts data={ld} />
       <a href="#content" className="skip-link">{t('skip_to_content')}</a>
       <Navbar route="experiencia" />
@@ -91,6 +92,6 @@ export default async function ExperienciaPage({ params: { locale } }: Props) {
         <script dangerouslySetInnerHTML={{ __html: ROUTE_GALLERY_SCRIPT }} />
       </main>
       <SiteFoot />
-    </>
+    </RouteIntl>
   );
 }
