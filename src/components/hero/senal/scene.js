@@ -483,7 +483,13 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
     floorM.position.x = -25;
   }
   layout();
-  on(window, 'resize', layout);
+  /* perf (2026-12-04, R3D-10): un layout() por cuadro, no uno por evento resize (rehace los render targets y la curva del
+     riel; arrastrando el borde de la ventana llegaban decenas por segundo). Con el loop corriendo lo hace frame() antes de
+     dibujar (el mismo cuadro que antes); con el loop en pausa, un rAF. */
+  let layoutDue = false, layoutRaf = 0;
+  const layoutNow = () => { if (layoutDue) { layoutDue = false; layout(); } };
+  on(window, 'resize', () => { layoutDue = true; if (!layoutRaf) layoutRaf = requestAnimationFrame(() => { layoutRaf = 0; layoutNow(); }); });
+  ctl.offs.push(() => cancelAnimationFrame(layoutRaf));
 
   /* ---------- post: bloom + viñeta ---------- */
   await yieldToMain();                           // armado de la escena / post / compilación: tareas separadas (TBT)
@@ -522,6 +528,7 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
     R.geo.attributes.bri.needsUpdate = true;
   }
   const tmp3 = [0, 0, 0];
+  const briN = new Float32Array(N), briE = new Float32Array(EXT_N);   // brillo por punto de este cuadro (buildRibbons)
   /* galería: brillo de la recta en función de x. Detrás del cabezal (a su derecha) la estela fresca se apaga hasta el
      piso de fósforo; delante, el riel apenas se adivina y se pierde en la oscuridad. Lo usan la curva y la extensión,
      así la unión en x −40 no se ve. */
@@ -541,15 +548,30 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
     }
     const mainP = (i) => { tmp3[0] = P[i * 3]; tmp3[1] = P[i * 3 + 1]; tmp3[2] = P[i * 3 + 2]; return tmp3; };
     const bri = gw > 0 ? (i) => S.bright(i, t) * calm + railBri(P[i * 3]) * gw : (i) => S.bright(i, t);
-    stroke(core, mainP, bri);
-    stroke(halo, mainP, bri);
+    /* perf (2026-12-04, R3D-06): el brillo se evalúa una vez por punto (antes, una por cinta) y, si es ≤ 1e-4 en todo el
+       largo, la cinta no se recalcula ni se resube ni se dibuja: su aporte (aditivo, opacidad = brillo) es 0. En las
+       pestañas pasa casi todo el recorrido (corridor.railBri vale 0 fuera de la entrada y del riel). Mismo criterio que
+       «no dibujar lo invisible» en frame(). Vuelve en el primer cuadro con brillo > 0. */
+    let bMax = 0;
+    for (let i = 0; i < N; i++) { const b = bri(i); briN[i] = b; if (b > bMax) bMax = b; }
+    const mainOn = bMax > 1e-4;
+    core.mesh.visible = halo.mesh.visible = mainOn;
+    if (mainOn) {
+      const briA = (i) => briN[i];
+      stroke(core, mainP, briA);
+      stroke(halo, mainP, briA);
+    }
     if (gw > 0 || !extCore.built) {
       extCore.built = true;
       const endX = corr ? corr.railEndX() : RAIL_END_FALLBACK;
       const extP = (i) => { tmp3[0] = -40 + (endX + 40) * (i / (EXT_N - 1)); tmp3[1] = lay.yT; tmp3[2] = -RAIL_Z; return tmp3; };
-      const extB = (i) => railBri(-40 + (endX + 40) * (i / (EXT_N - 1))) * gw;
-      stroke(extCore, extP, extB);
-      stroke(extHalo, extP, extB);
+      let eMax = 0;
+      for (let i = 0; i < EXT_N; i++) { const b = railBri(-40 + (endX + 40) * (i / (EXT_N - 1))) * gw; briE[i] = b; if (b > eMax) eMax = b; }
+      if (eMax > 1e-4) {
+        const extB = (i) => briE[i];
+        stroke(extCore, extP, extB);
+        stroke(extHalo, extP, extB);
+      } else extCore.mesh.visible = extHalo.mesh.visible = false;
     }
     echoes.forEach((R, k) => {
       if (R.alpha.value < 0.005 && R.built) return;
@@ -870,7 +892,12 @@ async function boot({ S, root, after, assetBase, route }, ctl) {
         await c.warm({ first: direct });
         if (ctl.disposed || S.dead) return;
         corr = c; corrPost = 2; applyDust();
-        if (direct) {
+        /* perf (2026-12-04, R3D-02): una pestaña directa cuyo guion no llega al Tambor (/proyectos, uMax 9,7 < FBF_STAY[0])
+           nunca dibuja lo que compila la segunda pasada (la sala de Video: projector.js deja hall.visible = false con noDrum;
+           el polvo del tramo final arranca en u 9,9). La primera ya compiló y subió todo lo de la vitrina: sin la segunda,
+           los primeros scrolls no cargan con esa compilación. */
+        const noDrumTab = route && route.uMax != null && route.uMax < FBF_STAY[0];
+        if (direct && !noDrumTab) {
           const rest = () => { if (!ctl.disposed && !S.dead) c.warm().then(() => { if (!ctl.disposed) ctl.info.t.corridorRest = Math.round(performance.now() - t0); }, () => {}); };
           if (typeof requestIdleCallback === 'function') requestIdleCallback(rest, { timeout: 1500 }); else setTimeout(rest, 300);
         }

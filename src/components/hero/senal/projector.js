@@ -37,6 +37,8 @@ import { FBF_RUN, FBF_BEAM, FBF_STAY, FBF_OFF, FBF_END, FBF_DRUM } from './frame
 import { VIDEOS } from '../../../lib/content';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+/** eje vertical, compartido (perf R3D-11: antes un Vector3 nuevo por cuadro); applyAxisAngle no lo modifica */
+const UP = Object.freeze(new THREE.Vector3(0, 1, 0));
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const range = (x, a, b) => clamp01((x - a) / (b - a));
@@ -581,7 +583,7 @@ export async function buildProjector({
     if (stay <= 0) return;
     const yaw = (0.07 * Math.sin(st.t * 0.17) + st.vel * 0.02) * stay;
     axis.set(0, outP.y, ZC);
-    outP.sub(axis).applyAxisAngle(V(0, 1, 0), yaw).add(axis);
+    outP.sub(axis).applyAxisAngle(UP, yaw).add(axis);
     const back = st.spin * stay;
     outP.z += back * 1.5; outP.y += back * 0.4; outL.y -= back * 0.12;
   }

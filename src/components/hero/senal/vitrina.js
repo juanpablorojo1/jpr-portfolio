@@ -34,6 +34,8 @@ import { buildNotebook, studioEnv, averageColor, SW, SH, LW, LD, FRONT, HINGE_Y,
 import { playSound, loopSound } from '../../../lib/sound';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+/** eje vertical, compartido (perf R3D-11: antes un Vector3 nuevo por cuadro); applyAxisAngle no lo modifica */
+const UP = Object.freeze(new THREE.Vector3(0, 1, 0));
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const range = (x, a, b) => clamp01((x - a) / (b - a));
@@ -486,7 +488,7 @@ export async function buildVitrina({ renderer, camera, S, ctl, RED, OFF, appear,
     st.swayT = swayT; st.swayP = swayP;
     const v = tC.copy(P).sub(T), len = v.length();
     if (len > 1e-4) {
-      v.applyAxisAngle(V(0, 1, 0), swayT);
+      v.applyAxisAngle(UP, swayT);
       const right = tD.set(0, 1, 0).cross(v).normalize();
       v.applyAxisAngle(right, -swayP);
       v.multiplyScalar((len + swayD * Math.min(1, len / 8)) / len);
@@ -590,7 +592,7 @@ export async function buildVitrina({ renderer, camera, S, ctl, RED, OFF, appear,
       lap.u.lidK.value = sm(range(lidA, 0.75, 1));
       // llega girando desde la profundidad (en la oscuridad: se ve cuando la luz lo encuentra)
       const away = 1 - arrive, spin = (k % 2 === 0 ? -1 : 1) * 1.0 * away;
-      lap.outer.position.copy(lap.home).add(tmpW.set(0, -0.3 * away, -6.5 * away).applyAxisAngle(V(0, 1, 0), lap.yaw));
+      lap.outer.position.copy(lap.home).add(tmpW.set(0, -0.3 * away, -6.5 * away).applyAxisAngle(UP, lap.yaw));
       lap.outer.rotation.y = lap.yaw + spin;
       // sólo existe con luz: a oscuras (llegando o después del apagón) no deja una silueta más negra que el fondo (R2-07)
       const vis = (k === 0 ? u > 0.5 : T0 > 0.12) && lap.light > 0.004;
@@ -724,6 +726,23 @@ export async function buildVitrina({ renderer, camera, S, ctl, RED, OFF, appear,
     }
     return e;
   }
+  /* perf (2026-12-04, R3D-07): el tamaño de cada bloque se lee una vez y queda en caché; un ResizeObserver lo invalida
+     cuando cambia (--fit de fitTags, fuentes, ancho de la ventana). Antes se leía offsetWidth/offsetHeight en cada cuadro,
+     justo después de que GSAP escribiera los estilos de la entrada del bloque: un recálculo sincrónico por cuadro. */
+  const tagBox = new Map();
+  const tagRO = typeof ResizeObserver === 'function' ? new ResizeObserver((es) => { for (const e of es) tagBox.delete(e.target); }) : null;
+  const tagSeen = new WeakSet();
+  const clearTagBox = () => tagBox.clear();
+  addEventListener('resize', clearTagBox);
+  ctl.offs.push(() => { removeEventListener('resize', clearTagBox); if (tagRO) tagRO.disconnect(); tagBox.clear(); });
+  function boxOf(el) {
+    let b = tagBox.get(el);
+    if (!b) {
+      b = { w: el.offsetWidth, h: el.offsetHeight };
+      if (tagRO) { tagBox.set(el, b); if (!tagSeen.has(el)) { tagSeen.add(el); tagRO.observe(el, { box: 'border-box' }); } }
+    }
+    return b;
+  }
   function placeTags(tags, mouse) {
     const u = st.u;
     for (let k = 0; k < tags.length && k < N; k++) {
@@ -732,7 +751,7 @@ export async function buildVitrina({ renderer, camera, S, ctl, RED, OFF, appear,
       const side = GAL_PROJECTS[k].side;
       const s = range(u, D[k][0], D[k][1]);
       const pad = innerWidth * 0.055;
-      const w = el.offsetWidth, h = el.offsetHeight;
+      const { w, h } = boxOf(el);
       const px = RM ? 0 : -(mouse.x * 10) - sgn(k) * (sineIO(s) - 0.5) * 40 - st.swayT * 140;
       const py = RM ? 0 : -mouse.y * 6 + st.swayP * 120;
       let x = (side < 0 ? pad : innerWidth - pad - w) + px;
