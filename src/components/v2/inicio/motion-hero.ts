@@ -92,15 +92,32 @@ export function heroDesk(hero: HTMLElement): (() => void) | void {
   const rx = gsap.quickTo(stage, 'rotationX', look);
   const cx = gsap.quickTo(copy, 'x', flat);
   const cy = gsap.quickTo(copy, 'y', flat);
+  // perf 2026-12-04: con el hero fuera de pantalla no se mueve nada (antes cada movimiento del mouse en cualquier parte
+  // de la home tweeneaba el escenario y el texto, invisibles). Se guarda el último puntero y, al volver el hero, la
+  // cámara queda en esa posición en seco: la misma en la que habría estado siguiendo al mouse todo el tiempo.
+  let inView = hero.getBoundingClientRect().bottom > 0;
+  let nx = 0;
+  let ny = 0;
+  let pending = false;
+  const look3d = (snap: boolean) => {
+    const v = [nx * 5, ny * -3.5, Math.round(nx * -10), Math.round(ny * -6)];
+    if (snap) { ry(v[0], v[0]); rx(v[1], v[1]); cx(v[2], v[2]); cy(v[3], v[3]); }
+    else { ry(v[0]); rx(v[1]); cx(v[2]); cy(v[3]); }
+  };
   const onMove = (e: PointerEvent) => {
-    const nx = e.clientX / window.innerWidth - 0.5;
-    const ny = e.clientY / window.innerHeight - 0.5;
-    ry(nx * 5);
-    rx(ny * -3.5);
-    cx(Math.round(nx * -10));
-    cy(Math.round(ny * -6));
+    nx = e.clientX / window.innerWidth - 0.5;
+    ny = e.clientY / window.innerHeight - 0.5;
+    if (inView) look3d(false);
+    else pending = true;
   };
   window.addEventListener('pointermove', onMove, { passive: true });
+  ScrollTrigger.create({
+    trigger: hero, start: 'top bottom', end: 'bottom top',
+    onToggle: (s) => {
+      inView = s.isActive;
+      if (inView && pending) { pending = false; look3d(true); }
+    },
+  });
 
   gsap.to(stage, { z: 260, y: -80, ease: 'none', scrollTrigger: scrubHero(hero) });
   gsap.to(copy, { yPercent: -18, ease: 'none', force3D: false, scrollTrigger: scrubHero(hero) });
