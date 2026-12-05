@@ -7,6 +7,8 @@
      Con dos secciones en pantalla dibuja las dos; sin ninguna visible, no corre el requestAnimationFrame.
    - El contexto se crea recién cuando una sección con niebla se acerca (IntersectionObserver con margen) y se suelta
      (WEBGL_lose_context) cuando ya no queda ninguna montada.
+   - Cada cuadro sombrea y copia sólo la franja de la sección que está en pantalla (+160 px), con scissor; el resultado
+     es el mismo píxel a píxel (perf 2026-12-04: en el pase entre dos secciones dibujaba los dos buffers enteros).
    - powerPreference 'high-performance'. Con prefers-reduced-motion no arranca (el canvas queda transparente y se ve el
      fondo #080808 de la sección); si el usuario lo activa con la página abierta, se apaga.
    - El seguimiento del mouse no usa GSAP: suavizado exponencial en el mismo frame (~ power3.out de 1,4 s).
@@ -30,6 +32,8 @@ type Inst = {
   h: number;
   visible: boolean;
   shown: boolean;
+  /** el próximo cuadro se dibuja entero (al arrancar y después de cada cambio de tamaño) */
+  full: boolean;
 };
 
 const VS = `#version 300 es
@@ -52,6 +56,9 @@ void main(){
 const DPR_CAP = 1.5;
 /** constante de tiempo del seguimiento del mouse, en segundos */
 const FOLLOW_TAU = 0.32;
+/** px CSS que se dibujan de más arriba y abajo de la pantalla: cubre el scroll que el compositor adelanta antes del
+    próximo cuadro (perf 2026-12-04, ver draw) */
+const STRIP_MARGIN = 160;
 
 const registry = new Map<string, FogState>();
 const insts = new Set<Inst>();
@@ -91,6 +98,7 @@ function initGL(): boolean {
   const l = ctx.getAttribLocation(pr, 'p');
   ctx.enableVertexAttribArray(l);
   ctx.vertexAttribPointer(l, 2, ctx.FLOAT, false, 0, 0);
+  ctx.enable(ctx.SCISSOR_TEST);
   U = { t: ctx.getUniformLocation(pr, 't'), k: ctx.getUniformLocation(pr, 'k'), s: ctx.getUniformLocation(pr, 's'), m: ctx.getUniformLocation(pr, 'm'), res: ctx.getUniformLocation(pr, 'res') };
   glCanvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); releaseGL(false); });
   gl = ctx;
@@ -117,14 +125,30 @@ function draw(i: Inst, now: number, dt: number) {
     glCanvas.width = Math.max(glCanvas.width, i.w);
     glCanvas.height = Math.max(glCanvas.height, i.h);
   }
+  // sólo la franja que se ve (+ STRIP_MARGIN arriba y abajo): el viewport y `res` siguen siendo los de la sección
+  // entera, así que cada píxel sale idéntico; el scissor sólo evita sombrear (y copiar) lo que está fuera de pantalla.
+  // Filas del buffer de arriba hacia abajo [y0, y1). La primera vez y después de cada cambio de tamaño (asignar
+  // width/height borra el canvas 2D) se dibuja entero, así ninguna parte del canvas queda en negro.
+  let y0 = 0, y1 = i.h;
+  if (!i.full) {
+    const r = i.canvas.getBoundingClientRect();
+    if (r.height > 0) {
+      const k = i.h / r.height;   // filas del buffer por px CSS (en #capa el buffer se estira sobre la sección)
+      y0 = Math.max(0, Math.floor((-r.top - STRIP_MARGIN) * k));
+      y1 = Math.min(i.h, Math.ceil((window.innerHeight - r.top + STRIP_MARGIN) * k));
+    }
+    if (y1 <= y0) return;
+  }
+  i.full = false;
   gl.viewport(0, 0, i.w, i.h);
+  gl.scissor(0, i.h - y1, i.w, y1 - y0);
   gl.uniform1f(U.t, (now - t0) / 1000);
   gl.uniform2f(U.m, st.x, st.y);
   gl.uniform1f(U.k, st.k);
   gl.uniform1f(U.s, st.s);
   gl.uniform2f(U.res, i.w, i.h);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  i.ctx.drawImage(glCanvas, 0, glCanvas.height - i.h, i.w, i.h, 0, 0, i.w, i.h);
+  i.ctx.drawImage(glCanvas, 0, glCanvas.height - i.h + y0, i.w, y1 - y0, 0, y0, i.w, y1 - y0);
   if (!i.shown) { i.shown = true; i.canvas.classList.add('is-on'); }
 }
 
@@ -161,7 +185,7 @@ export function mountFog(id: string, canvas: HTMLCanvasElement, opts: FogOpts = 
   const i: Inst = {
     id, canvas, ctx: null, section,
     state: { x: 0.7, y: 0.5, k: 1, s: 0.75, follow: true },
-    tx: 0.7, ty: 0.5, w: 0, h: 0, visible: false, shown: false,
+    tx: 0.7, ty: 0.5, w: 0, h: 0, visible: false, shown: false, full: true,
   };
   const cleanups: (() => void)[] = [];
 
@@ -172,7 +196,7 @@ export function mountFog(id: string, canvas: HTMLCanvasElement, opts: FogOpts = 
     const cssH = hostH ? hostH.getBoundingClientRect().height : r.height;
     const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(cssH * d));
     if (w === i.w && h === i.h) return;   // asignar width/height borra el canvas: sólo si cambió
-    i.w = w; i.h = h;
+    i.w = w; i.h = h; i.full = true;
     canvas.width = w;
     canvas.height = h;
   };
