@@ -18,6 +18,7 @@ export type Recurso = {
 export const RECURSOS_PATH = '/recursos';
 
 export const RECURSOS: readonly Recurso[] = [
+  { slug: 'tokens', resumen: 'Graphify, gratis y de código abierto: convierte tu proyecto en un grafo para que Claude Code lo entienda sin leer archivo por archivo y gaste muchos menos tokens. El link, cómo instalarlo y cómo usarlo.', palabra: 'TOKENS', fecha: '2026-12-05' },
   { slug: 'skill', resumen: 'La skill para hacer videos animados con Claude: faceless-explainer de HyperFrames, gratis y de código abierto. De un tema o un guion a escenas, voz y edición en un solo video; cómo instalarla y qué parte es paga.', palabra: 'SKILL', fecha: '2026-12-04' },
   { slug: 'configurar-claude', resumen: 'Cinco pasos para que Claude te conozca, con los prompts exactos: la entrevista que se vuelve tus instrucciones, conectar tus apps, tu segundo cerebro en una carpeta y qué tareas automatizar con skills y tareas programadas.', palabra: 'CLAUDE', fecha: '2026-12-04' },
   { slug: 'mini-agente', resumen: 'Coucou, el mini agente gratis que vive en tu pantalla: te avisa cuando Claude termina, aprobás sus pedidos, le arrastrás una ventana o un archivo para preguntarle, y cómo instalarlo y dejarlo a tu gusto.', palabra: 'AGENTE', fecha: '2026-12-04' },
