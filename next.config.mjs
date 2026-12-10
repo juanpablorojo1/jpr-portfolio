@@ -49,6 +49,13 @@ const nextConfig = {
       { source: '/:locale(en|es)/resources', destination: '/es/recursos', permanent: true },
     ]
   },
+  // Reels de Instagram (2026-12-10): la API de Instagram baja cada video de una URL pública. Los mp4 viven en el
+  // proyecto reels-juampi de Vercel y se sirven desde el dominio en /reels/<pieza>.mp4, sin sumar peso a este repo.
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: '/reels/:file*', destination: 'https://reels-juampi.vercel.app/r/:file*' }],
+    }
+  },
   async headers() {
     return [
       {
