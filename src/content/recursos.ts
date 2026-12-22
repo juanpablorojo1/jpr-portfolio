@@ -13,11 +13,14 @@ export type Recurso = {
   /** una línea (lista y meta description): la descripción aprobada de la palabra en el bot */
   resumen: string;
   fecha: string;
+  /** si la guía no sale del bot (no hay palabra para comentar): de dónde viene, en lugar de «Palabra X» */
+  origen?: string;
 };
 
 export const RECURSOS_PATH = '/recursos';
 
 export const RECURSOS: readonly Recurso[] = [
+  { slug: 'make', resumen: '6 automatizaciones con Make gratis y las apps de Google (facturas del mail, pedidos por urgencia, vencimientos, presupuestos en PDF, resumen semanal y CVs separados con IA), cada una a mano o pidiéndosela a Claude con el conector de Make, con el pedido para copiar y la presentación completa.', palabra: 'MAKE', fecha: '2026-12-22', origen: 'De mis clases de Make' },
   { slug: 'instagram', resumen: '13 skills gratis de Claude para tu Instagram (de Jake Schincariol, licencia MIT): el link al repo, las 3 formas de instalarlas, qué hace cada una, por cuál arrancar, el voice.md y la letra chica. No publican nada: escriben y subís vos.', palabra: 'INSTAGRAM', fecha: '2026-12-11' },
   { slug: 'github',resumen: '7 programas gratis de GitHub que reemplazan apps que pagás por mes: Postiz (Buffer), Stirling PDF (Acrobat), Documenso (DocuSign), Formbricks (Typeform), Twenty (HubSpot), n8n (Zapier) y Chatwoot. El link de cada uno, la letra chica, cuánto sale el servidor y el pedido para instalarlos con Claude.', palabra: 'GITHUB', fecha: '2026-12-11' },
   { slug: 'tv', resumen: 'CleanYourTV: con un prompt en Claude Code le sacás a tu tele Android TV o Google TV la publicidad, las apps basura y el rastreo, y te queda una pantalla limpia estilo Apple TV. Cómo se hace, para qué teles sirve y cómo volver atrás.', palabra: 'TV', fecha: '2026-12-06' },

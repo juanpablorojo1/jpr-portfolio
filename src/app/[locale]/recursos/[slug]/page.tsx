@@ -105,7 +105,7 @@ export default function RecursoPage({ params: { locale, slug } }: Params) {
               <path d={TRACE_D} />
             </svg>
             <span className="cap-trace-dot" />
-            <span className="cap-trace-ch"><i />Guía {String(idx + 1).padStart(2, '0')} · Palabra {r.palabra}</span>
+            <span className="cap-trace-ch"><i />Guía {String(idx + 1).padStart(2, '0')} · {r.origen ?? `Palabra ${r.palabra}`}</span>
           </div>
           <p className="cap-lead">{r.resumen}</p>
         </header>
